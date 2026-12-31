@@ -13,7 +13,7 @@ Start the dock with `scripts/run.sh`. It sits above Apple's Dock until Apple's D
 7. Clicks just above or beside the dock reach the window behind it.
 8. Switch between light and dark mode. The shelf changes with it.
 9. Turn on Reduce Motion in System Settings. Icons stop growing.
-10. Menu bar item: the first line shows the dock's memory use. Edit `~/Library/Application Support/CustomDock/config.json`, choose Reload Config, and the dock changes. Break the file on purpose and reload: an alert explains, and the dock keeps working.
+10. Menu bar item (four squares, top right): the first line shows the dock's memory use. Edit `~/Library/Application Support/CustomDock/config.json`, choose Reload Config, and the dock changes. Break the file on purpose and reload: an alert explains, and the dock keeps working.
 11. Quit from the menu bar item closes the dock.
 
 ## M2
@@ -43,5 +43,15 @@ Start the dock with `scripts/run.sh`. It sits above Apple's Dock until Apple's D
 
 26. Turn on Notification badges. Read the explanation, allow Accessibility. Apps with a badge on Apple's Dock show a red pixel badge, and right-click menus list each app's windows.
 27. Turn on Window previews. Read the explanation, allow Screen Recording, restart the dock if asked. Hover a running app for a moment: small pictures of its windows show. Click one to bring that window forward.
+
+## M6
+
+28. Menu bar item: Show Dock, Hide When Not in Use, Memory Numbers, Pixelated Icons and Black and White Icons each toggle at once, with a tick when on. All Settings opens the window.
+29. Show Dock off: the dock slides away and the bottom edge does not bring it back. On: it slides up again.
+30. Settings, Behaviour, Height from bottom: drag the slider. The dock rises and falls with it.
+31. Hover along the dock, fast and slow, and leave by the top of a grown icon. Growth is smooth, with no flicker or jumps. Hold the mouse down on an icon: it shrinks a little and springs back. Launch an app that is not open: its icon hops.
+32. Settings, Folders: New folder, Add app a few times, set an Icon from a PNG, Rename. On the dock, click the folder: a drawer rises from behind the shelf. Open apps have a dot, and with memory numbers on, a number beside it. The folder tile shows the folder's total.
+33. Settings, Icons: choose Letters and icon for all apps, then a colour, then Original again. Open Style on one app and give it its own style, colour and letters. The same choices are under Icon in the right-click menu.
+34. Turn Pixelated icons off and Black and white icons on. Icons turn smooth and grey.
 
 Note: every rebuild changes the app's signature, so macOS asks for the M5 permissions again after one.

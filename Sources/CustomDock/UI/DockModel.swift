@@ -96,34 +96,111 @@ final class DockModel: ObservableObject {
         iconVersion += 1
     }
 
-    func icon(for tile: Tile, colors: ShelfColors) -> CGImage? {
-        let grid = settings.pixelGrid
-        switch tile.kind {
-        case .divider: return nil
-        case .trash:
-            return cached("\(grid)|trash|\(trashFull)") {
-                let name = self.trashFull ? NSImage.trashFullName : NSImage.trashEmptyName
-                return NSImage(named: name).flatMap { PixelIcon.pixelate($0, grid: grid) }
-            }
-        case .group:
-            let key = "\(grid)|group|\(settings.shelfStyle)|\(colors.panel.r)|\(tile.members.joined(separator: "|"))"
-            return cached(key) {
-                let small = max(8, grid / 2 - 3)
-                let members = tile.members.prefix(4).compactMap { self.fileIcon($0, grid: small) }
-                return PixelIcon.groupIcon(members: members, grid: grid, plate: colors.panel, rim: colors.panelRim)
-            }
-        case .app, .folder:
-            guard let path = tile.path else { return nil }
-            return fileIcon(path, grid: grid)
+    /// Part of every cache key, so a change of look never shows a stale picture.
+    private var look: String {
+        let s = settings
+        return "\(s.pixelGrid)|\(s.pixelated ? "p" : "s")|\(s.monochrome ? "m" : "c")|\(s.iconStyle)|\(s.iconColor)"
+    }
+
+    /// The style an app or folder is drawn in: its own where it has one, the setting for all apps otherwise.
+    func style(named name: String) -> (style: String, color: String, text: String) {
+        let own = store.config.icons[name]
+        return (own?.style ?? settings.iconStyle, own?.color ?? settings.iconColor, own?.text ?? Self.initials(name))
+    }
+
+    /// "Google Chrome" becomes "GC", "Spotify" becomes "Sp".
+    static func initials(_ name: String) -> String {
+        let words = name.split(whereSeparator: { !$0.isLetter && !$0.isNumber }).filter { !$0.isEmpty }
+        if words.count >= 2 { return String(words[0].prefix(1) + words[1].prefix(1)).uppercased() }
+        let word = words.first.map(String.init) ?? name
+        return String(word.prefix(1)).uppercased() + String(word.dropFirst().prefix(1)).lowercased()
+    }
+
+    /// Applies a letter or tint style to a finished icon. `source` is the app's real icon, used for the automatic colour.
+    private func styled(_ base: CGImage, source: CGImage?, name: String) -> CGImage {
+        let st = style(named: name)
+        guard st.style != "original" else { return base }
+        let color = st.color == "auto" ? PixelIcon.dominantColor(source ?? base) : RGB(hex: st.color)
+        switch st.style {
+        case "tint": return PixelIcon.tinted(base, color: color) ?? base
+        case "letters", "badge":
+            let text = String(PixelFont.gummy.clean(st.text).prefix(2))
+            return PixelIcon.letters(text, color: color, glyphs: GummyData.glyphs, small: st.style == "badge" ? source : nil) ?? base
+        default: return base
         }
     }
 
-    /// The pixel icon for any file, or its replacement image if one was set.
-    func fileIcon(_ path: String, grid: Int) -> CGImage? {
-        cached("\(grid)|\(path)") {
-            if let url = self.replacementURL(for: path), let image = PixelIcon.load(url) { return image }
-            return PixelIcon.pixelate(NSWorkspace.shared.icon(forFile: path), grid: grid)
+    private func styleKey(_ name: String) -> String {
+        let st = style(named: name)
+        return "\(st.style)|\(st.color)|\(st.text)"
+    }
+
+    func icon(for tile: Tile, colors: ShelfColors) -> CGImage? {
+        switch tile.kind {
+        case .divider: return nil
+        case .trash:
+            return cached("\(look)|trash|\(trashFull)") {
+                let name = self.trashFull ? NSImage.trashFullName : NSImage.trashEmptyName
+                return NSImage(named: name).flatMap { self.finish($0, grid: self.settings.pixelGrid) }
+            }
+        case .group:
+            if let url = customIconURL(named: tile.name) {
+                return cached("\(look)|custom|\(url.path)") { PixelIcon.load(url).map { self.tint($0) } }
+            }
+            let key = "\(look)|group|\(styleKey(tile.name))|\(settings.shelfStyle)|\(colors.panel.r)|\(tile.members.joined(separator: "|"))"
+            return cached(key) {
+                let smooth = !self.settings.pixelated
+                let grid = smooth ? Tokens.Icon.smoothSize : self.settings.pixelGrid
+                let small = max(8, self.settings.pixelGrid / 2 - 3)
+                let members = tile.members.prefix(4).compactMap { self.fileIcon($0, grid: small) }
+                // A folder with a letter style of its own shows its letters. Otherwise it shows what is inside.
+                let own = self.store.config.icons[tile.name]?.style
+                if own == "letters" || own == "badge" || own == "tint" {
+                    let plate = PixelIcon.groupIcon(members: members, grid: grid, plate: colors.panel, rim: colors.panelRim, smooth: smooth)
+                    return plate.map { self.tint(self.styled($0, source: own == "badge" ? $0 : nil, name: tile.name)) }
+                }
+                return PixelIcon.groupIcon(members: members, grid: grid, plate: colors.panel, rim: colors.panelRim, smooth: smooth)
+                    .map { self.tint($0) }
+            }
+        case .app, .folder:
+            guard let path = tile.path else { return nil }
+            return fileIcon(path, grid: settings.pixelGrid)
         }
+    }
+
+    /// The icon for any file, in the current look, or its replacement image if one was set.
+    func fileIcon(_ path: String, grid: Int) -> CGImage? {
+        let name = Self.displayName(path)
+        let isApp = path.hasSuffix(".app")
+        return cached("\(look)|\(grid)|\(isApp ? styleKey(name) : "")|\(path)") {
+            if let url = self.replacementURL(for: path), let image = PixelIcon.load(url) { return self.tint(image) }
+            let source = NSWorkspace.shared.icon(forFile: path)
+            let base = self.settings.pixelated ? PixelIcon.pixelate(source, grid: grid) : PixelIcon.smooth(source)
+            guard let base else { return nil }
+            return self.tint(isApp ? self.styled(base, source: base, name: name) : base)
+        }
+    }
+
+    private func finish(_ image: NSImage, grid: Int) -> CGImage? {
+        (settings.pixelated ? PixelIcon.pixelate(image, grid: grid) : PixelIcon.smooth(image)).map { tint($0) }
+    }
+
+    private func tint(_ image: CGImage) -> CGImage {
+        settings.monochrome ? (PixelIcon.gray(image) ?? image) : image
+    }
+
+    /// The picture to draw for an icon `side` points wide. At a size where every icon pixel covers a whole number of
+    /// screen pixels it is drawn hard edged. In between, while it grows, a large hard-edged copy is scaled down
+    /// smoothly, which keeps the blocks but stops them crawling.
+    func drawable(_ image: CGImage, side: CGFloat, maxSide: CGFloat, scale: CGFloat) -> (image: CGImage, smooth: Bool) {
+        guard settings.pixelated else { return (image, true) }
+        let pixels = side * scale
+        let width = CGFloat(image.width)
+        if pixels >= width, (pixels / width).rounded() == pixels / width {
+            return (enlarged(image, side: Int(pixels)), false)
+        }
+        let big = Int((max(maxSide, side) * scale / width).rounded(.up) * width)
+        return (enlarged(image, side: max(big, image.width)), true)
     }
 
     /// The same picture enlarged to exactly `side` screen pixels with hard edges, so drawing it needs no scaling at all.
@@ -142,9 +219,11 @@ final class DockModel: ObservableObject {
         return result
     }
 
-    /// A replacement is a PNG in the icons folder named after the app, for example "Spotify.png".
-    func replacementURL(for path: String) -> URL? {
-        let url = store.iconsDir.appendingPathComponent(Self.displayName(path) + ".png")
+    /// A replacement is a PNG in the icons folder named after the app or folder, for example "Spotify.png".
+    func replacementURL(for path: String) -> URL? { customIconURL(named: Self.displayName(path)) }
+
+    func customIconURL(named name: String) -> URL? {
+        let url = store.iconsDir.appendingPathComponent(name + ".png")
         return FileManager.default.fileExists(atPath: url.path) ? url : nil
     }
 

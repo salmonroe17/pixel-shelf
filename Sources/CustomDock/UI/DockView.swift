@@ -38,30 +38,40 @@ struct DockRenderer {
             ctx.fill(PixelFont.tiny.path(text, origin: origin, px: t), with: .color(colors.text.color))
         }
         var dragged: (Tile, DockSlot)?
+        let now = CACurrentMediaTime()
         for slot in layout.slots {
             let tile = tiles[slot.index]
+            // While tiles slide aside for a drag they are drawn at their gliding position.
+            let x = panel.slideX[tile.id] ?? slot.x
+            let midX = x + slot.size / 2
             if tile.kind == .divider {
-                let x = ((slot.midX - px / 2) / px).rounded() * px
-                ctx.fill(Path(CGRect(x: x, y: m.shelfTopY + px, width: px, height: CGFloat(Tokens.Shelf.topRows - 2) * px)),
+                let dx = ((midX - px / 2) / px).rounded() * px
+                ctx.fill(Path(CGRect(x: dx, y: m.shelfTopY + px, width: px, height: CGFloat(Tokens.Shelf.topRows - 2) * px)),
                          with: .color(colors.groove.color))
                 continue
             }
             if tile.id == panel.drag?.tileID { dragged = (tile, slot); continue }
             if tile.running {
                 let dot = Tokens.Tile.dotSize
-                let x = ((slot.midX - dot.width / 2) / px).rounded() * px
-                ctx.fill(Path(CGRect(x: x, y: m.shelfTopY + CGFloat(Tokens.Shelf.topRows - 2) * px, width: dot.width, height: dot.height)),
+                ctx.fill(Path(CGRect(x: (midX - dot.width / 2).rounded(), y: m.shelfTopY + CGFloat(Tokens.Shelf.topRows - 2) * px,
+                                     width: dot.width, height: dot.height)),
                          with: .color(colors.dot.color))
             }
             if let text = model.memoryText(for: tile) {
                 let t = Tokens.Tiny.px
                 let w = PixelFont.tiny.width(text, px: t)
-                let origin = CGPoint(x: ((slot.midX - w / 2) / t).rounded() * t,
+                let origin = CGPoint(x: ((midX - w / 2) / t).rounded() * t,
                                      y: frontY + ((CGFloat(Tokens.Shelf.frontRows) * px - 5 * t) / 2 / t).rounded() * t)
                 ctx.fill(PixelFont.tiny.path(text, origin: origin, px: t), with: .color(colors.text.color))
             }
-            let rect = CGRect(x: slot.x, y: m.footY - slot.size - slot.lift, width: slot.size, height: slot.size)
-            drawIcon(&ctx, tile: tile, rect: rect, colors: colors)
+            let lift = slot.lift + panel.bounceLift(tile.id, now: now)
+            var rect = CGRect(x: x, y: m.footY - slot.size - lift, width: slot.size, height: slot.size)
+            if panel.pressedID == tile.id, panel.press > 0 {
+                // A pressed icon shrinks toward its feet and springs back on release.
+                let k = 1 - Tokens.Motion.pressShrink * panel.press
+                rect = CGRect(x: rect.midX - rect.width * k / 2, y: rect.maxY - rect.height * k, width: rect.width * k, height: rect.height * k)
+            }
+            drawIcon(&ctx, tile: tile, rect: rect, maxSide: m.maxIcon, colors: colors)
             if let badge = badge(for: tile) { drawBadge(&ctx, text: badge, iconRect: rect) }
         }
 
@@ -69,18 +79,20 @@ struct DockRenderer {
             let rect = CGRect(x: drag.point.x - slot.size / 2, y: drag.point.y - slot.size / 2,
                               width: slot.size, height: slot.size)
             ctx.opacity = drag.toIndex == nil ? 0.5 : 1
-            drawIcon(&ctx, tile: tile, rect: rect, colors: colors)
+            drawIcon(&ctx, tile: tile, rect: rect, maxSide: m.maxIcon, colors: colors)
             ctx.opacity = 1
-        } else if let id = panel.hoveredID, panel.strength > 0.6,
+        } else if let id = panel.labelID, panel.labelAlpha > 0,
                   let slot = layout.slots.first(where: { tiles[$0.index].id == id }) {
+            ctx.opacity = Double(panel.labelAlpha)
             drawLabel(&ctx, text: tiles[slot.index].name, slot: slot, m: m, colors: colors)
+            ctx.opacity = 1
         }
     }
 
-    private func drawIcon(_ ctx: inout GraphicsContext, tile: Tile, rect: CGRect, colors: ShelfColors) {
+    private func drawIcon(_ ctx: inout GraphicsContext, tile: Tile, rect: CGRect, maxSide: CGFloat, colors: ShelfColors) {
         guard let image = model.icon(for: tile, colors: colors) else { return }
-        let side = Int((rect.width * panel.scale).rounded())
-        ctx.draw(Image(decorative: model.enlarged(image, side: side), scale: 1).interpolation(.none), in: rect)
+        let d = model.drawable(image, side: rect.width, maxSide: maxSide, scale: panel.scale)
+        ctx.draw(Image(decorative: d.image, scale: 1).interpolation(d.smooth ? .high : .none), in: rect)
     }
 
     private func drawShelf(_ ctx: inout GraphicsContext, layout: DockLayout, m: DockMetrics, colors: ShelfColors) {

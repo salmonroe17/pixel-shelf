@@ -36,7 +36,7 @@ Where things live in `Sources/CustomDock`:
 - `Tokens.swift`: every size, spacing, colour rule and animation value
 - `System/`: no UI. Config file, Apple Dock reader, running apps, pixel icon maker, memory, Trash, permissions, Apple Dock backup and restore
 - `UI/`: the dock window, drawing, popups, menus, settings window
-- `App/`: `DockCoordinator` ties it together, `Features.swift` holds the M3 to M5 parts
+- `App/`: `DockCoordinator` ties it together, `Features.swift` holds the M3 to M6 parts
 - `Generated/PixelTypeData.swift`: Gummy font and palettes copied from Pixel Type by `scripts/import-pixel-type.sh`. Never edit by hand
 - `Debug/`: self-checks and test pictures
 
@@ -52,6 +52,7 @@ After each change: run `scripts/check.sh`, look at the pictures, run `scripts/ru
 Things that bite:
 
 - Full Xcode is not installed. Builds need `swift build --build-system native` (the scripts do this), and SwiftUI's `@State`, `@Observable` and `#Preview` do not compile. Use `ObservableObject`
+- All motion runs from one display link in `UI/DockPanelController.swift` (`tick`). Add new motion there, not with timers
 - An exception during startup is swallowed silently and leaves a half-started dock. If the state dump stops working, suspect that
 - Each rebuild changes the app's signature, so macOS forgets its Accessibility and Screen Recording grants
 - The user's config is `~/Library/Application Support/CustomDock/config.json`. Tests must set `CUSTOMDOCK_HOME` so they never touch it

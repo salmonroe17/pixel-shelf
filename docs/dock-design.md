@@ -1,6 +1,6 @@
 # Custom Dock design
 
-**Status:** 31 Dec 2026. M1 to M5 are built. 0 questions open. Pointer actions and the two permission features still need a hand test, see test-checklist.md.
+**Status:** 31 Dec 2026. M1 to M6 are built. 0 questions open. Pointer actions, the feel of the motion and the two permission features still need a hand test, see test-checklist.md.
 
 ## Summary
 
@@ -31,6 +31,10 @@ None.
 | D3 | Pixel assets from the Pixel Type library may be used in the dock | 31 Dec 2026 |
 | Q11 | Where does the dock show its own memory use? **A line in the menu bar item's menu from M1. When the memory numbers setting is on, the same number also sits as a tiny figure on the right end of the shelf** | 31 Dec 2026 |
 | D4 | Build M1 to M5 in one run, without stopping after M1 | 31 Dec 2026 |
+| D5 | Hover in whole pixel steps felt janky. **Smooth motion is the default everywhere.** Stepped hover stays as a choice in Settings. This replaces the default in Q4 | 31 Dec 2026 |
+| D6 | A folder is one tile with its own icon. Clicking it opens a drawer that rises from the dock, with a dot and the memory number on apps that are open | 31 Dec 2026 |
+| D7 | The menu bar item holds quick toggles. The settings window is pixel themed throughout | 31 Dec 2026 |
+| D8 | Icons can be restyled without drawing anything: tinted, two letters, or two letters with a small icon, in an automatic or chosen colour, for all apps or one | 31 Dec 2026 |
 
 ## Shared assets from Pixel Type
 
@@ -98,6 +102,23 @@ All five milestones are built. "Checked" below means checked by the self-checks,
 | Window previews on hover (Screen Recording) | Done. Not checked, the permission is yours to grant |
 | Notification badges and window lists in menus (Accessibility) | Done. Not checked, the permission is yours to grant |
 
+### M6: quick settings, smooth motion, icon styles (done)
+
+Asked for on 31 Dec 2026 after M1 to M5 were running.
+
+| Step | Status |
+|---|---|
+| Quick toggles in the menu bar menu: Show Dock, Hide When Not in Use, Memory Numbers, Pixelated Icons, Black and White Icons | Done. Needs a hand test |
+| Show Dock off slides the dock away until it is switched back on | Done, checked live |
+| Height from bottom, a pixel slider from 0 to 150 points | Done, checked live at 60 |
+| Pixelated icons on or off, black and white icons | Done, checked in pictures |
+| Settings window fully in pixel type, with a Folders section (new, rename, icon, add and remove apps) | Done, checked in a picture. Clicking needs a hand test |
+| Folder drawer rises from behind the dock, with open dots and memory numbers | Done. Picture checked, the motion needs a hand test |
+| One motion clock tied to the screen's refresh: eased hover, press, label fade, launch hop, tiles gliding aside in a drag, hide and show | Done. Hide and show checked live, the feel needs a hand test |
+| Icon styles: original, tinted, letters, letters and icon. Colour automatic or one of 13. For all apps, or per app from Settings or the right-click menu | Done, checked in pictures and self-checks |
+
+Why hover was janky before: growth snapped to whole pixel steps, the timer was not tied to the screen's refresh, and the edge of the hover zone sat at the resting icon height, so leaving a grown icon by its top flickered. All three are changed.
+
 ### How it differs from the plan above
 
 - Hover labels came in M1, not M2, because the pictures needed them.
@@ -106,7 +127,6 @@ All five milestones are built. "Checked" below means checked by the self-checks,
 - The Trash only looks full if Custom Dock has Full Disk Access. macOS hides the Trash's contents from apps otherwise.
 - Full screen is detected by a guess from the public window list: no menu bar and one window covering the display. A menu bar set to always hide will read as full screen.
 - With all 29 tiles, 48 point icons do not fit a 1512 point wide screen, so icons drop to 32 there. Grouping apps frees room.
-- Launching an app does not bounce its icon.
 
 ## Not doing
 

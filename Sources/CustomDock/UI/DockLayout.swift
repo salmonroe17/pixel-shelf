@@ -112,6 +112,10 @@ struct DockLayout {
                 if m.quantum > 0 {
                     size = (size / m.quantum).rounded() * m.quantum
                     lift = (lift / Tokens.Label.px).rounded() * Tokens.Label.px
+                } else {
+                    // Whole screen pixels, so nothing shimmers between frames.
+                    size = (size * 2).rounded() / 2
+                    lift = (lift * 2).rounded() / 2
                 }
                 sizes[i] = size
                 lifts[i] = lift
@@ -122,7 +126,7 @@ struct DockLayout {
         if let mouseX, width != restWidth {
             // Grow around the pointer so the icon under it stays under it.
             let fraction = min(1, max(0, (mouseX - restStart) / max(1, restWidth)))
-            start = (restStart - (width - restWidth) * fraction).rounded()
+            start = ((restStart - (width - restWidth) * fraction) * 2).rounded() / 2
         }
         var x = start
         for i in dividers.indices {

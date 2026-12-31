@@ -6,6 +6,8 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private let memoryItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     var onReload: () -> Void = {}
     var onSettings: (() -> Void)?
+    /// The quick toggles, rebuilt each time the menu opens so the ticks are current.
+    var quickItems: () -> [NSMenuItem] = { [] }
 
     override init() {
         super.init()
@@ -18,13 +20,17 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     func rebuild() {
         let menu = NSMenu()
         menu.delegate = self
+        menu.autoenablesItems = false
         // An item can only live in one menu, so take it out of the old one first.
         memoryItem.menu?.removeItem(memoryItem)
         memoryItem.isEnabled = false
         menu.addItem(memoryItem)
         menu.addItem(.separator())
+        let quick = quickItems()
+        quick.forEach(menu.addItem)
+        if !quick.isEmpty { menu.addItem(.separator()) }
         if onSettings != nil {
-            menu.addItem(make("Settings", #selector(settings), ",", .gear))
+            menu.addItem(make("All Settings", #selector(settings), ",", .gear))
         }
         menu.addItem(make("Reload Config", #selector(reload), "r", .reload))
         menu.addItem(.separator())
@@ -40,6 +46,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
+        rebuild()
         memoryItem.title = "Custom Dock: " + DockModel.short(MemoryReader.ownFootprint())
     }
 

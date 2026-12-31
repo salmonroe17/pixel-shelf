@@ -1,48 +1,64 @@
 import AppKit
 import SwiftUI
 
-/// Owns one dock window on one display: placement, hover and clicks.
-final class DockPanelController {
+/// Owns one dock window on one display: placement, motion, hover and clicks.
+final class DockPanelController: NSObject {
     let screen: NSScreen
     let panel = DockPanel()
     let state = PanelState()
     let model: DockModel
     weak var actions: DockActions?
-    private var rampTimer: Timer?
-    private var rampTarget: CGFloat = 0
+    private var link: CADisplayLink?
+    private var lastTick: CFTimeInterval = 0
+    private var hoverTarget: CGFloat = 0
     private var pressed: (id: String, point: CGPoint)?
     private var menuOpen = false
     // Hiding: how far the window has slid below its resting place.
     private var hideOffset: CGFloat = 0
     private var hideTarget: CGFloat = 0
-    private var hideTimer: Timer?
     private var lastHot = Date()
     private var isHot = false
+    /// Hidden when not in use, or because the display is in full screen. The bottom edge brings it back.
     var wantsHidden = false {
         didSet {
             guard wantsHidden != oldValue else { return }
             lastHot = Date()
-            if !wantsHidden { slide(to: 0) }
+            if !wantsHidden, !forcedHidden { slide(to: 0) }
+        }
+    }
+    /// Switched off from the menu bar item. Nothing brings it back but switching it on again.
+    var forcedHidden = false {
+        didSet {
+            guard forcedHidden != oldValue else { return }
+            lastHot = Date()
+            slide(to: forcedHidden ? hiddenOffset : 0)
         }
     }
 
-    init(screen: NSScreen, model: DockModel) {
+    init(screen: NSScreen, model: DockModel, startHidden: Bool) {
         self.screen = screen
         self.model = model
+        super.init()
         let host = DockHostView(content: DockView(model: model, panel: state))
         host.controller = self
         panel.contentView = host
+        if startHidden {
+            forcedHidden = true
+            hideOffset = hiddenOffset
+            hideTarget = hiddenOffset
+        }
         reposition()
         panel.orderFrontRegardless()
     }
 
     func close() {
-        rampTimer?.invalidate()
-        hideTimer?.invalidate()
+        link?.invalidate()
+        link = nil
         panel.orderOut(nil)
     }
 
     var metrics: DockMetrics { model.metrics(maxWidth: state.maxWidth, scale: state.scale) }
+    private var hiddenOffset: CGFloat { metrics.panelHeight + CGFloat(model.settings.bottomOffset) + 4 }
 
     func layout() -> DockLayout {
         let tiles = state.arranged(model.tiles)
@@ -55,11 +71,103 @@ final class DockPanelController {
         state.maxWidth = screen.frame.width
         state.scale = screen.backingScaleFactor
         let m = metrics
+        if hideTarget > 0, link == nil { hideOffset = hiddenOffset; hideTarget = hiddenOffset }
         let frame = NSRect(x: (screen.frame.midX - m.panelWidth / 2).rounded(),
-                           y: screen.visibleFrame.minY - hideOffset,
+                           y: (screen.visibleFrame.minY + CGFloat(model.settings.bottomOffset) - hideOffset).rounded(),
                            width: m.panelWidth, height: m.panelHeight)
         if panel.frame != frame { panel.setFrame(frame, display: true) }
-        state.objectWillChange.send()
+        state.changed()
+    }
+
+    // MARK: Motion
+
+    /// Starts the per-frame updates. They stop by themselves once everything has come to rest.
+    private func animate() {
+        guard link == nil else { return }
+        if model.reduceMotion {
+            settleAtOnce()
+            return
+        }
+        lastTick = 0
+        let l = screen.displayLink(target: self, selector: #selector(tick(_:)))
+        l.add(to: .main, forMode: .common)
+        link = l
+    }
+
+    /// Reduce Motion: no easing, everything jumps to where it is going.
+    private func settleAtOnce() {
+        state.strength = hoverTarget
+        if hoverTarget == 0 { state.mouseX = nil }
+        state.press = state.pressedID == nil ? 0 : 1
+        state.labelAlpha = wantsLabel ? 1 : 0
+        if wantsLabel { state.labelID = state.hoveredID }
+        state.bounces.removeAll()
+        state.slideX.removeAll()
+        hideOffset = hideTarget
+        reposition()
+    }
+
+    private var wantsLabel: Bool { state.hoveredID != nil && state.drag == nil && hoverTarget > 0 }
+
+    @objc private func tick(_ link: CADisplayLink) {
+        let now = link.timestamp
+        let dt = lastTick == 0 ? 1.0 / 60.0 : min(1.0 / 20.0, max(0.001, now - lastTick))
+        lastTick = now
+        var moving = false
+
+        // Moves `value` a share of the way to `target`, the same share per second whatever the frame rate.
+        func ease(_ value: CGFloat, to target: CGFloat, rate: Double, snap: CGFloat = 0.002) -> CGFloat {
+            let next = value + (target - value) * CGFloat(1 - exp(-dt * rate))
+            if abs(target - next) < snap { return target }
+            moving = true
+            return next
+        }
+
+        state.strength = ease(state.strength, to: hoverTarget, rate: Tokens.Motion.hoverRate)
+        if state.strength == 0, hoverTarget == 0 { state.mouseX = nil }
+        state.press = ease(state.press, to: pressed == nil ? 0 : 1, rate: Tokens.Motion.pressRate, snap: 0.01)
+        if state.press == 0, pressed == nil { state.pressedID = nil }
+        if wantsLabel { state.labelID = state.hoveredID }
+        state.labelAlpha = ease(state.labelAlpha, to: wantsLabel ? 1 : 0, rate: Tokens.Motion.labelRate, snap: 0.01)
+
+        let host = CACurrentMediaTime()
+        state.bounces = state.bounces.filter { host - $0.value < Tokens.Motion.bounceDuration }
+        if !state.bounces.isEmpty { moving = true }
+
+        updateSlide(ease: { ease($0, to: $1, rate: Tokens.Motion.slideRate, snap: 0.3) })
+
+        if hideOffset != hideTarget {
+            hideOffset = ease(hideOffset, to: hideTarget, rate: Tokens.Motion.hideRate, snap: 0.5)
+            reposition()
+        } else {
+            state.changed()
+        }
+        if !moving {
+            link.invalidate()
+            self.link = nil
+        }
+    }
+
+    /// While a tile is dragged the others glide to make room, and glide back when it lands.
+    private func updateSlide(ease: (CGFloat, CGFloat) -> CGFloat) {
+        guard state.drag != nil || !state.slideX.isEmpty else { return }
+        let tiles = state.arranged(model.tiles)
+        let layout = layout()
+        var next: [String: CGFloat] = [:]
+        var settled = true
+        for slot in layout.slots {
+            let id = tiles[slot.index].id
+            let x = ease(state.slideX[id] ?? slot.x, slot.x)
+            if x != slot.x { settled = false }
+            next[id] = x
+        }
+        state.slideX = state.drag == nil && settled ? [:] : next
+    }
+
+    func bounce(_ tile: Tile) {
+        guard !model.reduceMotion else { return }
+        state.bounces[tile.id] = CACurrentMediaTime()
+        animate()
     }
 
     // MARK: Pointer
@@ -81,24 +189,27 @@ final class DockPanelController {
         let layout = layout()
         if hideTarget > 0 {
             // Hidden: touching the bottom edge of the screen under the dock brings it back.
-            if screenPoint.y <= screen.frame.minY + 2, screenPoint.y >= screen.frame.minY - 1,
+            if !forcedHidden, screenPoint.y <= screen.frame.minY + 2, screenPoint.y >= screen.frame.minY - 1,
                p.x >= layout.shelfMinX, p.x <= layout.shelfMaxX {
                 lastHot = Date()
                 slide(to: 0)
             }
             return
         }
-        let reach = state.strength > 0 ? m.maxIcon + m.liftMax : m.icon
-        let hot = p.x >= layout.shelfMinX && p.x <= layout.shelfMaxX
-            && p.y >= m.footY - reach - 4 && p.y <= m.panelHeight
+        // The zone that counts as "on the dock". It is a little taller while icons are grown, so the
+        // pointer leaving a grown icon by its top does not flicker between grown and not.
+        let reach = m.icon + (m.maxIcon - m.icon + m.liftMax) * state.strength
+        let hot = p.x >= layout.shelfMinX - 2 && p.x <= layout.shelfMaxX + 2
+            && p.y >= m.footY - reach - 6 && p.y <= m.panelHeight + CGFloat(model.settings.bottomOffset)
         if hot {
             state.mouseX = p.x
-            let id = tile(at: p)?.id
-            if state.hoveredID != id { state.hoveredID = id }
-            ramp(to: 1)
-        } else if rampTarget != 0 || state.hoveredID != nil {
+            state.hoveredID = tile(at: p)?.id
+            hoverTarget = 1
+            if state.strength == 1, link == nil { state.changed() } else { animate() }
+        } else if hoverTarget != 0 || state.hoveredID != nil {
             state.hoveredID = nil
-            ramp(to: 0)
+            hoverTarget = 0
+            animate()
         }
         if panel.ignoresMouseEvents == hot { panel.ignoresMouseEvents = !hot }
         isHot = hot
@@ -108,59 +219,21 @@ final class DockPanelController {
     // MARK: Hiding
 
     func autoHideTick(busy: Bool) {
-        guard wantsHidden, hideTarget == 0, !isHot, !busy, !menuOpen, state.drag == nil,
+        guard wantsHidden, !forcedHidden, hideTarget == 0, !isHot, !busy, !menuOpen, state.drag == nil,
               Date().timeIntervalSince(lastHot) > Tokens.Motion.hideDelay else { return }
-        slide(to: metrics.panelHeight)
+        slide(to: hiddenOffset)
     }
 
-    /// Slides the window down out of sight, or back up, in a few steps.
+    /// Slides the window down out of sight, or back up.
     private func slide(to target: CGFloat) {
         hideTarget = target
-        if target > 0 { panel.ignoresMouseEvents = true; isHot = false; state.hoveredID = nil; ramp(to: 0) }
-        guard hideOffset != target, hideTimer == nil else { return }
-        if model.reduceMotion {
-            hideOffset = target
-            reposition()
-            return
+        if target > 0 {
+            panel.ignoresMouseEvents = true
+            isHot = false
+            state.hoveredID = nil
+            hoverTarget = 0
         }
-        let timer = Timer(timeInterval: Tokens.Motion.hideStep, repeats: true) { [weak self] _ in self?.slideTick() }
-        RunLoop.main.add(timer, forMode: .common)
-        hideTimer = timer
-    }
-
-    private func slideTick() {
-        let step = (metrics.panelHeight / 5 / Tokens.Shelf.px).rounded(.up) * Tokens.Shelf.px
-        hideOffset = hideTarget > hideOffset ? min(hideTarget, hideOffset + step) : max(hideTarget, hideOffset - step)
-        reposition()
-        if hideOffset == hideTarget {
-            hideTimer?.invalidate()
-            hideTimer = nil
-        }
-    }
-
-    private func ramp(to target: CGFloat) {
-        rampTarget = target
-        guard state.strength != target else { return }
-        if model.reduceMotion {
-            state.strength = target
-            if target == 0 { state.mouseX = nil }
-            return
-        }
-        guard rampTimer == nil else { return }
-        let timer = Timer(timeInterval: Tokens.Motion.frame, repeats: true) { [weak self] _ in self?.rampTick() }
-        RunLoop.main.add(timer, forMode: .common)
-        rampTimer = timer
-    }
-
-    private func rampTick() {
-        let step = CGFloat(Tokens.Motion.frame / Tokens.Motion.hoverRamp)
-        let next = rampTarget > state.strength ? min(rampTarget, state.strength + step) : max(rampTarget, state.strength - step)
-        state.strength = next
-        if next == rampTarget {
-            rampTimer?.invalidate()
-            rampTimer = nil
-            if next == 0 { state.mouseX = nil }
-        }
+        animate()
     }
 
     // MARK: Clicks and dragging tiles
@@ -186,6 +259,8 @@ final class DockPanelController {
         let tile = tile(at: point)
         actions?.pressed(tile)
         pressed = tile.map { ($0.id, point) }
+        state.pressedID = tile?.id
+        animate()
     }
 
     func mouseDragged(to point: CGPoint) {
@@ -194,6 +269,7 @@ final class DockPanelController {
             guard hypot(point.x - pressed.point.x, point.y - pressed.point.y) > Tokens.Tile.dragThreshold else { return }
             actions?.pressed(nil)
             state.hoveredID = nil
+            hoverTarget = 0
         }
         let m = metrics
         let others = model.tiles.filter { $0.id != tile.id }
@@ -206,10 +282,11 @@ final class DockPanelController {
         let removable = tile.kind == .folder || (tile.kind == .app && tile.pinned)
         if removable, point.y < m.footY - m.maxIcon - Tokens.Tile.dragOutDistance { index = nil }
         state.drag = DragState(tileID: tile.id, point: point, toIndex: index)
+        animate()
     }
 
     func mouseUp(at point: CGPoint) {
-        defer { pressed = nil }
+        defer { pressed = nil; animate() }
         if let drag = state.drag, let tile = model.tiles.first(where: { $0.id == drag.tileID }) {
             let order = drag.toIndex == nil ? nil : state.arranged(model.tiles)
             state.drag = nil
@@ -235,14 +312,16 @@ final class DockPanelController {
     func fileDragMoved(to point: CGPoint, files: [URL]) -> NSDragOperation {
         let tile = tile(at: point)
         state.mouseX = point.x
-        if state.hoveredID != tile?.id { state.hoveredID = tile?.id }
-        ramp(to: 1)
+        state.hoveredID = tile?.id
+        hoverTarget = 1
+        animate()
         return actions?.dragOperation(for: files, on: tile) ?? []
     }
 
     func fileDragEnded() {
         state.hoveredID = nil
-        ramp(to: 0)
+        hoverTarget = 0
+        animate()
     }
 
     func fileDrop(at point: CGPoint, files: [URL]) -> Bool {

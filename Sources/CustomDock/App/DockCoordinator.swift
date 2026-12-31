@@ -67,7 +67,7 @@ final class DockCoordinator: DockActions {
         popup.close()
         controllers.forEach { $0.close() }
         controllers = screensToUse().map {
-            let controller = DockPanelController(screen: $0, model: model)
+            let controller = DockPanelController(screen: $0, model: model, startHidden: !store.config.settings.visible)
             controller.actions = self
             return controller
         }
@@ -119,10 +119,16 @@ final class DockCoordinator: DockActions {
     func activate(_ tile: Tile, from controller: DockPanelController) {
         switch tile.kind {
         case .app:
-            if let path = tile.path { AppActions.open(path: path) }
+            if let path = tile.path {
+                if !tile.running { controller.bounce(tile) }
+                AppActions.open(path: path)
+            }
         case .group:
             togglePopup(for: tile, from: controller, entries: tile.members.map {
-                PopupEntry(title: DockModel.displayName($0), path: $0)
+                let app = running.app(atPath: $0)
+                let bytes = app.flatMap { model.memory[$0.pid] } ?? 0
+                return PopupEntry(title: DockModel.displayName($0), path: $0, running: app != nil,
+                                  memory: store.config.settings.showMemory && bytes > 0 ? DockModel.short(bytes) : nil)
             })
         case .folder:
             guard let path = tile.path else { return }
@@ -147,7 +153,8 @@ final class DockCoordinator: DockActions {
         }
         popup.menuFor = { [weak self] entry in self?.popupMenu(entry: entry, owner: tile) }
         popup.show(ownerID: tile.id, title: tile.name, entries: entries,
-                   anchor: controller.anchor(for: tile), screen: controller.screen)
+                   anchor: controller.anchor(for: tile), floor: controller.panel.frame.minY,
+                   screen: controller.screen, animated: !model.reduceMotion)
     }
 
     private func folderEntries(_ tile: Tile, path: String) -> [PopupEntry] {

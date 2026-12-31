@@ -58,6 +58,9 @@ enum SelfTest {
         check(store.reload() == nil && store.config.settings == DockSettings(), "missing settings fall back to defaults")
 
         var settings = DockSettings()
+        check(settings.hoverStyle == "smooth" && settings.visible && settings.pixelated && !settings.monochrome
+              && settings.iconStyle == "original", "new settings start at their defaults")
+        settings.hoverStyle = "stepped"
         let m = DockMetrics.make(settings: settings, icons: 10, dividers: 1, maxWidth: 1728, scale: 2, reduceMotion: false)
         check(m.icon == 48 && m.maxIcon == 80, "48 point icons grow to 80 in whole pixel steps")
         let crowded = DockMetrics.make(settings: settings, icons: 32, dividers: 1, maxWidth: 1512, scale: 2, reduceMotion: false)
@@ -82,6 +85,23 @@ enum SelfTest {
         let totals = MemoryReader.totals(for: [getpid(), getppid()])
         check((totals[getppid()] ?? 0) > 0, "parent process total reads as \(DockModel.short(totals[getppid()] ?? 0))")
         check(DockModel.short(900 * 1_048_576) == "900M" && DockModel.short(1536 * 1_048_576) == "1.5G", "memory formatting")
+        check(DockModel.initials("Google Chrome") == "GC" && DockModel.initials("Spotify") == "Sp"
+              && DockModel.initials("zoom.us") == "ZU", "letter icons take two letters from the name")
+        store.editIcon(named: "Notes") { $0.style = "letters"; $0.color = "#ff5fa8" }
+        check(store.config.icons["Notes"]?.style == "letters", "an icon style is saved per app")
+        store.editIcon(named: "Notes") { $0.style = nil; $0.color = nil }
+        check(store.config.icons["Notes"] == nil, "clearing a style removes its entry")
+        let plate = PixelIcon.letters("GC", color: RGB(hex: "#1e7be0"), glyphs: GummyData.glyphs, small: nil)
+        check(plate?.width == Tokens.Icon.letterGrid, "a letter icon is drawn")
+        check(plate.map { PixelIcon.dominantColor($0) }.map { $0.b > $0.r && $0.b > $0.g } == true, "automatic colour finds the main colour")
+        check(plate.flatMap { PixelIcon.gray($0) } != nil && plate.flatMap { PixelIcon.tinted($0, color: RGB(hex: "#e8362a")) } != nil,
+              "black and white and tinted icons are drawn")
+        let old = try? JSONDecoder().decode(DockConfig.self, from: Data("{\"version\":1,\"settings\":{\"hoverStyle\":\"stepped\"}}".utf8))
+        check(old?.settings.hoverStyle == "smooth" && old?.version == 2, "an older config moves to smooth hover once")
+        let state = PanelState()
+        state.bounces["a"] = 100
+        check(state.bounceLift("a", now: 100.2) > 10 && state.bounceLift("a", now: 102) == 0, "a launching icon hops, then rests")
+
         check(PixelFont.gummy.clean("Café! 2") == "Cafe! 2", "labels drop accents")
 
         print(failures == 0 ? "All checks passed" : "\(failures) checks failed")

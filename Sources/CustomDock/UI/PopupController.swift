@@ -6,6 +6,10 @@ struct PopupEntry: Equatable {
     var path: String
     /// An entry that does something other than open its file, such as Open in Finder.
     var action: String?
+    /// Shown with a dot: the app is open right now.
+    var running = false
+    /// The memory number, when that setting is on and the app is open.
+    var memory: String?
 }
 
 final class PopupState: ObservableObject {
@@ -21,7 +25,7 @@ struct PopupGeometry {
     var titleHeight: CGFloat { CGFloat(GummyData.height) * Tokens.Label.px }
     var size: CGSize {
         CGSize(width: Tokens.Popup.pad * 2 + CGFloat(columns) * Tokens.Popup.cell,
-               height: Tokens.Popup.pad * 2 + titleHeight + CGFloat(rows) * Tokens.Popup.cell)
+               height: Tokens.Popup.pad * 2 + titleHeight + CGFloat(rows) * Tokens.Popup.cellHeight)
     }
 
     static let capacity = Tokens.Popup.columnsMax * Tokens.Popup.rowsMax
@@ -35,8 +39,8 @@ struct PopupGeometry {
 
     func cell(_ i: Int) -> CGRect {
         CGRect(x: Tokens.Popup.pad + CGFloat(i % columns) * Tokens.Popup.cell,
-               y: Tokens.Popup.pad + titleHeight + CGFloat(i / columns) * Tokens.Popup.cell,
-               width: Tokens.Popup.cell, height: Tokens.Popup.cell)
+               y: Tokens.Popup.pad + titleHeight + CGFloat(i / columns) * Tokens.Popup.cellHeight,
+               width: Tokens.Popup.cell, height: Tokens.Popup.cellHeight)
     }
 
     func index(at p: CGPoint) -> Int? {
@@ -69,12 +73,26 @@ struct PopupView: View {
                 }
                 let icon = CGRect(x: cell.midX - Tokens.Popup.icon / 2, y: cell.minY + 5, width: Tokens.Popup.icon, height: Tokens.Popup.icon)
                 if let image = model.fileIcon(entry.path, grid: model.settings.pixelGrid) {
-                    let big = model.enlarged(image, side: Int(Tokens.Popup.icon * 2))
-                    ctx.draw(Image(decorative: big, scale: 1).interpolation(.none), in: icon)
+                    let d = model.drawable(image, side: Tokens.Popup.icon, maxSide: Tokens.Popup.icon, scale: 2)
+                    ctx.draw(Image(decorative: d.image, scale: 1).interpolation(d.smooth ? .high : .none), in: icon)
+                }
+                if entry.running {
+                    // The open dot, with the memory number beside it when that setting is on.
+                    let dot = Tokens.Tile.dotSize
+                    let t = Tokens.Tiny.px
+                    let number = entry.memory ?? ""
+                    let numberWidth = number.isEmpty ? 0 : PixelFont.tiny.width(number, px: t) + 4
+                    var x = (cell.midX - (dot.width + numberWidth) / 2).rounded()
+                    let y = cell.maxY - 13
+                    ctx.fill(Path(CGRect(x: x, y: y + 3, width: dot.width, height: dot.height)), with: .color(colors.panelText.color))
+                    x += dot.width + 4
+                    if !number.isEmpty {
+                        ctx.fill(PixelFont.tiny.path(number, origin: CGPoint(x: x, y: y), px: t), with: .color(colors.panelText.color))
+                    }
                 }
                 let text = Self.fit(font.clean(entry.title), width: cell.width - 6, font: font)
                 let w = font.width(text, px: 1)
-                ctx.fill(font.path(text, origin: CGPoint(x: (cell.midX - w / 2).rounded(), y: icon.maxY + 5), px: 1),
+                ctx.fill(font.path(text, origin: CGPoint(x: (cell.midX - w / 2).rounded(), y: icon.maxY + 3), px: 1),
                          with: .color(colors.panelText.color))
             }
         }
@@ -135,6 +153,7 @@ final class PopupController {
     let state = PopupState()
     private let panel = DockPanel()
     private var monitor: Any?
+    private var closing = false
     private(set) var ownerID: String?
     var onChoose: ((PopupEntry) -> Void)?
     var menuFor: ((PopupEntry) -> NSMenu?)?
@@ -144,13 +163,15 @@ final class PopupController {
         host.controller = self
         panel.contentView = host
         panel.ignoresMouseEvents = false
-        panel.level = NSWindow.Level(rawValue: NSWindow.Level.statusBar.rawValue + 1)
+        // One level below the dock, so the drawer comes up from behind the shelf.
+        panel.level = NSWindow.Level(rawValue: NSWindow.Level.statusBar.rawValue - 1)
     }
 
     var isOpen: Bool { ownerID != nil }
 
-    /// `anchor` is the middle of the tile and the top of the dock, in screen coordinates.
-    func show(ownerID: String, title: String, entries: [PopupEntry], anchor: NSPoint, screen: NSScreen) {
+    /// Opens like a drawer: it starts behind the dock and rises in steps to sit above the icons.
+    /// `anchor` is the middle of the tile and the top of the resting icons, `floor` the bottom of the dock, in screen coordinates.
+    func show(ownerID: String, title: String, entries: [PopupEntry], anchor: NSPoint, floor: CGFloat, screen: NSScreen, animated: Bool) {
         close()
         state.title = title
         state.entries = Array(entries.prefix(PopupGeometry.capacity))
@@ -158,9 +179,27 @@ final class PopupController {
         let size = PopupGeometry(count: state.entries.count).size
         var x = (anchor.x - size.width / 2).rounded()
         x = min(max(screen.frame.minX + 8, x), screen.frame.maxX - size.width - 8)
-        panel.setFrame(NSRect(x: x, y: anchor.y + Tokens.Popup.gapAboveDock, width: size.width, height: size.height), display: true)
-        panel.orderFrontRegardless()
+        let end = NSRect(x: x, y: anchor.y + Tokens.Popup.gapAboveDock, width: size.width, height: size.height)
         self.ownerID = ownerID
+        closing = false
+        if animated {
+            // Starts tucked behind the dock, then eases up and fades in.
+            var start = end
+            start.origin.y = floor - size.height * 0.4
+            panel.setFrame(start, display: true)
+            panel.alphaValue = 0
+            panel.orderFrontRegardless()
+            NSAnimationContext.runAnimationGroup { context in
+                context.duration = Tokens.Motion.drawerDuration
+                context.timingFunction = CAMediaTimingFunction(name: .easeOut)
+                panel.animator().setFrame(end, display: true)
+                panel.animator().alphaValue = 1
+            }
+        } else {
+            panel.setFrame(end, display: true)
+            panel.alphaValue = 1
+            panel.orderFrontRegardless()
+        }
         // A click in any other app closes it.
         monitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in self?.close() }
     }
@@ -170,7 +209,16 @@ final class PopupController {
         if let monitor { NSEvent.removeMonitor(monitor) }
         monitor = nil
         ownerID = nil
-        panel.orderOut(nil)
+        closing = true
+        NSAnimationContext.runAnimationGroup({ context in
+            context.duration = Tokens.Motion.fadeDuration
+            panel.animator().alphaValue = 0
+        }, completionHandler: { [weak self] in
+            // Opened again before the fade finished: leave it showing.
+            guard let self, self.closing else { return }
+            self.closing = false
+            self.panel.orderOut(nil)
+        })
     }
 
     func index(at point: CGPoint) -> Int? { PopupGeometry(count: state.entries.count).index(at: point) }

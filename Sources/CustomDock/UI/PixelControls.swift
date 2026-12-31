@@ -90,3 +90,71 @@ struct PixelToggle: View {
         ChipRow(options: [("On", true), ("Off", false)], selected: isOn, palette: palette, onSelect: onChange)
     }
 }
+
+/// Pixel text that wraps onto as many lines as it needs.
+struct PixelParagraph: View {
+    var text: String
+    var px: CGFloat = Tokens.Settings.notePx
+    var color: Color
+    var width: CGFloat
+    var font: PixelFont = .gummy
+
+    private var lines: [String] {
+        var lines: [String] = []
+        var line = ""
+        for word in font.clean(text).split(separator: " ") {
+            let candidate = line.isEmpty ? String(word) : line + " " + word
+            if font.width(candidate, px: px) > width, !line.isEmpty {
+                lines.append(line)
+                line = String(word)
+            } else {
+                line = candidate
+            }
+        }
+        if !line.isEmpty { lines.append(line) }
+        return lines
+    }
+
+    var body: some View {
+        let lines = lines
+        let lineHeight = font.lineHeight(px: px) + px * 2
+        Canvas { ctx, _ in
+            for (i, line) in lines.enumerated() {
+                ctx.fill(font.path(line, origin: CGPoint(x: 0, y: CGFloat(i) * lineHeight), px: px), with: .color(color))
+            }
+        }
+        .frame(width: width, height: max(1, CGFloat(lines.count) * lineHeight), alignment: .leading)
+        .accessibilityLabel(text)
+    }
+}
+
+/// A slider made of pixel blocks. It moves in whole steps.
+struct PixelSlider: View {
+    var value: Double
+    var range: ClosedRange<Double>
+    var step: Double
+    var palette: SettingsColors
+    var onChange: (Double) -> Void
+
+    var body: some View {
+        let width = Tokens.Settings.sliderWidth, height = Tokens.Settings.sliderHeight
+        let b = Tokens.Settings.border
+        let fraction = (value - range.lowerBound) / (range.upperBound - range.lowerBound)
+        let knob: CGFloat = 12
+        let x = ((width - knob) * CGFloat(fraction) / b).rounded() * b
+        return ZStack(alignment: .leading) {
+            PixelPlate().fill(palette.well).frame(width: width, height: height / 3)
+            Rectangle().fill(palette.rim).frame(width: x + knob / 2, height: height / 3)
+            PixelPlate().fill(palette.text).frame(width: knob, height: height).offset(x: x)
+        }
+        .frame(width: width, height: height, alignment: .leading)
+        .contentShape(Rectangle())
+        .gesture(DragGesture(minimumDistance: 0).onChanged { drag in
+            let f = min(1, max(0, Double((drag.location.x - knob / 2) / (width - knob))))
+            let raw = range.lowerBound + f * (range.upperBound - range.lowerBound)
+            let snapped = (raw / step).rounded() * step
+            if snapped != value { onChange(min(range.upperBound, max(range.lowerBound, snapped))) }
+        })
+        .accessibilityValue("\(Int(value))")
+    }
+}

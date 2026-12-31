@@ -18,6 +18,8 @@ enum Tokens {
         static let bottomMargin: CGFloat = 2
         /// Sparse dither on the top face: one lighter pixel every `ditherStep` cells.
         static let ditherStep = 4
+        /// The furthest the shelf can be raised above the bottom of the screen.
+        static let maxBottomOffset: CGFloat = 150
     }
 
     enum Tile {
@@ -40,12 +42,35 @@ enum Tokens {
         static let colorLevels = 8
         static let alphaCutoff: UInt8 = 110
         static let allowedGrids = [16, 24, 32, 48]
+        /// Size icons are kept at when pixelating is switched off.
+        static let smoothSize = 160
+        /// Letter icons are drawn on this many pixels a side.
+        static let letterGrid = 32
+        /// Colours offered for tinted and letter icons.
+        static let colors: [(name: String, hex: String)] = [
+            ("Red", "#e8362a"), ("Orange", "#ff8a5c"), ("Yellow", "#ffcf40"), ("Green", "#6fd62a"), ("Mint", "#2fd6a0"),
+            ("Sky", "#4fc3ff"), ("Blue", "#1e7be0"), ("Purple", "#6f4bd8"), ("Lilac", "#b98cff"), ("Pink", "#ff5fa8"),
+            ("Silver", "#cfd8e3"), ("Slate", "#5a6a80"), ("Black", "#1f1f24"),
+        ]
+        static let styleNames: [(name: String, id: String)] = [
+            ("Original", "original"), ("Tinted", "tint"), ("Letters", "letters"), ("Letters and icon", "badge"),
+        ]
     }
 
     enum Motion {
-        static let hoverRamp: TimeInterval = 0.12
-        static let frame: TimeInterval = 1.0 / 120.0
-        static let hideStep: TimeInterval = 1.0 / 30.0
+        // Everything eases toward its target. A higher rate arrives sooner.
+        static let hoverRate: Double = 16
+        static let pressRate: Double = 30
+        static let labelRate: Double = 14
+        static let hideRate: Double = 12
+        static let slideRate: Double = 18
+        /// How much a pressed icon shrinks.
+        static let pressShrink: CGFloat = 0.1
+        static let bounceDuration: Double = 1.2
+        static let bouncePeriod: Double = 0.4
+        static let bounceHeight: CGFloat = 16
+        static let drawerDuration: TimeInterval = 0.24
+        static let fadeDuration: TimeInterval = 0.14
         static let hideDelay: TimeInterval = 0.6
         static let previewDelay: TimeInterval = 0.7
     }
@@ -64,6 +89,8 @@ enum Tokens {
 
     enum Popup {
         static let cell: CGFloat = 76
+        /// Taller than wide: icon, name, then the open dot and memory number.
+        static let cellHeight: CGFloat = 88
         static let icon: CGFloat = 48
         static let pad: CGFloat = 12
         static let columnsMax = 6
@@ -87,6 +114,10 @@ enum Tokens {
         static let chipPadY: CGFloat = 6
         static let border: CGFloat = 2
         static let headingPx: CGFloat = 2
+        static let notePx: CGFloat = 1
+        static let sliderHeight: CGFloat = 18
+        static let sliderWidth: CGFloat = 170
+        static let colorSwatch: CGFloat = 20
     }
 
     enum Memory {

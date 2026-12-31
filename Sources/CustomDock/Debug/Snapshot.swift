@@ -12,6 +12,18 @@ enum Snapshot {
         store.persists = false
         if arguments.contains("--memory") { store.update { $0.settings.showMemory = true } }
         if let style = value("--style") { store.update { $0.settings.shelfStyle = style } }
+        if let icons = value("--icons") { store.update { $0.settings.iconStyle = icons } }
+        if let color = value("--color") { store.update { $0.settings.iconColor = color } }
+        if arguments.contains("--mono") { store.update { $0.settings.monochrome = true } }
+        if arguments.contains("--smooth") { store.update { $0.settings.pixelated = false } }
+        if arguments.contains("--group"), store.groups.isEmpty {
+            // A folder made from a few of the pinned apps, so the drawer has something to show.
+            let apps = store.config.items.filter { $0.kind == .app }.compactMap(\.path)
+            if let first = apps.dropFirst(2).first {
+                store.createGroup(named: "Work", with: first)
+                if let id = store.groups.first?.id { apps.dropFirst(3).prefix(4).forEach { store.add($0, toGroup: id) } }
+            }
+        }
         let running = RunningApps()
         let model = DockModel(store: store, running: running)
         if arguments.contains("--memory") {
@@ -28,6 +40,8 @@ enum Snapshot {
             let layout = DockLayout.compute(dividers: model.tiles.map { $0.kind == .divider }, metrics: m,
                                             mouseX: panel.mouseX, strength: 1)
             panel.hoveredID = layout.slot(at: CGFloat(x)).map { model.tiles[$0.index].id }
+            panel.labelID = panel.hoveredID
+            panel.labelAlpha = 1
         }
         let dark = !arguments.contains("--light")
         let backdrop = dark ? Color(red: 0.16, green: 0.2, blue: 0.3) : Color(red: 0.62, green: 0.74, blue: 0.86)
@@ -40,7 +54,13 @@ enum Snapshot {
         if arguments.contains("--popup"), let tile = model.tiles.first(where: { $0.kind == .group }) {
             let state = PopupState()
             state.title = tile.name
-            state.entries = tile.members.map { PopupEntry(title: DockModel.displayName($0), path: $0) }
+            state.entries = tile.members.enumerated().map { i, path in
+                let app = running.app(atPath: path)
+                let bytes = app.flatMap { model.memory[$0.pid] } ?? 0
+                // In pictures the first two count as open even if they are not, to show the dot and number.
+                return PopupEntry(title: DockModel.displayName(path), path: path, running: app != nil || i < 2,
+                                  memory: store.config.settings.showMemory ? DockModel.short(bytes > 0 ? bytes : UInt64(180 + i * 260) << 20) : nil)
+            }
             state.hovered = 1
             let size = PopupGeometry(count: state.entries.count).size
             let popup = ImageRenderer(content: PopupView(state: state, model: model)

@@ -45,6 +45,10 @@ extension ConfigStore {
         }
     }
 
+    func createEmptyGroup(named name: String) {
+        update { $0.items.append(DockItem(kind: .group, name: name, apps: [])) }
+    }
+
     func add(_ path: String, toGroup id: String) {
         update { c in
             c.items.removeAll { $0.kind == .app && $0.path == path }
@@ -79,6 +83,16 @@ extension ConfigStore {
             guard let i = c.items.firstIndex(where: { $0.id == id }) else { return }
             let apps = (c.items[i].apps ?? []).map { DockItem(kind: .app, path: $0) }
             c.items.replaceSubrange(i...i, with: apps)
+        }
+    }
+
+    // MARK: Icon styles
+
+    func editIcon(named name: String, _ change: (inout IconStyle) -> Void) {
+        update { c in
+            var style = c.icons[name] ?? IconStyle()
+            change(&style)
+            c.icons[name] = style.isEmpty ? nil : style
         }
     }
 

@@ -14,6 +14,7 @@ extension DockCoordinator {
             SettingsView(store: self.store, model: self.model, actions: self.settingsActions(), ticker: SettingsTicker())
         }
         menuBar.onSettings = { [weak self] in self?.settingsWindow?.show() }
+        menuBar.quickItems = { [weak self] in self?.quickItems() ?? [] }
         menuBar.rebuild()
 
         every(3) { [weak self] in self?.refreshBadges() }
@@ -32,6 +33,8 @@ extension DockCoordinator {
         let settings = store.config.settings
         memoryMonitor?.setEnabled(settings.showMemory)
         if settings.displays != shownDisplays { rebuildPanels() }
+        if !settings.visible { popup.close(); preview?.close() }
+        controllers.forEach { $0.forcedHidden = !settings.visible }
         updateHiding()
         refreshBadges()
         model.objectWillChange.send()
@@ -112,12 +115,100 @@ extension DockCoordinator {
         }
     }
 
+    // MARK: Quick settings in the menu bar menu
+
+    func quickItems() -> [NSMenuItem] {
+        let s = store.config.settings
+        func toggle(_ title: String, _ on: Bool, _ change: @escaping (inout DockSettings) -> Void) -> NSMenuItem {
+            ActionItem(title, checked: on) { [weak self] in self?.store.update { change(&$0.settings) } }
+        }
+        return [
+            toggle("Show Dock", s.visible) { $0.visible.toggle() },
+            toggle("Hide When Not in Use", s.autoHide) { $0.autoHide.toggle() },
+            .separator(),
+            toggle("Memory Numbers", s.showMemory) { $0.showMemory.toggle() },
+            toggle("Pixelated Icons", s.pixelated) { $0.pixelated.toggle() },
+            toggle("Black and White Icons", s.monochrome) { $0.monochrome.toggle() },
+        ]
+    }
+
+    // MARK: Folders, from the settings window
+
+    func newFolder() {
+        if let name = Prompt.text(title: "New Folder", message: "Name the folder. Add apps to it afterwards.", value: "Folder") {
+            store.createEmptyGroup(named: name)
+        }
+    }
+
+    func renameFolder(_ id: String) {
+        guard let group = store.groups.first(where: { $0.id == id }),
+              let name = Prompt.text(title: "Rename Folder", message: "", value: group.name ?? "") else { return }
+        // The custom icon is filed under the folder's name, so it moves with the rename.
+        if let old = model.customIconURL(named: group.name ?? "") {
+            try? FileManager.default.moveItem(at: old, to: store.iconsDir.appendingPathComponent(name + ".png"))
+        }
+        store.renameGroup(id: id, to: name)
+        model.clearIcons()
+    }
+
+    /// A menu of the apps that are on the dock but not in a folder yet.
+    func showAddAppMenu(folder id: String) {
+        var paths = store.config.items.filter { $0.kind == .app }.compactMap(\.path)
+        for app in running.apps where !paths.contains(app.path) && !store.groups.contains(where: { $0.apps?.contains(app.path) == true }) {
+            paths.append(app.path)
+        }
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        if paths.isEmpty {
+            menu.addItem(ActionItem("Every app is already in a folder", enabled: false) {})
+        }
+        for path in paths {
+            menu.addItem(ActionItem(DockModel.displayName(path)) { [weak self] in self?.store.add(path, toGroup: id) })
+        }
+        menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+    }
+
+    func chooseIcon(named name: String) {
+        NSApp.activate(ignoringOtherApps: true)
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.png]
+        panel.message = "Choose a PNG to use for \(name). Small pixel art works best, for example 32 by 32."
+        guard panel.runModal() == .OK, let source = panel.url else { return }
+        let target = store.iconsDir.appendingPathComponent(name + ".png")
+        try? FileManager.default.removeItem(at: target)
+        do {
+            try FileManager.default.copyItem(at: source, to: target)
+            model.clearIcons()
+        } catch {
+            Automation.report("The icon could not be saved", error.localizedDescription)
+        }
+    }
+
+    func setLetters(named name: String) {
+        guard let text = Prompt.text(title: "Letters for \(name)", message: "One or two letters.", value: model.style(named: name).text) else { return }
+        store.editIcon(named: name) { $0.text = String(text.prefix(2)) }
+    }
+
+    func resetIcon(named name: String) {
+        if let url = model.customIconURL(named: name) { try? FileManager.default.removeItem(at: url) }
+        model.clearIcons()
+    }
+
     // MARK: Settings window
 
     func settingsActions() -> SettingsActions {
         var actions = SettingsActions()
-        actions.chooseIcon = { [weak self] in self?.chooseIcon(for: $0) }
-        actions.resetIcon = { [weak self] in self?.resetIcon(for: $0) }
+        actions.chooseIcon = { [weak self] in self?.chooseIcon(named: DockModel.displayName($0)) }
+        actions.resetIcon = { [weak self] in self?.resetIcon(named: DockModel.displayName($0)) }
+        actions.chooseFolderIcon = { [weak self] in self?.chooseIcon(named: $0) }
+        actions.resetFolderIcon = { [weak self] in self?.resetIcon(named: $0) }
+        actions.newFolder = { [weak self] in self?.newFolder() }
+        actions.editIcon = { [weak self] name, change in self?.store.editIcon(named: name, change) }
+        actions.setLetters = { [weak self] in self?.setLetters(named: $0) }
+        actions.renameFolder = { [weak self] in self?.renameFolder($0) }
+        actions.ungroup = { [weak self] in self?.store.ungroup(id: $0) }
+        actions.addApp = { [weak self] in self?.showAddAppMenu(folder: $0) }
+        actions.removeApp = { [weak self] path, id in self?.store.remove(path, fromGroup: id) }
         actions.setLaunchAtLogin = { on in
             if let problem = LoginItem.set(on) { Automation.report("Open at login could not be changed", problem) }
         }

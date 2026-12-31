@@ -43,16 +43,16 @@ extension DockCoordinator {
         items.append(ActionItem.submenu("Options", options))
 
         var groupItems: [NSMenuItem] = store.groups.map { group in
-            ActionItem(group.name ?? "Group") { [weak self] in self?.store.add(path, toGroup: group.id) }
+            ActionItem(group.name ?? "Folder") { [weak self] in self?.store.add(path, toGroup: group.id) }
         }
         if !groupItems.isEmpty { groupItems.append(.separator()) }
-        groupItems.append(ActionItem("New Group") { [weak self] in
-            if let name = Prompt.text(title: "New Group", message: "Name the group that \(tile.name) goes into.", value: "Group") {
+        groupItems.append(ActionItem("New Folder") { [weak self] in
+            if let name = Prompt.text(title: "New Folder", message: "Name the folder that \(tile.name) goes into.", value: "Folder") {
                 self?.store.createGroup(named: name, with: path)
             }
         })
-        items.append(ActionItem.submenu("Move to Group", groupItems))
-        items.append(contentsOf: iconItems(path: path, name: tile.name))
+        items.append(ActionItem.submenu("Move to Folder", groupItems))
+        items.append(contentsOf: iconItems(path: path, name: tile.name, styles: true))
 
         if !tile.running, tile.pinned {
             items.append(.separator())
@@ -73,16 +73,14 @@ extension DockCoordinator {
     private func groupItems(_ tile: Tile, _ controller: DockPanelController) -> [NSMenuItem] {
         [
             ActionItem("Open") { [weak self] in self?.activate(tile, from: controller) },
-            ActionItem("Rename") { [weak self] in
-                if let name = Prompt.text(title: "Rename Group", message: "", value: tile.name) {
-                    self?.store.renameGroup(id: tile.id, to: name)
-                }
-            },
+            ActionItem("Rename") { [weak self] in self?.renameFolder(tile.id) },
+            ActionItem("Add App") { [weak self] in self?.showAddAppMenu(folder: tile.id) },
+        ] + iconItems(path: "", name: tile.name, styles: true) + [
             .separator(),
             ActionItem("Ungroup") { [weak self] in self?.store.ungroup(id: tile.id) },
-            ActionItem("Delete Group") { [weak self] in
+            ActionItem("Delete Folder") { [weak self] in
                 let text = "The \(tile.members.count) apps in it leave the dock. The apps themselves are not deleted."
-                if Prompt.confirm(title: "Delete the group \(tile.name)?", message: text, button: "Delete Group") {
+                if Prompt.confirm(title: "Delete the folder \(tile.name)?", message: text, button: "Delete Folder") {
                     self?.store.removeItem(id: tile.id)
                 }
             },
@@ -112,7 +110,7 @@ extension DockCoordinator {
             menu.addItem(ActionItem("Open") { AppActions.open(path: entry.path) })
             menu.addItem(ActionItem("Show in Finder") { AppActions.reveal(entry.path) })
             menu.addItem(.separator())
-            menu.addItem(ActionItem("Remove from Group") { [weak self] in
+            menu.addItem(ActionItem("Remove from Folder") { [weak self] in
                 self?.popup.close()
                 self?.store.remove(entry.path, fromGroup: owner.id)
             })
@@ -130,32 +128,42 @@ extension DockCoordinator {
 
     // MARK: Icon replacements
 
-    func iconItems(path: String, name: String) -> [NSMenuItem] {
-        var items: [NSMenuItem] = [ActionItem("Replace Icon") { [weak self] in self?.chooseIcon(for: path) }]
-        if model.replacementURL(for: path) != nil {
-            items.append(ActionItem("Reset Icon") { [weak self] in self?.resetIcon(for: path) })
+    func iconItems(path: String, name: String, styles: Bool = false) -> [NSMenuItem] {
+        var items: [NSMenuItem] = []
+        if styles {
+            let own = store.config.icons[name]
+            var styleItems: [NSMenuItem] = [ActionItem("Same as All Apps", checked: own?.style == nil) { [weak self] in
+                self?.store.editIcon(named: name) { $0.style = nil }
+            }]
+            styleItems += Tokens.Icon.styleNames.map { option in
+                ActionItem(option.name, checked: own?.style == option.id) { [weak self] in
+                    self?.store.editIcon(named: name) { $0.style = option.id }
+                }
+            }
+            var colorItems: [NSMenuItem] = [
+                ActionItem("Same as All Apps", checked: own?.color == nil) { [weak self] in
+                    self?.store.editIcon(named: name) { $0.color = nil }
+                },
+                ActionItem("Automatic", checked: own?.color == "auto") { [weak self] in
+                    self?.store.editIcon(named: name) { $0.color = "auto" }
+                },
+            ]
+            colorItems += Tokens.Icon.colors.map { c in
+                ActionItem(c.name, checked: own?.color == c.hex) { [weak self] in
+                    self?.store.editIcon(named: name) { $0.color = c.hex }
+                }
+            }
+            items += [
+                ActionItem.submenu("Style", styleItems),
+                ActionItem.submenu("Colour", colorItems),
+                ActionItem("Letters") { [weak self] in self?.setLetters(named: name) },
+                .separator(),
+            ]
+        }
+        items.append(ActionItem("Replace Icon") { [weak self] in self?.chooseIcon(named: name) })
+        if model.customIconURL(named: name) != nil {
+            items.append(ActionItem("Reset Icon") { [weak self] in self?.resetIcon(named: name) })
         }
         return [ActionItem.submenu("Icon", items)]
-    }
-
-    func chooseIcon(for path: String) {
-        NSApp.activate(ignoringOtherApps: true)
-        let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.png]
-        panel.message = "Choose a PNG to use for \(DockModel.displayName(path)). Small pixel art works best, for example 32 by 32."
-        guard panel.runModal() == .OK, let source = panel.url else { return }
-        let target = store.iconsDir.appendingPathComponent(DockModel.displayName(path) + ".png")
-        try? FileManager.default.removeItem(at: target)
-        do {
-            try FileManager.default.copyItem(at: source, to: target)
-            model.clearIcons()
-        } catch {
-            Automation.report("The icon could not be saved", error.localizedDescription)
-        }
-    }
-
-    func resetIcon(for path: String) {
-        if let url = model.replacementURL(for: path) { try? FileManager.default.removeItem(at: url) }
-        model.clearIcons()
     }
 }

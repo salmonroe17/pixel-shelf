@@ -121,7 +121,12 @@ final class PreviewController {
         var x = (anchorX - size.width / 2).rounded()
         x = min(max(screen.frame.minX + 8, x), screen.frame.maxX - size.width - 8)
         panel.setFrame(NSRect(x: x, y: bottomY, width: size.width, height: size.height), display: true)
+        if !isOpen { panel.alphaValue = 0 }
         panel.orderFrontRegardless()
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = Tokens.Motion.fadeDuration
+            panel.animator().alphaValue = 1
+        }
         self.ownerID = ownerID
         self.pid = pid
     }

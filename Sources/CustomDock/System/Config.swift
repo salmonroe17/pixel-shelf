@@ -34,10 +34,23 @@ struct DockFolder: Codable, Identifiable, Equatable {
     var expandedPath: String { (path as NSString).expandingTildeInPath }
 }
 
+/// How one icon is drawn. Anything left out follows the setting for all apps.
+struct IconStyle: Codable, Equatable {
+    /// "original", "tint", "letters" or "badge" (letters with a small icon).
+    var style: String?
+    /// A colour like "#ff5fa8", or "auto" to take it from the app's own icon.
+    var color: String?
+    /// The two letters shown by the letter styles.
+    var text: String?
+
+    var isEmpty: Bool { style == nil && color == nil && text == nil }
+    static let styles = ["original", "tint", "letters", "badge"]
+}
+
 struct DockSettings: Codable, Equatable {
     var iconSize: Double = 48
     var magnification: Double = 1.7
-    var hoverStyle: String = "stepped"
+    var hoverStyle: String = "smooth"
     var pixelGrid: Int = 32
     var shelfStyle: String = "slate"
     var showMemory: Bool = false
@@ -46,6 +59,15 @@ struct DockSettings: Codable, Equatable {
     var autoHide: Bool = false
     var windowPreviews: Bool = false
     var badges: Bool = false
+    /// Off hides the dock completely until it is switched back on from the menu bar item.
+    var visible: Bool = true
+    var pixelated: Bool = true
+    var monochrome: Bool = false
+    /// How far the shelf sits above the bottom of the screen, in points.
+    var bottomOffset: Double = 0
+    /// The icon style and colour used for every app that has no style of its own.
+    var iconStyle: String = "original"
+    var iconColor: String = "auto"
 
     init() {}
 
@@ -63,6 +85,13 @@ struct DockSettings: Codable, Equatable {
         autoHide = try c.decodeIfPresent(Bool.self, forKey: .autoHide) ?? d.autoHide
         windowPreviews = try c.decodeIfPresent(Bool.self, forKey: .windowPreviews) ?? d.windowPreviews
         badges = try c.decodeIfPresent(Bool.self, forKey: .badges) ?? d.badges
+        visible = try c.decodeIfPresent(Bool.self, forKey: .visible) ?? d.visible
+        pixelated = try c.decodeIfPresent(Bool.self, forKey: .pixelated) ?? d.pixelated
+        monochrome = try c.decodeIfPresent(Bool.self, forKey: .monochrome) ?? d.monochrome
+        bottomOffset = min(max(try c.decodeIfPresent(Double.self, forKey: .bottomOffset) ?? d.bottomOffset, 0), Double(Tokens.Shelf.maxBottomOffset))
+        iconStyle = try c.decodeIfPresent(String.self, forKey: .iconStyle) ?? d.iconStyle
+        iconColor = try c.decodeIfPresent(String.self, forKey: .iconColor) ?? d.iconColor
+        if !IconStyle.styles.contains(iconStyle) { iconStyle = d.iconStyle }
         if !Tokens.Icon.allowedGrids.contains(pixelGrid) { pixelGrid = d.pixelGrid }
         magnification = min(max(magnification, 1), 2.5)
         iconSize = min(max(iconSize, 24), 96)
@@ -70,9 +99,11 @@ struct DockSettings: Codable, Equatable {
 }
 
 struct DockConfig: Codable, Equatable {
-    var version: Int = 1
+    var version: Int = 2
     var items: [DockItem] = []
     var folders: [DockFolder] = []
+    /// Per-icon styles, keyed by the app or folder name as the dock shows it.
+    var icons: [String: IconStyle] = [:]
     var settings = DockSettings()
 
     init() {}
@@ -82,7 +113,13 @@ struct DockConfig: Codable, Equatable {
         version = try c.decodeIfPresent(Int.self, forKey: .version) ?? 1
         items = try c.decodeIfPresent([DockItem].self, forKey: .items) ?? []
         folders = try c.decodeIfPresent([DockFolder].self, forKey: .folders) ?? []
+        icons = try c.decodeIfPresent([String: IconStyle].self, forKey: .icons) ?? [:]
         settings = try c.decodeIfPresent(DockSettings.self, forKey: .settings) ?? DockSettings()
+        if version < 2 {
+            // Version 2 made smooth hover the default. Files saved before that had stepped written into them.
+            settings.hoverStyle = "smooth"
+            version = 2
+        }
     }
 }
 
