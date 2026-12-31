@@ -78,7 +78,7 @@ Note: every rebuild changes the app's signature, so macOS asks for the M5 permis
 
 46. Appearance tab: turn on Change with the date and Apply. The shelf takes today's design. Turn it off and pick each design under Designs with effects. Each has a moving scene, some of it behind the icons and some in front.
 47. Turn Animated effects off: the scene goes, the colours stay. Turn on Reduce Motion in System Settings: the scene stands still.
-48. Set Birthday and Anniversary by typing a date such as Nov 7. Typing none clears it.
+48. Set Birthday and Anniversary by typing a date such as Jun 15. Typing none clears it.
 49. The small dock at the top of Settings changes with every choice, before Apply. Move the pointer over it to see the hover growth.
 50. With auto hide on and Wait before hiding set to None, move the pointer off the dock. It starts to hide at once. Try Short and Long.
 51. Turn on Fade out while hiding and Fade in while showing, one at a time, and watch each.
