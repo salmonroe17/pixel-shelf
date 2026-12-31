@@ -36,6 +36,21 @@ enum Snapshot {
             .environment(\.colorScheme, dark ? .dark : .light)
         let renderer = ImageRenderer(content: view)
         renderer.scale = 2
+        if arguments.contains("--popup"), let tile = model.tiles.first(where: { $0.kind == .group }) {
+            let state = PopupState()
+            state.title = tile.name
+            state.entries = tile.members.map { PopupEntry(title: DockModel.displayName($0), path: $0) }
+            state.hovered = 1
+            let size = PopupGeometry(count: state.entries.count).size
+            let popup = ImageRenderer(content: PopupView(state: state, model: model)
+                .frame(width: size.width, height: size.height).padding(12).background(backdrop)
+                .environment(\.colorScheme, dark ? .dark : .light))
+            popup.scale = 2
+            if let image = popup.cgImage {
+                try? NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])?
+                    .write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-popup.png")))
+            }
+        }
         guard let image = renderer.cgImage else { print("snapshot failed"); return }
         let rep = NSBitmapImageRep(cgImage: image)
         try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))

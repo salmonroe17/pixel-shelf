@@ -1,0 +1,90 @@
+import Foundation
+
+/// Checks the logic that needs no window: config editing, layout, memory reading.
+/// Run with: CUSTOMDOCK_HOME=<empty folder> CustomDock --selftest
+enum SelfTest {
+    static func run() -> Int32 {
+        var failures = 0
+        func check(_ ok: Bool, _ what: String) {
+            print(ok ? "ok    " : "FAIL  ", what)
+            if !ok { failures += 1 }
+        }
+        guard ProcessInfo.processInfo.environment["CUSTOMDOCK_HOME"] != nil else {
+            print("Set CUSTOMDOCK_HOME to an empty folder first, so the real config is not touched.")
+            return 2
+        }
+        let store = ConfigStore()
+        let a = "/System/Applications/Calculator.app", b = "/System/Applications/Notes.app", c = "/System/Applications/Maps.app"
+        store.update { $0.items = []; $0.folders = [] }
+
+        store.pin(a); store.pin(b); store.pin(a)
+        check(store.config.items.map(\.path) == [a, b], "pin adds once, in order")
+        store.pin(c, at: 0)
+        check(store.config.items.first?.path == c, "pin at an index")
+
+        store.createGroup(named: "Tools", with: b)
+        let group = store.groups.first
+        check(group?.apps == [b] && store.config.items.count == 3, "new group replaces the pinned app")
+        store.add(a, toGroup: group?.id ?? "")
+        check(store.groups.first?.apps == [b, a] && !store.isPinned(a), "adding to a group unpins the app")
+        store.pin(a)
+        check(!store.isPinned(a), "an app in a group cannot also be pinned")
+        store.remove(b, fromGroup: group?.id ?? "")
+        check(store.groups.first?.apps == [a] && store.isPinned(b), "removing from a group pins the app again")
+        store.renameGroup(id: group?.id ?? "", to: "Kit")
+        check(store.groups.first?.name == "Kit", "rename group")
+        store.ungroup(id: group?.id ?? "")
+        check(store.groups.isEmpty && store.isPinned(a), "ungroup puts the apps back")
+
+        let ids = store.config.items.map(\.id)
+        store.applyOrder(tileIDs: Array(ids.reversed()), newPin: nil)
+        check(store.config.items.map(\.id) == ids.reversed(), "reorder")
+        store.applyOrder(tileIDs: [ids[0]], newPin: nil)
+        check(store.config.items.count == ids.count, "a reorder never loses items")
+        store.applyOrder(tileIDs: ["run:x"] + ids, newPin: (id: "run:x", path: "/Applications/X.app"))
+        check(store.config.items.first?.path == "/Applications/X.app", "dragging a running app among the pinned ones pins it")
+
+        store.addFolder(NSHomeDirectory() + "/Downloads"); store.addFolder(NSHomeDirectory() + "/Downloads")
+        check(store.config.folders.count == 1 && store.config.folders[0].path == "~/Downloads", "folder added once, with a short path")
+        store.setSort("date", folder: store.config.folders[0].id)
+        check(store.config.folders[0].sort == "date", "folder sort")
+
+        let saved = store.config
+        check(store.reload() == nil && store.config.items.map(\.path) == saved.items.map(\.path)
+              && store.config.folders.map(\.path) == saved.folders.map(\.path), "config survives save and reload")
+        try? "{ not json".write(to: store.fileURL, atomically: true, encoding: .utf8)
+        check(store.reload() != nil && store.config.items.count == saved.items.count, "a broken file is reported and the old config kept")
+        try? "{\"items\":[{\"type\":\"app\",\"path\":\"/A.app\"}]}".write(to: store.fileURL, atomically: true, encoding: .utf8)
+        check(store.reload() == nil && store.config.settings == DockSettings(), "missing settings fall back to defaults")
+
+        var settings = DockSettings()
+        let m = DockMetrics.make(settings: settings, icons: 10, dividers: 1, maxWidth: 1728, scale: 2, reduceMotion: false)
+        check(m.icon == 48 && m.maxIcon == 80, "48 point icons grow to 80 in whole pixel steps")
+        let crowded = DockMetrics.make(settings: settings, icons: 32, dividers: 1, maxWidth: 1512, scale: 2, reduceMotion: false)
+        check(crowded.icon == 32, "icons shrink a step when the dock would not fit")
+        let calm = DockMetrics.make(settings: settings, icons: 10, dividers: 1, maxWidth: 1728, scale: 2, reduceMotion: true)
+        check(calm.maxIcon == calm.icon && calm.liftMax == 0, "Reduce Motion turns hover growth off")
+        settings.hoverStyle = "smooth"
+        let smooth = DockMetrics.make(settings: settings, icons: 10, dividers: 1, maxWidth: 1728, scale: 2, reduceMotion: false)
+        check(smooth.quantum == 0 && abs(smooth.maxIcon - 81.6) < 0.01, "smooth hover is not stepped")
+
+        let dividers = [false, false, true, false]
+        let rest = DockLayout.compute(dividers: dividers, metrics: m, mouseX: nil, strength: 0)
+        check(rest.slots.count == 4 && rest.slots.allSatisfy { $0.isDivider || $0.size == 48 }, "resting layout")
+        let hover = DockLayout.compute(dividers: dividers, metrics: m, mouseX: rest.slots[0].midX, strength: 1)
+        check(hover.slots[0].size == 80 && hover.slots[0].lift > 0 && hover.slots[2].size == Tokens.Tile.dividerWidth, "the icon under the pointer grows and hops, dividers do not")
+        check(hover.slots.allSatisfy { $0.size.truncatingRemainder(dividingBy: 16) == 0 || $0.isDivider }, "stepped sizes stay on the pixel grid")
+        check(hover.slot(at: rest.slots[0].midX)?.index == 0, "the icon under the pointer stays under it")
+        check(rest.insertionIndex(at: 0) == 0 && rest.insertionIndex(at: 99999) == 4, "insertion index")
+
+        let own = MemoryReader.ownFootprint()
+        check(own > 1_000_000, "own memory reads as \(DockModel.short(own))")
+        let totals = MemoryReader.totals(for: [getpid(), getppid()])
+        check((totals[getppid()] ?? 0) > 0, "parent process total reads as \(DockModel.short(totals[getppid()] ?? 0))")
+        check(DockModel.short(900 * 1_048_576) == "900M" && DockModel.short(1536 * 1_048_576) == "1.5G", "memory formatting")
+        check(PixelFont.gummy.clean("Café! 2") == "Cafe! 2", "labels drop accents")
+
+        print(failures == 0 ? "All checks passed" : "\(failures) checks failed")
+        return failures == 0 ? 0 : 1
+    }
+}

@@ -104,30 +104,97 @@ final class DockPanelController {
         }
     }
 
-    // MARK: Clicks
+    // MARK: Clicks and dragging tiles
 
-    func mouseDown(at point: CGPoint) {
-        pressed = tile(at: point).map { ($0.id, point) }
+    /// The middle of a tile and the top of the resting icons, in screen coordinates.
+    func anchor(for tile: Tile) -> NSPoint {
+        let tiles = state.arranged(model.tiles)
+        let m = metrics
+        let slot = layout().slots.first { tiles[$0.index].id == tile.id }
+        let x = panel.frame.minX + (slot?.midX ?? m.panelWidth / 2)
+        return NSPoint(x: x, y: panel.frame.minY + (m.panelHeight - m.footY) + m.icon + Tokens.Tile.liftMax)
     }
 
-    func mouseDragged(to point: CGPoint) {}
+    /// Like `tile(at:)` but also finds dividers.
+    func anyTile(at point: CGPoint) -> Tile? {
+        let tiles = state.arranged(model.tiles)
+        let m = metrics
+        guard point.y >= m.footY - m.maxIcon - m.liftMax - 4, let slot = layout().slot(at: point.x) else { return nil }
+        return tiles[slot.index]
+    }
+
+    func mouseDown(at point: CGPoint) {
+        let tile = tile(at: point)
+        actions?.pressed(tile)
+        pressed = tile.map { ($0.id, point) }
+    }
+
+    func mouseDragged(to point: CGPoint) {
+        guard let pressed, let tile = model.tiles.first(where: { $0.id == pressed.id }), tile.kind != .trash else { return }
+        if state.drag == nil {
+            guard hypot(point.x - pressed.point.x, point.y - pressed.point.y) > Tokens.Tile.dragThreshold else { return }
+            actions?.pressed(nil)
+            state.hoveredID = nil
+        }
+        let m = metrics
+        let others = model.tiles.filter { $0.id != tile.id }
+        let rest = DockLayout.compute(dividers: others.map { $0.kind == .divider }, metrics: m, mouseX: nil, strength: 0)
+        // Apps stay left of the divider, folders between it and the Trash.
+        let divider = others.firstIndex { $0.id == "sys:divider" } ?? others.count
+        let trash = others.firstIndex { $0.kind == .trash } ?? others.count
+        let range = tile.kind == .folder ? min(divider + 1, trash)...trash : 0...divider
+        var index: Int? = min(max(rest.insertionIndex(at: point.x), range.lowerBound), range.upperBound)
+        let removable = tile.kind == .folder || (tile.kind == .app && tile.pinned)
+        if removable, point.y < m.footY - m.maxIcon - Tokens.Tile.dragOutDistance { index = nil }
+        state.drag = DragState(tileID: tile.id, point: point, toIndex: index)
+    }
 
     func mouseUp(at point: CGPoint) {
         defer { pressed = nil }
+        if let drag = state.drag, let tile = model.tiles.first(where: { $0.id == drag.tileID }) {
+            let order = drag.toIndex == nil ? nil : state.arranged(model.tiles)
+            state.drag = nil
+            actions?.finishDrag(of: tile, order: order)
+            return
+        }
         guard let pressed, let tile = tile(at: point), tile.id == pressed.id else { return }
         actions?.activate(tile, from: self)
     }
 
-    func rightClick(at point: CGPoint, event: NSEvent) {}
+    func rightClick(at point: CGPoint, event: NSEvent) {
+        guard let tile = anyTile(at: point), let view = panel.contentView,
+              let menu = actions?.menu(for: tile, from: self) else { return }
+        actions?.pressed(nil)
+        NSMenu.popUpContextMenu(menu, with: event, for: view)
+    }
 
     // MARK: Files dragged in
 
-    func fileDragMoved(to point: CGPoint, files: [URL]) -> NSDragOperation { [] }
-    func fileDragEnded() {}
-    func fileDrop(at point: CGPoint, files: [URL]) -> Bool { false }
+    func fileDragMoved(to point: CGPoint, files: [URL]) -> NSDragOperation {
+        let tile = tile(at: point)
+        state.mouseX = point.x
+        if state.hoveredID != tile?.id { state.hoveredID = tile?.id }
+        ramp(to: 1)
+        return actions?.dragOperation(for: files, on: tile) ?? []
+    }
+
+    func fileDragEnded() {
+        state.hoveredID = nil
+        ramp(to: 0)
+    }
+
+    func fileDrop(at point: CGPoint, files: [URL]) -> Bool {
+        defer { fileDragEnded() }
+        return actions?.drop(files, on: tile(at: point), tileIndex: layout().insertionIndex(at: point.x)) ?? false
+    }
 }
 
 /// What the dock windows ask the app to do.
 protocol DockActions: AnyObject {
+    func pressed(_ tile: Tile?)
     func activate(_ tile: Tile, from controller: DockPanelController)
+    func menu(for tile: Tile, from controller: DockPanelController) -> NSMenu?
+    func finishDrag(of tile: Tile, order: [Tile]?)
+    func dragOperation(for files: [URL], on tile: Tile?) -> NSDragOperation
+    func drop(_ files: [URL], on tile: Tile?, tileIndex: Int) -> Bool
 }
