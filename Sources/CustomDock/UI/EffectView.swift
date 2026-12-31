@@ -1,5 +1,30 @@
 import SwiftUI
 
+/// Ticks a few times a second while an effect is showing. Shared by the back and front layers of every dock.
+/// A plain timer, not the display link: effects want a low, steady rate, and the dock itself must not redraw for them.
+final class EffectClock: ObservableObject {
+    static let shared = EffectClock()
+    @Published private(set) var seconds: Double = 0
+    private var timer: Timer?
+    private var users = 0
+
+    func retain() {
+        users += 1
+        guard timer == nil else { return }
+        let t = Timer(timeInterval: Tokens.Effects.frame, repeats: true) { [weak self] _ in
+            self?.seconds = Date().timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 86_400)
+        }
+        t.tolerance = Tokens.Effects.frame / 4
+        RunLoop.main.add(t, forMode: .common)
+        timer = t
+    }
+
+    func release() {
+        users = max(0, users - 1)
+        if users == 0 { timer?.invalidate(); timer = nil }
+    }
+}
+
 /// One layer of a design's animation: either behind the icons or in front of them.
 struct EffectLayer: View {
     @ObservedObject var model: DockModel
@@ -10,16 +35,41 @@ struct EffectLayer: View {
         let effect = model.activeEffect
         if effect.isEmpty {
             Color.clear
+        } else if model.reduceMotion || panel.offscreen {
+            // Reduce Motion, or a dock that has slid away: one still picture and no clock.
+            EffectFrame(effect: effect, front: front, seconds: 40, model: model, panel: panel)
         } else {
-            // Reduce Motion, or a dock that has slid away, freezes the picture.
-            TimelineView(.animation(minimumInterval: Tokens.Effects.frame, paused: model.reduceMotion || panel.offscreen)) { timeline in
-                Canvas(rendersAsynchronously: true) { ctx, _ in
-                    let seconds = timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 86_400)
-                    EffectRenderer(effect: effect, front: front, t: seconds, model: model, panel: panel).draw(&ctx)
-                }
-            }
-            .allowsHitTesting(false)
+            EffectAnimated(effect: effect, front: front, model: model, panel: panel)
         }
+    }
+}
+
+private struct EffectAnimated: View {
+    let effect: String
+    let front: Bool
+    let model: DockModel
+    let panel: PanelState
+    @ObservedObject private var clock = EffectClock.shared
+
+    var body: some View {
+        EffectFrame(effect: effect, front: front, seconds: clock.seconds, model: model, panel: panel)
+            .onAppear { clock.retain() }
+            .onDisappear { clock.release() }
+    }
+}
+
+private struct EffectFrame: View {
+    let effect: String
+    let front: Bool
+    let seconds: Double
+    let model: DockModel
+    let panel: PanelState
+
+    var body: some View {
+        Canvas(rendersAsynchronously: true) { ctx, _ in
+            EffectRenderer(effect: effect, front: front, t: seconds, model: model, panel: panel).draw(&ctx)
+        }
+        .allowsHitTesting(false)
     }
 }
 
