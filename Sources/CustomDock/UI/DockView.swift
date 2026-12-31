@@ -92,7 +92,7 @@ struct DockRenderer {
                 rect = CGRect(x: rect.midX - rect.width * k / 2, y: rect.maxY - rect.height * k, width: rect.width * k, height: rect.height * k)
             }
             drawIcon(&ctx, tile: tile, rect: rect, maxSide: m.maxIcon, colors: colors)
-            if let badge = badge(for: tile) { drawBadge(&ctx, text: badge, iconRect: rect) }
+            if let badge = model.badge(for: tile) { drawBadge(&ctx, text: badge, iconRect: rect) }
         }
 
         if let (tile, slot) = dragged, let drag = panel.drag {
@@ -162,23 +162,37 @@ struct DockRenderer {
                  with: .color(colors.panelText.color))
     }
 
-    private func badge(for tile: Tile) -> String? {
-        guard model.settings.badges, tile.kind == .app, let path = tile.path else { return nil }
-        return model.badges[path]
-    }
-
     private func drawBadge(_ ctx: inout GraphicsContext, text: String, iconRect: CGRect) {
+        BadgeArt.draw(&ctx, text: text, style: model.settings.badgeStyle, iconRect: iconRect)
+    }
+}
+
+/// The red notification mark on an icon, on the dock and in a drawer.
+enum BadgeArt {
+    static func draw(_ ctx: inout GraphicsContext, text: String, style: String, iconRect: CGRect) {
         let t = Tokens.Tiny.px
-        let shown = String(text.filter { PixelFont.tiny.glyphs[$0] != nil }.prefix(3))
+        let red = RGB(hex: Tokens.Badge.color).color
+        let shown = style == "dot" ? "" : String(text.filter { PixelFont.tiny.glyphs[$0] != nil }.prefix(3))
+        if shown.isEmpty {
+            // A pixel circle: rows that widen toward the middle.
+            let n = Tokens.Badge.dotSide
+            let x = iconRect.maxX - CGFloat(n) * t + t * 2, y = iconRect.minY - t * 2
+            var circle = Path()
+            for row in 0..<n {
+                let edge = min(row, n - 1 - row)
+                let inset = edge == 0 ? 2 : (edge == 1 ? 1 : 0)
+                circle.addRect(CGRect(x: x + CGFloat(inset) * t, y: y + CGFloat(row) * t, width: CGFloat(n - inset * 2) * t, height: t))
+            }
+            ctx.fill(circle, with: .color(red))
+            return
+        }
         let w = max(PixelFont.tiny.width(shown, px: t), t * 3) + t * 4
         let h = t * 9
         let x = iconRect.maxX - w + t * 2, y = iconRect.minY - t * 2
         var plate = Path()
         plate.addRect(CGRect(x: x + t, y: y, width: w - t * 2, height: h))
         plate.addRect(CGRect(x: x, y: y + t, width: w, height: h - t * 2))
-        ctx.fill(plate, with: .color(RGB(hex: "#e8362a").color))
-        if !shown.isEmpty {
-            ctx.fill(PixelFont.tiny.path(shown, origin: CGPoint(x: x + t * 2, y: y + t * 2), px: t), with: .color(.white))
-        }
+        ctx.fill(plate, with: .color(red))
+        ctx.fill(PixelFont.tiny.path(shown, origin: CGPoint(x: x + t * 2, y: y + t * 2), px: t), with: .color(.white))
     }
 }

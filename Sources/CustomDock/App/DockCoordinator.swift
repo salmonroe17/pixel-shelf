@@ -27,6 +27,10 @@ final class DockCoordinator: DockActions {
     var previewWork: DispatchWorkItem?
     var previewCandidate: String?
     var previewLeftAt: Date?
+    /// Folders that open on hover: the one waiting to open, and when the pointer left the open one.
+    var drawerWork: DispatchWorkItem?
+    var drawerCandidate: String?
+    var drawerLeftAt: Date?
     var shownDisplays = "main"
 
     init() {
@@ -70,6 +74,7 @@ final class DockCoordinator: DockActions {
     private func pointerMoved(_ point: NSPoint) {
         controllers.forEach { $0.pointerMoved(point) }
         featuresPointerMoved(point)
+        drawerPointerMoved(point)
     }
 
     func rebuildPanels() {
@@ -134,15 +139,9 @@ final class DockCoordinator: DockActions {
                 AppActions.open(path: path)
             }
         case .group:
-            togglePopup(for: tile, from: controller, entries: tile.members.map {
-                let app = running.app(atPath: $0)
-                let bytes = app.flatMap { model.memory[$0.pid] } ?? 0
-                return PopupEntry(title: DockModel.displayName($0), path: $0, running: app != nil,
-                                  memory: store.config.settings.showMemory && bytes > 0 ? DockModel.short(bytes) : nil)
-            })
+            togglePopup(for: tile, from: controller)
         case .folder:
-            guard let path = tile.path else { return }
-            togglePopup(for: tile, from: controller, entries: folderEntries(tile, path: path))
+            togglePopup(for: tile, from: controller)
         case .trash:
             TrashService.open()
         case .divider:
@@ -150,8 +149,30 @@ final class DockCoordinator: DockActions {
         }
     }
 
-    private func togglePopup(for tile: Tile, from controller: DockPanelController, entries: [PopupEntry]) {
-        if popup.ownerID == tile.id { popup.close(); return }
+    private func entries(for tile: Tile) -> [PopupEntry] {
+        if tile.kind == .folder { return tile.path.map { folderEntries(tile, path: $0) } ?? [] }
+        let settings = store.config.settings
+        return tile.members.map {
+            let app = running.app(atPath: $0)
+            let bytes = app.flatMap { model.memory[$0.pid] } ?? 0
+            return PopupEntry(title: DockModel.displayName($0), path: $0, running: app != nil,
+                              memory: settings.showMemory && bytes > 0 ? DockModel.short(bytes) : nil,
+                              badge: settings.badges ? model.badges[$0] : nil)
+        }
+    }
+
+    /// A click opens the drawer, or shuts it. With folders that open on hover it is already open, and a click leaves it so.
+    private func togglePopup(for tile: Tile, from controller: DockPanelController) {
+        if popup.ownerID == tile.id {
+            if !store.config.settings.hoverFolders { popup.close() }
+            return
+        }
+        openDrawer(for: tile, from: controller)
+    }
+
+    func openDrawer(for tile: Tile, from controller: DockPanelController) {
+        let entries = entries(for: tile)
+        drawerLeftAt = nil
         popup.onChoose = { entry in
             if entry.action == "reveal" {
                 NSWorkspace.shared.open(URL(fileURLWithPath: entry.path))

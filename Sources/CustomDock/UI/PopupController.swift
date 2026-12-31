@@ -10,6 +10,8 @@ struct PopupEntry: Equatable {
     var running = false
     /// The memory number, when that setting is on and the app is open.
     var memory: String?
+    /// The app's notification badge, when badges are on. Empty means a badge with no count.
+    var badge: String?
 }
 
 final class PopupState: ObservableObject {
@@ -75,6 +77,9 @@ struct PopupView: View {
                 if let image = model.fileIcon(entry.path, grid: model.settings.pixelGrid) {
                     let d = model.drawable(image, side: Tokens.Popup.icon, maxSide: Tokens.Popup.icon, scale: 2)
                     ctx.draw(Image(decorative: d.image, scale: 1).interpolation(d.smooth ? .high : .none), in: icon)
+                }
+                if let badge = entry.badge {
+                    BadgeArt.draw(&ctx, text: badge, style: model.settings.badgeStyle, iconRect: icon.insetBy(dx: 2, dy: 2))
                 }
                 if entry.running {
                     // The open dot, with the memory number beside it when that setting is on.
@@ -168,6 +173,7 @@ final class PopupController {
     }
 
     var isOpen: Bool { ownerID != nil }
+    var frame: NSRect { panel.frame }
 
     /// Opens like a drawer: it starts behind the dock and rises in steps to sit above the icons.
     /// `anchor` is the middle of the tile and the top of the resting icons, `floor` the bottom of the dock, in screen coordinates.

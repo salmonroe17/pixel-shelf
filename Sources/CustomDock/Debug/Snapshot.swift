@@ -43,6 +43,13 @@ enum Snapshot {
             model.memory = MemoryReader.totals(for: running.apps.map(\.pid))
             model.ownMemory = MemoryReader.ownFootprint()
         }
+        if let style = value("--badges") {
+            // Made-up badges for test pictures: "number" or "dot".
+            store.update { $0.settings.badges = true; $0.settings.badgeStyle = style }
+            let paths = store.config.items.flatMap { $0.kind == .group ? ($0.apps ?? []) : [$0.path].compactMap { $0 } }
+            let texts = ["3", "12", "", "128"]
+            for (i, path) in paths.enumerated() where i % 2 == 1 { model.badges[path] = texts[(i / 2) % texts.count] }
+        }
         let panel = PanelState()
         panel.maxWidth = value("--width").flatMap { Double($0) }.map { CGFloat($0) } ?? 1512
         panel.scale = 2
@@ -74,7 +81,8 @@ enum Snapshot {
                 let bytes = app.flatMap { model.memory[$0.pid] } ?? 0
                 // In pictures the first two count as open even if they are not, to show the dot and number.
                 return PopupEntry(title: DockModel.displayName(path), path: path, running: app != nil || (i < 2 && !demo),
-                                  memory: !store.config.settings.showMemory || (demo && bytes == 0) ? nil : DockModel.short(bytes > 0 ? bytes : UInt64(180 + i * 260) << 20))
+                                  memory: !store.config.settings.showMemory || (demo && bytes == 0) ? nil : DockModel.short(bytes > 0 ? bytes : UInt64(180 + i * 260) << 20),
+                                  badge: store.config.settings.badges ? model.badges[path] : nil)
             }
             state.hovered = 1
             let size = PopupGeometry(count: state.entries.count).size

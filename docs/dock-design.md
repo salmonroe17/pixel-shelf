@@ -1,6 +1,6 @@
 # Pixel Shelf design
 
-**Status:** 31 Dec 2026. M1 to M11 are built. 0 questions open. Pointer actions, the feel of the motion and the two permission features still need a hand test, see test-checklist.md.
+**Status:** 31 Dec 2026. M1 to M12 are built. 0 questions open. Pointer actions, the feel of the motion and the two permission features still need a hand test, see test-checklist.md.
 
 ## Summary
 
@@ -186,6 +186,12 @@ Asked for on 31 Dec 2026.
 - Folders tab: each folder is a row that opens, with arrows to change the order.
 - Appearance: the designs are a gallery of small moving pictures (`UI/DesignPicture.swift`), with the Animated effects switch in the same card.
 - Done when: `scripts/check.sh` passes and the tall Settings pictures show the gallery and the rows. Status: done. The feel of hiding and showing still needs a hand test.
+
+## M12: badge styles and folders that open on hover (done)
+
+- Badges: a setting picks the count or a plain red dot. A folder tile shows the total for the apps inside it, and each app in a drawer shows its own.
+- Folders open when the pointer rests on them (`App/DrawerHover.swift`) and shut once it has left both the folder and the drawer. A click no longer shuts an open drawer. `hoverFolders` in the config turns this off; it has no switch in Settings yet.
+- Done when: `scripts/check.sh` passes and test pictures show both badge styles. Status: done. Hover opening and real badges need a hand test.
 
 ## Not doing
 

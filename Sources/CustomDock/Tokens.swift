@@ -83,6 +83,11 @@ enum Tokens {
         /// How often the dock checks whether it should hide.
         static let hideCheck: TimeInterval = 0.2
         static let previewDelay: TimeInterval = 0.7
+        /// How long the pointer rests on a folder before its drawer opens, and how long it may be away before it shuts.
+        static let drawerHoverDelay: TimeInterval = 0.12
+        static let drawerLeaveGrace: TimeInterval = 0.3
+        /// The strip under an open drawer that still counts as on it, so the pointer can travel up from the folder.
+        static let drawerReach: CGFloat = 44
         /// After the screen edge brings the dock back, how long it stays up waiting for the pointer.
         static let revealGrace: TimeInterval = 1.0
         /// A dock sliding away can be caught by the pointer until it is this far gone.
@@ -94,6 +99,13 @@ enum Tokens {
         static let padX: CGFloat = 6
         static let padY: CGFloat = 4.5
         static let gapAbove: CGFloat = 6
+    }
+
+    enum Badge {
+        static let color = "#e8362a"
+        /// The red circle, in tiny pixels across.
+        static let dotSide = 7
+        static let styles: [(name: String, id: String)] = [("Number", "number"), ("Red dot", "dot")]
     }
 
     enum Tiny {

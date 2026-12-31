@@ -95,3 +95,7 @@ Note: every rebuild changes the app's signature, so macOS asks for the M5 permis
 62. Folders tab: the folders show as shut rows in dock order. The arrows move one up or down, the preview at the top follows, and Apply puts the dock in that order.
 63. Click a folder row: it opens to show its apps, Change Icon, Rename and Delete. Dragging an app onto a shut row still puts it in.
 64. Appearance, Designs with effects: every design shows as a small moving picture. Turning Animated effects off stills them all. Clicking one selects it, and Apply puts it on the dock.
+65. Advanced: with Notification badges on, an app with unread items shows a red badge. Badge style switches between the count and a plain red dot.
+66. Put that app in a folder: the folder tile shows the total for its apps, and the app shows its own badge inside the drawer.
+67. Rest the pointer on a folder: its drawer opens without a click. Move up into the drawer: it stays. Move away: it shuts after a moment.
+68. Sweep quickly across several folders: drawers do not flash open for folders you only pass over.

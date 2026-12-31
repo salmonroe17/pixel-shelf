@@ -148,6 +148,10 @@ extension SettingsView {
                 : "Waiting for Accessibility in System Settings, Privacy and Security.") {
                 toggle(s.badges) { v in actions.setBadges(v); ticker.bump() }
             }
+            line
+            row("Badge style", note: "A number, or only a red dot. A folder shows the total for the apps inside it.") {
+                choice(Tokens.Badge.styles.map { ($0.name, $0.id) }, s.badgeStyle) { v in set { $0.badgeStyle = v } }
+            }
         }
     }
 

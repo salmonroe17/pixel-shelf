@@ -157,6 +157,8 @@ enum SelfTest {
                   "Finder, unknown apps and lone apps stay on the dock, in order")
             check(arranger.config.icons["Design"]?.text == "DE" && arranger.config.icons["Chat"]?.style == "letters"
                   && arranger.arrangeIntoFolders { cats[$0] ?? "" } == 0, "suggested folders get letters and a colour, and a second run changes nothing")
+            check(DockModel.total(["3", "12"]) == "15" && DockModel.total(["", "2"]) == "2" && DockModel.total([""]) == "" && DockModel.total([]) == nil,
+                  "a folder's badge adds up the apps inside it")
             let before = arranger.groups.map(\.id)
             if before.count > 1 {
                 arranger.moveGroup(id: before[0], by: 1)

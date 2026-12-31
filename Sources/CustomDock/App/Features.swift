@@ -60,6 +60,7 @@ extension DockCoordinator {
     }
 
     private func tick() {
+        drawerTick()
         let busy = popup.isOpen || (preview?.isOpen ?? false)
         controllers.forEach { $0.autoHideTick(busy: busy) }
         if let left = previewLeftAt, Date().timeIntervalSince(left) > 0.35 {

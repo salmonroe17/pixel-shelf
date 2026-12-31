@@ -22,6 +22,23 @@ final class DockModel: ObservableObject {
     /// Pixel Shelf's own footprint, refreshed with the per-app numbers.
     @Published var ownMemory: UInt64 = 0
     @Published var badges: [String: String] = [:]
+
+    /// The badge to draw on a tile, or nil. A folder adds up the apps inside it. An empty string means a badge with no count.
+    func badge(for tile: Tile) -> String? {
+        guard settings.badges else { return nil }
+        switch tile.kind {
+        case .app: return tile.path.flatMap { badges[$0] }
+        case .group: return Self.total(tile.members.compactMap { badges[$0] })
+        default: return nil
+        }
+    }
+
+    /// Adds up badge texts. Ones that are not numbers, such as a bare dot, count as a badge without a number.
+    static func total(_ texts: [String]) -> String? {
+        guard !texts.isEmpty else { return nil }
+        let sum = texts.compactMap { Int($0.filter(\.isNumber)) }.reduce(0, +)
+        return sum > 0 ? String(sum) : ""
+    }
     @Published var trashFull = false
     @Published private(set) var iconVersion = 0
     private var iconCache: [String: CGImage] = [:]
