@@ -28,6 +28,20 @@ None.
 | Q8 | Build order **M1 as in PROMPT.md but already with the pixel shelf and pixel icons. M2: right-click, Trash, folders, drag to reorder. M3: settings window, memory number, icon replacements. M4: multiple displays, auto-hide, full screen. M5: window previews, badges** | 31 Dec 2026 |
 | Q9 | What happens to Apple's Dock? **Leave it alone through M2. After that I offer to set it to auto-hide, with a backup and a tested restore script first** | 31 Dec 2026 |
 | Q10 | Menu bar icon **One Phosphor icon file bundled in the app** | 31 Dec 2026 |
+| D3 | Pixel assets from the Pixel Type library may be used in the dock | 31 Dec 2026 |
+
+## Shared assets from Pixel Type
+
+Pixel Type is the pixel typography animation library at `~/Documents/Abandoned games/pixel-type`. The dock takes a copy of what it uses, converted into its own resource files, so it never depends on that folder being there. Pixel Type itself is not changed.
+
+| From Pixel Type | Used in the dock for | Milestone |
+|---|---|---|
+| Colour palettes (`src/palettes.js`, 24 of them) | The shelf colours. `slate` is the default from Q3. The others become the shelf styles in settings | M1 for slate, M3 for the rest |
+| Gummy font (`src/fonts/gummy.js`, upper and lower case) | Folder names, hover labels, settings window headings | M2 and M3 |
+| Pixel icons (`src/icons.js`, 31 at 12 by 12) | Small dock symbols such as folder markers. Not app icons | M2 |
+| Stepped motion rule (movement in steps, always on the pixel grid) | Hover growth and the hop, matching Q4 | M1 |
+
+One gap: the smallest font there is 9 pixels tall, which is too big for the tiny memory number. I will draw a 3 by 5 digit set for it in the same text grid format, so it can be added to Pixel Type later if you want it there.
 
 ## The plan
 
@@ -35,7 +49,7 @@ None.
 
 1. **Project skeleton.** Swift package, menu bar agent with no Dock icon, script that wraps it into a `.app`, tokens file. Done when: it builds and launches showing only a menu bar item.
 2. **Dock window.** Non-activating panel at the bottom centre of the main display, on all Spaces. Done when: clicking it never takes focus from the active app.
-3. **Shelf.** The trapezoid slab drawn on a pixel grid from tokens. Done when: it looks right in light and dark mode and resizes with the icon count.
+3. **Shelf.** The trapezoid slab drawn on a pixel grid from tokens, coloured from the Pixel Type `slate` palette. Done when: it looks right in light and dark mode and resizes with the icon count.
 4. **Config.** Pinned apps from `~/Library/Application Support/CustomDock/config.json`. The first run copies the app list from Apple's Dock (read only). Done when: editing the file and choosing Reload Config changes the dock.
 5. **Pixel icons.** Each app icon shrunk to the pixel grid and drawn with hard edges, cached. A file in an `icons` folder named after the app replaces it. Done when: all your current apps show as pixel icons.
 6. **Running apps.** Live dot under running apps. Running apps that are not pinned appear after the pinned ones. Done when: opening and quitting an app updates the dock within a second.
