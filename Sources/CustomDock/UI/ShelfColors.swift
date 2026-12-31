@@ -14,7 +14,15 @@ struct Palette {
                 hi: RGB(hex: p[5]), shade: RGB(hex: p[6]), shadow: RGB(hex: p[7]), outline: RGB(hex: p[8]))
     }
 
-    static func named(_ id: String) -> Palette { all.first { $0.id == id } ?? all.first { $0.id == "slate" }! }
+    /// The seasonal designs and extra colour schemes, in the same shape.
+    static let designs: [Palette] = Designs.all.map { d in
+        Palette(id: d.id, name: d.name, bg: RGB(hex: d.colors[0]), fill: RGB(hex: d.colors[1]), fill2: RGB(hex: d.colors[2]),
+                hi: RGB(hex: d.colors[3]), shade: RGB(hex: d.colors[4]), shadow: RGB(hex: d.colors[5]), outline: RGB(hex: d.colors[6]))
+    }
+
+    static func named(_ id: String) -> Palette {
+        all.first { $0.id == id } ?? designs.first { $0.id == id } ?? all.first { $0.id == "slate" }!
+    }
 }
 
 /// The colours of one shelf style.

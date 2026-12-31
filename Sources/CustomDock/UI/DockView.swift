@@ -6,8 +6,16 @@ struct DockView: View {
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        Canvas(rendersAsynchronously: false) { ctx, _ in
-            DockRenderer(model: model, panel: panel, dark: scheme == .dark).draw(&ctx)
+        // Four layers, back to front: the shelf, effects behind the icons, the icons, effects in front of them.
+        ZStack {
+            Canvas(rendersAsynchronously: false) { ctx, _ in
+                DockRenderer(model: model, panel: panel, dark: scheme == .dark, shelfOnly: true).draw(&ctx)
+            }
+            EffectLayer(model: model, panel: panel, front: false)
+            Canvas(rendersAsynchronously: false) { ctx, _ in
+                DockRenderer(model: model, panel: panel, dark: scheme == .dark).draw(&ctx)
+            }
+            EffectLayer(model: model, panel: panel, front: true)
         }
     }
 }
@@ -17,14 +25,19 @@ struct DockRenderer {
     let model: DockModel
     let panel: PanelState
     let dark: Bool
+    /// Draws just the shelf, or just what stands on it.
+    var shelfOnly = false
 
     func draw(_ ctx: inout GraphicsContext) {
         let tiles = panel.arranged(model.tiles)
         let m = model.metrics(maxWidth: panel.maxWidth, scale: panel.scale, tiles: tiles)
         let layout = DockLayout.compute(dividers: tiles.map { $0.kind == .divider }, metrics: m,
                                         mouseX: panel.drag == nil ? panel.mouseX : nil, strength: panel.strength)
-        let colors = ShelfColors.resolve(style: model.settings.shelfStyle, dark: dark)
-        drawShelf(&ctx, layout: layout, m: m, colors: colors)
+        let colors = ShelfColors.resolve(style: model.activeStyle, dark: dark)
+        if shelfOnly {
+            drawShelf(&ctx, layout: layout, m: m, colors: colors)
+            return
+        }
 
         let px = Tokens.Shelf.px
         let frontY = m.shelfTopY + CGFloat(Tokens.Shelf.topRows) * px

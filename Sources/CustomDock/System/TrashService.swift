@@ -25,7 +25,7 @@ enum TrashService {
     /// Returns true if Finder emptied the Trash.
     @discardableResult
     static func empty() -> Bool {
-        let why = "To empty the Trash, Custom Dock asks Finder to do it, the same as choosing Empty Trash in Finder. macOS will ask you to allow this once. Emptying the Trash cannot be undone."
+        let why = "To empty the Trash, Pixel Shelf asks Finder to do it, the same as choosing Empty Trash in Finder. macOS will ask you to allow this once. Emptying the Trash cannot be undone."
         guard Automation.explainOnce(key: "emptyTrash", title: "Empty Trash", text: why) else { return false }
         let result = Automation.run("tell application \"Finder\" to empty trash")
         if !result.ok { Automation.report("The Trash could not be emptied", result.text) }

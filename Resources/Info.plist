@@ -2,8 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleName</key><string>Custom Dock</string>
-    <key>CFBundleDisplayName</key><string>Custom Dock</string>
+    <key>CFBundleName</key><string>Pixel Shelf</string>
+    <key>CFBundleDisplayName</key><string>Pixel Shelf</string>
     <key>CFBundleIdentifier</key><string>local.customdock</string>
     <key>CFBundleExecutable</key><string>CustomDock</string>
     <key>CFBundlePackageType</key><string>APPL</string>
@@ -12,6 +12,6 @@
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <key>LSUIElement</key><true/>
     <key>NSHighResolutionCapable</key><true/>
-    <key>NSAppleEventsUsageDescription</key><string>Custom Dock asks Finder to empty the Trash and System Events to manage login items, only when you choose those menu items.</string>
+    <key>NSAppleEventsUsageDescription</key><string>Pixel Shelf asks Finder to empty the Trash and System Events to manage login items, only when you choose those menu items.</string>
 </dict>
 </plist>

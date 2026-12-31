@@ -12,8 +12,8 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     override init() {
         super.init()
         item.button?.image = Phosphor.squaresFour.image(size: 18)
-            ?? NSImage(systemSymbolName: "dock.rectangle", accessibilityDescription: "Custom Dock")
-        item.button?.toolTip = "Custom Dock"
+            ?? NSImage(systemSymbolName: "dock.rectangle", accessibilityDescription: "Pixel Shelf")
+        item.button?.toolTip = "Pixel Shelf"
         rebuild()
     }
 
@@ -47,7 +47,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         rebuild()
-        memoryItem.title = "Custom Dock: " + DockModel.short(MemoryReader.ownFootprint())
+        memoryItem.title = "Pixel Shelf: " + DockModel.short(MemoryReader.ownFootprint())
     }
 
     @objc private func reload() { onReload() }

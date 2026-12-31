@@ -21,10 +21,10 @@ Start the dock with `scripts/run.sh`. It sits above Apple's Dock until Apple's D
 12. Right-click an app: Options (Keep in Dock, Open at Login, Show in Finder, Add Divider After), Move to Group, Icon, and Hide and Quit when it is running. Hold Option to see Force Quit.
 13. Move to Group, New Group. The app turns into a group tile showing small icons. Click it: a pixel panel lists its apps. Click one to open it.
 14. Right-click an app in the panel, Remove from Group. Right-click the group: Rename, Ungroup, Delete Group.
-15. Click the Downloads folder. A panel shows its contents. macOS asks once to let Custom Dock see Downloads. Right-click the folder to sort by date.
+15. Click the Downloads folder. A panel shows its contents. macOS asks once to let Pixel Shelf see Downloads. Right-click the folder to sort by date.
 16. Drag an icon sideways to reorder. Drag a pinned app up and away to remove it. Drag a running, unpinned app among the pinned ones to keep it.
 17. Drag an app from Finder onto the shelf to pin it. Drag a file onto an app icon to open it in that app.
-18. Drag a test file onto the Trash. Click the Trash to open it. Right-click, Empty Trash: an explanation shows first, then macOS asks to let Custom Dock control Finder.
+18. Drag a test file onto the Trash. Click the Trash to open it. Right-click, Empty Trash: an explanation shows first, then macOS asks to let Pixel Shelf control Finder.
 
 ## M3
 
@@ -37,7 +37,7 @@ Start the dock with `scripts/run.sh`. It sits above Apple's Dock until Apple's D
 22. Hide when not in use: the dock slides away after a moment and returns when the pointer touches the bottom edge of the screen.
 23. Put an app in full screen. The dock hides, and returns on the bottom edge.
 24. With a second display connected, choose All displays.
-25. Hide Apple's Dock. A backup is saved in `~/Library/Application Support/CustomDock/backups/`, Apple's Dock goes, and Custom Dock drops to the screen edge. Then Bring Apple's Dock back. If Settings is ever unreachable, run `scripts/restore-apple-dock.sh`.
+25. Hide Apple's Dock. A backup is saved in `~/Library/Application Support/CustomDock/backups/`, Apple's Dock goes, and Pixel Shelf drops to the screen edge. Then Bring Apple's Dock back. If Settings is ever unreachable, run `scripts/restore-apple-dock.sh`.
 
 ## M5
 
@@ -60,10 +60,10 @@ Start the dock with `scripts/run.sh`. It sits above Apple's Dock until Apple's D
 36. Folders tab: New Folder, then drag apps from "On the dock" into it. Each one leaves the dock. Drag one back, or click its x. Change Icon, Rename and Delete work. Delete puts the apps back.
 37. On the dock: drag an app onto a folder tile. The folder swells, and letting go puts the app inside.
 38. Replaced by 44.
-39. General tab or the menu bar menu: Hide Apple's Dock. Confirm, and only Custom Dock is left. Bring It Back restores it.
+39. General tab or the menu bar menu: Hide Apple's Dock. Confirm, and only Pixel Shelf is left. Bring It Back restores it.
 
 40. With memory numbers on, figures in M are yellow and figures in G are red (K is green). Appearance tab, Memory number colours: pick another colour for one and the dock follows.
-41. General tab: turn on Start when the Mac turns on, log out and back in. Custom Dock is running.
+41. General tab: turn on Start when the Mac turns on, log out and back in. Pixel Shelf is running.
 
 ## M8
 

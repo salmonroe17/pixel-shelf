@@ -7,5 +7,5 @@ pkill -x CustomDock 2>/dev/null || true
 # Wait for the old copy to finish closing, or the launch is refused.
 for _ in 1 2 3 4 5 6 7 8 9 10; do pgrep -x CustomDock >/dev/null || break; sleep 0.3; done
 sleep 0.5
-open build/CustomDock.app || { sleep 1; open build/CustomDock.app; }
-echo "Custom Dock is running"
+open "build/Pixel Shelf.app" || { sleep 1; open "build/Pixel Shelf.app"; }
+echo "Pixel Shelf is running"

@@ -1,6 +1,8 @@
-# Custom Dock
+# Pixel Shelf
 
 Native macOS app that replaces the Dock, for Dez's personal use. Work only inside this folder.
+
+The app is called Pixel Shelf (renamed from Custom Dock on 31 Dec 2026). Only the name people see changed: the source folder, the program name `CustomDock`, the bundle id `local.customdock`, the `CustomDock` support folder and `CUSTOMDOCK_HOME` keep the old name so nothing saved is lost.
 
 ## Stack
 

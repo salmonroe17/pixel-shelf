@@ -19,7 +19,7 @@ final class DockModel: ObservableObject {
     let running: RunningApps
     @Published private(set) var tiles: [Tile] = []
     @Published var memory: [pid_t: UInt64] = [:]
-    /// Custom Dock's own footprint, refreshed with the per-app numbers.
+    /// Pixel Shelf's own footprint, refreshed with the per-app numbers.
     @Published var ownMemory: UInt64 = 0
     @Published var badges: [String: String] = [:]
     @Published var trashFull = false
@@ -147,7 +147,7 @@ final class DockModel: ObservableObject {
             if let url = customIconURL(named: tile.name) {
                 return cached("\(look)|custom|\(url.path)") { PixelIcon.load(url).map { self.tint($0) } }
             }
-            let key = "\(look)|group|\(styleKey(tile.name))|\(settings.shelfStyle)|\(colors.panel.r)|\(tile.members.joined(separator: "|"))"
+            let key = "\(look)|group|\(styleKey(tile.name))|\(activeStyle)|\(colors.panel.r)|\(tile.members.joined(separator: "|"))"
             return cached(key) {
                 let smooth = !self.settings.pixelated
                 let grid = smooth ? Tokens.Icon.smoothSize : self.settings.pixelGrid
@@ -232,6 +232,27 @@ final class DockModel: ObservableObject {
         let image = make()
         if let image { iconCache[key] = image }
         return image
+    }
+
+    // MARK: Design
+
+    private var designCache: (minute: Int, key: String, id: String)?
+
+    /// The design in use right now: the chosen one, or the one for today's date.
+    var activeStyle: String {
+        let s = settings
+        guard s.designMode == "auto" else { return s.shelfStyle }
+        let minute = Int(Date().timeIntervalSinceReferenceDate / 60)
+        let key = s.birthday + "|" + s.anniversary
+        if let hit = designCache, hit.minute == minute, hit.key == key { return hit.id }
+        let id = DesignCalendar.designID(on: Date(), birthday: s.birthday, anniversary: s.anniversary)
+        designCache = (minute, key, id)
+        return id
+    }
+
+    /// The animated effect to draw, or empty for none.
+    var activeEffect: String {
+        settings.effects ? (Designs.named(activeStyle)?.effect ?? "") : ""
     }
 
     // MARK: Numbers

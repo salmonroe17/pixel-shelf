@@ -77,7 +77,11 @@ enum Tokens {
         static let bounceHeight: CGFloat = 16
         static let drawerDuration: TimeInterval = 0.24
         static let fadeDuration: TimeInterval = 0.14
-        static let hideDelay: TimeInterval = 0.6
+        /// How long the pointer must be off the dock before it starts to hide.
+        static let hideWaits: [String: TimeInterval] = ["none": 0, "short": 0.25, "long": 0.8]
+        static let hideWaitNames: [(name: String, id: String)] = [("None", "none"), ("Short", "short"), ("Long", "long")]
+        /// How often the dock checks whether it should hide.
+        static let hideCheck: TimeInterval = 0.2
         static let previewDelay: TimeInterval = 0.7
     }
 
@@ -95,6 +99,14 @@ enum Tokens {
         static let small = "#6fd62a"
         static let medium = "#ffcf40"
         static let large = "#e8362a"
+    }
+
+    enum Effects {
+        /// Size of one effect pixel, smaller than a shelf pixel so the art stays tiny.
+        static let unit: CGFloat = 3
+        static let frame: TimeInterval = 1.0 / 12.0
+        /// How far outside the icon row the little scenes stand.
+        static let propGap: CGFloat = 12
     }
 
     enum Popup {

@@ -13,8 +13,12 @@ final class DockPanelController: NSObject {
     private var hoverTarget: CGFloat = 0
     /// Where the pointer really is. `state.mouseX` eases toward it.
     private var pointerX: CGFloat?
+    /// The pointer inside the window while it is over the dock, to find the icon under it on every frame.
+    private var pointerPoint: CGPoint?
     private var pressed: (id: String, point: CGPoint)?
     private var menuOpen = false
+    /// True while a folder drawer or window preview is open, which keeps the dock up.
+    var isBusy: () -> Bool = { false }
     // Hiding: how far the window has slid below its resting place.
     private var hideOffset: CGFloat = 0
     private var hideTarget: CGFloat = 0
@@ -78,6 +82,13 @@ final class DockPanelController: NSObject {
                            y: (screen.visibleFrame.minY + CGFloat(model.settings.bottomOffset) - hideOffset).rounded(),
                            width: m.panelWidth, height: m.panelHeight)
         if panel.frame != frame { panel.setFrame(frame, display: true) }
+        state.offscreen = hideOffset > 0 && hideOffset == hideTarget
+        // Fading rides on the slide: fully see-through when fully away.
+        let hiding = hideTarget > 0
+        let fades = hiding ? model.settings.fadeOnHide : model.settings.fadeOnShow
+        let away = hiddenOffset > 0 ? min(1, max(0, hideOffset / hiddenOffset)) : 0
+        let alpha = fades && hideOffset > 0 ? 1 - away : 1
+        if panel.alphaValue != alpha { panel.alphaValue = alpha }
         state.changed()
     }
 
@@ -109,7 +120,9 @@ final class DockPanelController: NSObject {
         reposition()
     }
 
-    private var wantsLabel: Bool { state.hoveredID != nil && state.drag == nil && hoverTarget > 0 }
+    private var wantsLabel: Bool {
+        model.settings.showLabels && state.hoveredID != nil && state.drag == nil && hoverTarget > 0
+    }
 
     @objc private func tick(_ link: CADisplayLink) {
         let now = link.timestamp
@@ -134,8 +147,15 @@ final class DockPanelController: NSObject {
         }
         state.press = ease(state.press, to: pressed == nil ? 0 : 1, rate: Tokens.Motion.pressRate, snap: 0.01)
         if state.press == 0, pressed == nil { state.pressedID = nil }
-        if wantsLabel { state.labelID = state.hoveredID }
-        state.labelAlpha = ease(state.labelAlpha, to: wantsLabel ? 1 : 0, rate: Tokens.Motion.labelRate, snap: 0.01)
+        // Icons keep sliding after the pointer stops, so the one under it is looked up again each frame.
+        if hoverTarget > 0, state.drag == nil, let p = pointerPoint { state.hoveredID = tile(at: p)?.id }
+        if wantsLabel {
+            // The name shows at once and moves with the pointer. Only its going away is faded.
+            state.labelID = state.hoveredID
+            state.labelAlpha = 1
+        } else {
+            state.labelAlpha = ease(state.labelAlpha, to: 0, rate: Tokens.Motion.labelRate, snap: 0.01)
+        }
 
         let host = CACurrentMediaTime()
         state.bounces = state.bounces.filter { host - $0.value < Tokens.Motion.bounceDuration }
@@ -215,25 +235,30 @@ final class DockPanelController: NSObject {
             && p.y >= m.footY - reach - 6 && p.y <= m.panelHeight + CGFloat(model.settings.bottomOffset)
         if hot {
             pointerX = p.x
+            pointerPoint = p
             if state.mouseX == nil { state.mouseX = p.x }
             state.hoveredID = tile(at: p)?.id
             hoverTarget = 1
             animate()
         } else if hoverTarget != 0 || state.hoveredID != nil {
+            pointerPoint = nil
             state.hoveredID = nil
             hoverTarget = 0
             animate()
         }
         if panel.ignoresMouseEvents == hot { panel.ignoresMouseEvents = !hot }
+        let left = isHot && !hot
         isHot = hot
         if hot { lastHot = Date() }
+        // Hide the moment the pointer leaves, without waiting for the next timed check.
+        if left { autoHideTick(busy: isBusy()) }
     }
 
     // MARK: Hiding
 
     func autoHideTick(busy: Bool) {
         guard wantsHidden, !forcedHidden, hideTarget == 0, !isHot, !busy, !menuOpen, state.drag == nil,
-              Date().timeIntervalSince(lastHot) > Tokens.Motion.hideDelay else { return }
+              Date().timeIntervalSince(lastHot) >= (Tokens.Motion.hideWaits[model.settings.hideWait] ?? 0) else { return }
         slide(to: hiddenOffset)
     }
 

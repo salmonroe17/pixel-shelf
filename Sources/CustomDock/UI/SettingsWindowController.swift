@@ -11,7 +11,7 @@ final class SettingsWindowController {
         if window == nil {
             let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: Tokens.Settings.width, height: Tokens.Settings.height),
                              styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
-            w.title = "Custom Dock Settings"
+            w.title = "Pixel Shelf Settings"
             w.isReleasedWhenClosed = false
             w.contentView = NSHostingView(rootView: makeView())
             w.contentMinSize = NSSize(width: Tokens.Settings.width, height: 420)

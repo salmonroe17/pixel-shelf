@@ -26,6 +26,8 @@ final class PanelState: ObservableObject {
     var drag: DragState?
     /// Smoothed positions while tiles slide aside during a drag.
     var slideX: [String: CGFloat] = [:]
+    /// Slid fully out of sight. Effects stop animating then.
+    var offscreen = false
     var maxWidth: CGFloat = 1440
     var scale: CGFloat = 2
 

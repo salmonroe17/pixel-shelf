@@ -1,5 +1,5 @@
 #!/bin/bash
-# Puts Apple's Dock settings back from the newest backup Custom Dock saved, then restarts Apple's Dock.
+# Puts Apple's Dock settings back from the newest backup Pixel Shelf saved, then restarts Apple's Dock.
 # Usage: scripts/restore-apple-dock.sh [backup.plist]
 # For testing only: DOCK_DOMAIN and DOCK_RESTART can point it at a scratch settings domain.
 set -euo pipefail
@@ -15,7 +15,7 @@ if [ -z "$FILE" ] || [ ! -f "$FILE" ]; then
 fi
 /usr/bin/plutil -lint "$FILE" >/dev/null
 /usr/bin/defaults import "$DOMAIN" "$FILE"
-# Importing only adds and replaces. The settings Custom Dock writes are removed again if the backup did not have them.
+# Importing only adds and replaces. The settings Pixel Shelf writes are removed again if the backup did not have them.
 for KEY in autohide autohide-delay; do
   if ! /usr/bin/plutil -extract "$KEY" raw "$FILE" >/dev/null 2>&1; then
     /usr/bin/defaults delete "$DOMAIN" "$KEY" 2>/dev/null || true

@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ./scripts/build-app.sh debug | grep -E "error|Built"
-BIN=build/CustomDock.app/Contents/MacOS/CustomDock
+BIN="build/Pixel Shelf.app/Contents/MacOS/CustomDock"
 TMP="$(mktemp -d)"
 CUSTOMDOCK_HOME="$TMP" "$BIN" --selftest
 rm -rf "$TMP"
@@ -13,4 +13,7 @@ mkdir -p build/check
 "$BIN" --snapshot build/check/letters.png --icons badge --mouse 300 >/dev/null
 "$BIN" --snapshot build/check/tinted.png --icons tint --color "#ff5fa8" >/dev/null
 "$BIN" --snapshot build/check/plain.png --smooth --mono --mouse 700 >/dev/null
+for d in winter spring summer autumn newyear valentines stpatricks easter halloween christmas birthday anniversary; do
+  "$BIN" --snapshot "build/check/design-$d.png" --style "$d" >/dev/null
+done
 echo "Test pictures are in build/check/"

@@ -62,10 +62,12 @@ extension DockCoordinator {
             items.append(.separator())
             items.append(ActionItem(app.isHidden ? "Show" : "Hide") { if app.isHidden { app.unhide() } else { app.hide() } })
             items.append(ActionItem("Quit") { app.terminate() })
-            let force = ActionItem("Force Quit") { app.forceTerminate() }
-            force.isAlternate = true
-            force.keyEquivalentModifierMask = .option
-            items.append(force)
+            items.append(ActionItem("Force Quit") {
+                // Unsaved work in the app is lost, so this one asks first.
+                if Prompt.confirm(title: "Force quit \(tile.name)?", message: "Anything unsaved in \(tile.name) will be lost.", button: "Force Quit") {
+                    app.forceTerminate()
+                }
+            })
         }
         return items
     }

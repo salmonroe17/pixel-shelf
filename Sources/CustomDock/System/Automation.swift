@@ -45,7 +45,7 @@ enum Automation {
     // MARK: Login items of other apps
 
     static let loginKey = "loginItems"
-    private static let loginWhy = "To turn Open at Login on or off for another app, Custom Dock asks System Events to change your login items. macOS will ask you to allow this once."
+    private static let loginWhy = "To turn Open at Login on or off for another app, Pixel Shelf asks System Events to change your login items. macOS will ask you to allow this once."
 
     /// Only asks System Events once the user has used the menu item before, so no prompt appears unasked.
     static func isLoginItem(_ path: String) -> Bool {

@@ -77,7 +77,7 @@ extension SettingsView {
     }
 
     private func folderIcon(_ group: DockItem) -> some View {
-        let colors = ShelfColors.resolve(style: s.shelfStyle, dark: scheme == .dark)
+        let colors = ShelfColors.resolve(style: model.activeStyle, dark: scheme == .dark)
         return Group {
             if let tile = model.tiles.first(where: { $0.id == group.id }), let image = model.icon(for: tile, colors: colors) {
                 Image(decorative: image, scale: 1).interpolation(s.pixelated ? .none : .high).resizable()

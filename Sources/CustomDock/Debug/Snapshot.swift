@@ -12,6 +12,14 @@ enum Snapshot {
         store.persists = false
         if arguments.contains("--memory") { store.update { $0.settings.showMemory = true } }
         if let style = value("--style") { store.update { $0.settings.shelfStyle = style } }
+        if let day = value("--date") {
+            // "MM-DD": shows the design that date would pick.
+            let parts = day.split(separator: "-").compactMap { Int($0) }
+            if parts.count == 2, let date = Calendar.current.date(from: DateComponents(year: 2027, month: parts[0], day: parts[1])) {
+                let id = DesignCalendar.designID(on: date, birthday: "11-07", anniversary: "09-08")
+                store.update { $0.settings.shelfStyle = id; $0.settings.designMode = "manual" }
+            }
+        }
         if let icons = value("--icons") { store.update { $0.settings.iconStyle = icons } }
         if let color = value("--color") { store.update { $0.settings.iconColor = color } }
         if arguments.contains("--mono") { store.update { $0.settings.monochrome = true } }

@@ -78,6 +78,7 @@ final class DockCoordinator: DockActions {
         controllers = screensToUse().map {
             let controller = DockPanelController(screen: $0, model: model, startHidden: !store.config.settings.visible)
             controller.actions = self
+            controller.isBusy = { [weak self] in self.map { $0.popup.isOpen || ($0.preview?.isOpen ?? false) } ?? false }
             return controller
         }
         updateHiding()

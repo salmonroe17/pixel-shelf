@@ -76,6 +76,20 @@ struct DockSettings: Codable, Equatable {
     var memoryColorK: String = Tokens.Tiny.small
     var memoryColorM: String = Tokens.Tiny.medium
     var memoryColorG: String = Tokens.Tiny.large
+    /// "manual" uses `shelfStyle`. "auto" picks a design from the date.
+    var designMode: String = "manual"
+    /// "none", "short" or "long": the pause before an auto-hiding dock starts to hide.
+    var hideWait: String = "none"
+    /// The app's name above the icon under the pointer.
+    var showLabels: Bool = true
+    /// Fade out while sliding away, and fade in while sliding back.
+    var fadeOnHide: Bool = false
+    var fadeOnShow: Bool = false
+    /// Animated effects on designs that have them.
+    var effects: Bool = true
+    /// "MM-DD", or empty when not set.
+    var birthday: String = ""
+    var anniversary: String = ""
 
     init() {}
 
@@ -104,6 +118,15 @@ struct DockSettings: Codable, Equatable {
         memoryColorK = try c.decodeIfPresent(String.self, forKey: .memoryColorK) ?? d.memoryColorK
         memoryColorM = try c.decodeIfPresent(String.self, forKey: .memoryColorM) ?? d.memoryColorM
         memoryColorG = try c.decodeIfPresent(String.self, forKey: .memoryColorG) ?? d.memoryColorG
+        designMode = try c.decodeIfPresent(String.self, forKey: .designMode) == "auto" ? "auto" : "manual"
+        effects = try c.decodeIfPresent(Bool.self, forKey: .effects) ?? d.effects
+        hideWait = try c.decodeIfPresent(String.self, forKey: .hideWait) ?? d.hideWait
+        if Tokens.Motion.hideWaits[hideWait] == nil { hideWait = d.hideWait }
+        showLabels = try c.decodeIfPresent(Bool.self, forKey: .showLabels) ?? d.showLabels
+        fadeOnHide = try c.decodeIfPresent(Bool.self, forKey: .fadeOnHide) ?? d.fadeOnHide
+        fadeOnShow = try c.decodeIfPresent(Bool.self, forKey: .fadeOnShow) ?? d.fadeOnShow
+        birthday = try c.decodeIfPresent(String.self, forKey: .birthday) ?? d.birthday
+        anniversary = try c.decodeIfPresent(String.self, forKey: .anniversary) ?? d.anniversary
         if !Tokens.Motion.hideSpeeds.contains(where: { $0.id == hideSpeed }) { hideSpeed = d.hideSpeed }
         // Files from before the two speeds were split use the one speed for both.
         showSpeed = try c.decodeIfPresent(String.self, forKey: .showSpeed) ?? hideSpeed

@@ -55,7 +55,7 @@ enum AppleDockControl {
         guard let file = latestBackup(in: backupsDir) else { return "No backup was found in \(backupsDir.path)." }
         let result = run("/usr/bin/defaults", ["import", "com.apple.dock", file.path])
         guard result.status == 0 else { return result.output }
-        // Importing only adds and replaces, so remove what Custom Dock wrote if the backup did not have it.
+        // Importing only adds and replaces, so remove what Pixel Shelf wrote if the backup did not have it.
         let saved = NSDictionary(contentsOf: file)
         for key in writtenKeys where saved?[key] == nil {
             run("/usr/bin/defaults", ["delete", "com.apple.dock", key])

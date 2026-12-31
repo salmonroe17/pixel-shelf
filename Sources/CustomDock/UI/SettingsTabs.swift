@@ -22,7 +22,7 @@ extension SettingsView {
                 line
                 row("Show Trash") { toggle(s.showTrash) { v in set { $0.showTrash = v } } }
                 line
-                row("Start when the Mac turns on", note: "Opens Custom Dock by itself each time you log in or restart.") { toggle(LoginItem.isOn) { v in actions.setLaunchAtLogin(v); ticker.bump() } }
+                row("Start when the Mac turns on", note: "Opens Pixel Shelf by itself each time you log in or restart.") { toggle(LoginItem.isOn) { v in actions.setLaunchAtLogin(v); ticker.bump() } }
             }
             card("Hiding") {
                 row("Hide when not in use", note: "Touch the bottom edge of the screen to bring it back.") {
@@ -33,9 +33,17 @@ extension SettingsView {
                     choice(Tokens.Motion.hideSpeeds.map { ($0.name, $0.id) }, s.hideSpeed) { v in set { $0.hideSpeed = v } }
                 }
                 line
+                row("Wait before hiding", note: "How long the pointer must be off the dock first.") {
+                    choice(Tokens.Motion.hideWaitNames.map { ($0.name, $0.id) }, s.hideWait) { v in set { $0.hideWait = v } }
+                }
+                line
+                row("Fade out while hiding") { toggle(s.fadeOnHide) { v in set { $0.fadeOnHide = v } } }
+                line
                 row("Show speed") {
                     choice(Tokens.Motion.hideSpeeds.map { ($0.name, $0.id) }, s.showSpeed) { v in set { $0.showSpeed = v } }
                 }
+                line
+                row("Fade in while showing") { toggle(s.fadeOnShow) { v in set { $0.fadeOnShow = v } } }
             }
             card("Apple's Dock") {
                 if AppleDockControl.hiddenByUs {
@@ -84,6 +92,8 @@ extension SettingsView {
                 }
             }
             card("Hover") {
+                row("Show the name above the icon") { toggle(s.showLabels) { v in set { $0.showLabels = v } } }
+                line
                 row("Growth") {
                     choice([("Off", 1.0), ("Small", 1.35), ("Medium", 1.7), ("Large", 2.0)],
                            nearest(s.magnification, in: [1.0, 1.35, 1.7, 2.0])) { v in set { $0.magnification = v } }
@@ -93,10 +103,31 @@ extension SettingsView {
                     choice([("Smooth", "smooth"), ("Stepped", "stepped")], s.hoverStyle) { v in set { $0.hoverStyle = v } }
                 }
             }
-            card("Shelf colours") {
+            card("Shelf design") {
+                row("Change with the date", note: "Picks a design for the season, holidays and your own days. Today that is \(todaysDesign).") {
+                    toggle(s.designMode == "auto") { v in set { $0.designMode = v ? "auto" : "manual" } }
+                }
+                line
+                row("Animated effects", note: "Small moving scenes on the designs below, such as falling snow.") {
+                    toggle(s.effects) { v in set { $0.effects = v } }
+                }
+                line
+                row("Birthday") { Button(DesignCalendar.pretty(s.birthday)) { actions.setDay("birthday") } }
+                line
+                row("Anniversary") { Button(DesignCalendar.pretty(s.anniversary)) { actions.setDay("anniversary") } }
+            }
+            card("Designs with effects") {
+                block {
+                    if s.designMode == "auto" { caption("Used when Change with the date is off.") }
+                    FlowLayout(spacing: 8) {
+                        ForEach(Palette.designs.filter { Designs.named($0.id)?.effect.isEmpty == false }, id: \.id) { p in swatch(p, named: true) }
+                    }
+                }
+            }
+            card("Colours") {
                 block {
                     FlowLayout(spacing: 8) {
-                        ForEach(Palette.all, id: \.id) { p in swatch(p) }
+                        ForEach(Palette.all + Palette.designs.filter { Designs.named($0.id)?.effect.isEmpty != false }, id: \.id) { p in swatch(p) }
                     }
                 }
             }
@@ -107,7 +138,7 @@ extension SettingsView {
         card("Windows and badges") {
             row("Window previews on hover", note: !s.windowPreviews ? "Needs Screen Recording. An explanation shows first."
                 : Permissions.screenRecording ? "Screen Recording is allowed."
-                : "Waiting for Screen Recording in System Settings, Privacy and Security. Custom Dock may need a restart after you allow it.") {
+                : "Waiting for Screen Recording in System Settings, Privacy and Security. Pixel Shelf may need a restart after you allow it.") {
                 toggle(s.windowPreviews) { v in actions.setPreviews(v); ticker.bump() }
             }
             line
@@ -131,19 +162,27 @@ extension SettingsView {
         return stride(from: step, through: 96, by: step).filter { $0 >= 24 }
     }
 
-    private func swatch(_ p: Palette) -> some View {
+    private var todaysDesign: String {
+        let id = DesignCalendar.designID(on: Date(), birthday: s.birthday, anniversary: s.anniversary)
+        return Designs.named(id)?.name ?? id
+    }
+
+    private func swatch(_ p: Palette, named: Bool = false) -> some View {
         let c = ShelfColors.resolve(style: p.id, dark: scheme == .dark)
         let selected = s.shelfStyle == p.id
         return Button { set { $0.shelfStyle = p.id } } label: {
-            VStack(spacing: 0) {
-                Rectangle().fill(c.top.color).frame(height: 14)
-                Rectangle().fill(c.lip.color).frame(height: 3)
-                Rectangle().fill(c.front.color).frame(height: 9)
+            VStack(spacing: 3) {
+                VStack(spacing: 0) {
+                    Rectangle().fill(c.top.color).frame(height: 14)
+                    Rectangle().fill(c.lip.color).frame(height: 3)
+                    Rectangle().fill(c.front.color).frame(height: 9)
+                }
+                .frame(width: named ? 78 : 44)
+                .clipShape(RoundedRectangle(cornerRadius: 5))
+                .padding(3)
+                .overlay(RoundedRectangle(cornerRadius: 7).stroke(Color.accentColor, lineWidth: selected ? 2 : 0))
+                if named { Text(p.name).font(.system(size: 10)).foregroundStyle(.secondary).lineLimit(1).frame(width: 84) }
             }
-            .frame(width: 44)
-            .clipShape(RoundedRectangle(cornerRadius: 5))
-            .padding(3)
-            .overlay(RoundedRectangle(cornerRadius: 7).stroke(Color.accentColor, lineWidth: selected ? 2 : 0))
         }
         .buttonStyle(.plain)
         .help(p.name)

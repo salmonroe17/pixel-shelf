@@ -23,7 +23,7 @@ extension DockCoordinator {
         menuBar.rebuild()
 
         every(3) { [weak self] in self?.refreshBadges() }
-        every(0.25) { [weak self] in self?.tick() }
+        every(Tokens.Motion.hideCheck) { [weak self] in self?.tick() }
         let center = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.activeSpaceDidChangeNotification, NSWorkspace.didActivateApplicationNotification] {
             center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
@@ -257,6 +257,20 @@ extension DockCoordinator {
         }
         actions.editIcon = { [weak self] name, change in self?.draft?.editIcon(named: name, change) }
         actions.setLetters = { [weak self] in self?.setLetters(named: $0, in: self?.draft) }
+        actions.setDay = { [weak self] which in
+            guard let draft = self?.draft else { return }
+            let current = which == "birthday" ? draft.config.settings.birthday : draft.config.settings.anniversary
+            guard let text = Prompt.text(title: which == "birthday" ? "Birthday" : "Anniversary",
+                                         message: "Month and day, for example 11-07 or Nov 7. Type none to clear it.",
+                                         value: current.isEmpty ? "" : DesignCalendar.pretty(current)) else { return }
+            let cleared = text.lowercased() == "none"
+            guard cleared || DesignCalendar.parse(text) != nil else {
+                Automation.report("That is not a date", "Use a month and a day, for example 11-07 or Nov 7.")
+                return
+            }
+            let value = cleared ? "" : (DesignCalendar.parse(text) ?? "")
+            draft.update { if which == "birthday" { $0.settings.birthday = value } else { $0.settings.anniversary = value } }
+        }
         actions.renameFolder = { [weak self] in self?.renameFolder($0, in: self?.draft) }
         actions.ungroup = { [weak self] in self?.draft?.ungroup(id: $0) }
         actions.addApp = { [weak self] in self?.showAddAppMenu(folder: $0, in: self?.draft) }
@@ -268,7 +282,7 @@ extension DockCoordinator {
         actions.restoreAppleDock = { [weak self] in self?.restoreAppleDock() }
         actions.setPreviews = { [weak self] on in
             if on, !Permissions.screenRecording {
-                let why = "To show a small picture of each window, Custom Dock needs Screen Recording permission. It takes a picture of an app's windows only while you hover that app, and never saves or sends them. macOS will ask you next."
+                let why = "To show a small picture of each window, Pixel Shelf needs Screen Recording permission. It takes a picture of an app's windows only while you hover that app, and never saves or sends them. macOS will ask you next."
                 guard Automation.explainOnce(key: "previews", title: "Window previews", text: why) else { return }
                 Permissions.requestScreenRecording()
             }
@@ -276,7 +290,7 @@ extension DockCoordinator {
         }
         actions.setBadges = { [weak self] on in
             if on, !Permissions.accessibility {
-                let why = "macOS has no direct way to read another app's badge. Custom Dock reads the badges that Apple's Dock shows, and the list of each app's windows, through Accessibility permission. It does not read what is inside your windows. macOS will ask you next."
+                let why = "macOS has no direct way to read another app's badge. Pixel Shelf reads the badges that Apple's Dock shows, and the list of each app's windows, through Accessibility permission. It does not read what is inside your windows. macOS will ask you next."
                 guard Automation.explainOnce(key: "badges", title: "Notification badges", text: why) else { return }
                 Permissions.requestAccessibility()
             }
@@ -286,7 +300,7 @@ extension DockCoordinator {
     }
 
     func hideAppleDock() {
-        let text = "Custom Dock will save a backup of every Apple Dock setting, then set Apple's Dock to hide itself. "
+        let text = "Pixel Shelf will save a backup of every Apple Dock setting, then set Apple's Dock to hide itself. "
             + "Bring it back any time with the button in Settings, or by running scripts/restore-apple-dock.sh."
         guard Prompt.confirm(title: "Hide Apple's Dock?", message: text, button: "Hide Apple's Dock") else { return }
         if let problem = AppleDockControl.hide(backupsDir: store.backupsDir) {

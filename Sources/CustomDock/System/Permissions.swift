@@ -16,7 +16,7 @@ enum Permissions {
     static func requestScreenRecording() { _ = CGRequestScreenCaptureAccess() }
 }
 
-/// Starting Custom Dock itself when you log in.
+/// Starting Pixel Shelf itself when you log in.
 enum LoginItem {
     static var isOn: Bool { SMAppService.mainApp.status == .enabled }
 

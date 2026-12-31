@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds build/CustomDock.app. Pass "debug" for a debug build.
+# Builds build/Pixel Shelf.app. Pass "debug" for a debug build.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 CONFIG="${1:-release}"
@@ -7,7 +7,7 @@ CONFIG="${1:-release}"
 swift build --build-system native -c "$CONFIG" 2>&1 | grep -E "error|warning:|Compiling|Build complete" || true
 BIN="$(swift build --build-system native -c "$CONFIG" --show-bin-path)/CustomDock"
 [ -x "$BIN" ] || { echo "Build failed"; exit 1; }
-APP="build/CustomDock.app"
+APP="build/Pixel Shelf.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/CustomDock"

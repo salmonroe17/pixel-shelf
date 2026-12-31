@@ -38,7 +38,7 @@ struct PreviewView: View {
 
     var body: some View {
         Canvas(rendersAsynchronously: false) { ctx, size in
-            let colors = ShelfColors.resolve(style: model.settings.shelfStyle, dark: scheme == .dark)
+            let colors = ShelfColors.resolve(style: model.activeStyle, dark: scheme == .dark)
             let b = Tokens.Popup.border
             let geo = PreviewGeometry(shots: state.shots)
             ctx.fill(PopupView.plate(CGRect(origin: .zero, size: size), corner: b), with: .color(colors.panelRim.color))

@@ -56,7 +56,7 @@ struct PopupView: View {
 
     var body: some View {
         Canvas(rendersAsynchronously: false) { ctx, size in
-            let colors = ShelfColors.resolve(style: model.settings.shelfStyle, dark: scheme == .dark)
+            let colors = ShelfColors.resolve(style: model.activeStyle, dark: scheme == .dark)
             let geo = PopupGeometry(count: state.entries.count)
             let b = Tokens.Popup.border
             ctx.fill(Self.plate(CGRect(origin: .zero, size: size), corner: b), with: .color(colors.panelRim.color))

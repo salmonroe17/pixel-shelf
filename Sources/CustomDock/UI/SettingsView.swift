@@ -19,6 +19,8 @@ struct SettingsActions {
     var resetFolderIcon: (String) -> Void = { _ in }
     var editIcon: (String, @escaping (inout IconStyle) -> Void) -> Void = { _, _ in }
     var setLetters: (String) -> Void = { _ in }
+    /// Asks for the date of "birthday" or "anniversary".
+    var setDay: (String) -> Void = { _ in }
     /// Settings edits a draft. These say whether it differs from what the dock uses, and apply or drop it.
     var hasChanges: () -> Bool = { false }
     var apply: () -> Void = {}

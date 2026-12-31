@@ -1,4 +1,4 @@
-# Custom Dock design
+# Pixel Shelf design
 
 **Status:** 31 Dec 2026. M1 to M8 are built. 0 questions open. Pointer actions, the feel of the motion and the two permission features still need a hand test, see test-checklist.md.
 
@@ -152,7 +152,7 @@ Asked for on 31 Dec 2026.
 - Hover labels came in M1, not M2, because the pictures needed them.
 - Window lists in the right-click menu appear once Accessibility is allowed, by turning on badges or previews.
 - Open at Login for another app goes through System Events, which asks for permission the first time. macOS has no direct public call for it.
-- The Trash only looks full if Custom Dock has Full Disk Access. macOS hides the Trash's contents from apps otherwise.
+- The Trash only looks full if Pixel Shelf has Full Disk Access. macOS hides the Trash's contents from apps otherwise.
 - Full screen is detected by a guess from the public window list: no menu bar and one window covering the display. A menu bar set to always hide will read as full screen.
 - With all 29 tiles, 48 point icons do not fit a 1512 point wide screen, so icons drop to 32 there. Grouping apps frees room.
 
