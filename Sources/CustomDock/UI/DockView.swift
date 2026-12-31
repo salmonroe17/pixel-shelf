@@ -1,0 +1,142 @@
+import SwiftUI
+
+struct DockView: View {
+    @ObservedObject var model: DockModel
+    @ObservedObject var panel: PanelState
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        Canvas(rendersAsynchronously: false) { ctx, _ in
+            DockRenderer(model: model, panel: panel, dark: scheme == .dark).draw(&ctx)
+        }
+    }
+}
+
+/// Draws the shelf and everything standing on it.
+struct DockRenderer {
+    let model: DockModel
+    let panel: PanelState
+    let dark: Bool
+
+    func draw(_ ctx: inout GraphicsContext) {
+        let tiles = panel.arranged(model.tiles)
+        let m = model.metrics(maxWidth: panel.maxWidth, scale: panel.scale, tiles: tiles)
+        let layout = DockLayout.compute(dividers: tiles.map { $0.kind == .divider }, metrics: m,
+                                        mouseX: panel.drag == nil ? panel.mouseX : nil, strength: panel.strength)
+        let colors = ShelfColors.resolve(style: model.settings.shelfStyle, dark: dark)
+        drawShelf(&ctx, layout: layout, m: m, colors: colors)
+
+        let px = Tokens.Shelf.px
+        let frontY = m.shelfTopY + CGFloat(Tokens.Shelf.topRows) * px
+        var dragged: (Tile, DockSlot)?
+        for slot in layout.slots {
+            let tile = tiles[slot.index]
+            if tile.kind == .divider {
+                let x = ((slot.midX - px / 2) / px).rounded() * px
+                ctx.fill(Path(CGRect(x: x, y: m.shelfTopY + px, width: px, height: CGFloat(Tokens.Shelf.topRows - 2) * px)),
+                         with: .color(colors.groove.color))
+                continue
+            }
+            if tile.id == panel.drag?.tileID { dragged = (tile, slot); continue }
+            if tile.running {
+                let dot = Tokens.Tile.dotSize
+                let x = ((slot.midX - dot.width / 2) / px).rounded() * px
+                ctx.fill(Path(CGRect(x: x, y: m.shelfTopY + CGFloat(Tokens.Shelf.topRows - 2) * px, width: dot.width, height: dot.height)),
+                         with: .color(colors.dot.color))
+            }
+            if let text = model.memoryText(for: tile) {
+                let t = Tokens.Tiny.px
+                let w = PixelFont.tiny.width(text, px: t)
+                let origin = CGPoint(x: ((slot.midX - w / 2) / t).rounded() * t,
+                                     y: frontY + ((CGFloat(Tokens.Shelf.frontRows) * px - 5 * t) / 2 / t).rounded() * t)
+                ctx.fill(PixelFont.tiny.path(text, origin: origin, px: t), with: .color(colors.text.color))
+            }
+            let rect = CGRect(x: slot.x, y: m.footY - slot.size - slot.lift, width: slot.size, height: slot.size)
+            drawIcon(&ctx, tile: tile, rect: rect, colors: colors)
+            if let badge = badge(for: tile) { drawBadge(&ctx, text: badge, iconRect: rect) }
+        }
+
+        if let (tile, slot) = dragged, let drag = panel.drag {
+            let rect = CGRect(x: drag.point.x - slot.size / 2, y: drag.point.y - slot.size / 2,
+                              width: slot.size, height: slot.size)
+            ctx.opacity = drag.toIndex == nil ? 0.5 : 1
+            drawIcon(&ctx, tile: tile, rect: rect, colors: colors)
+            ctx.opacity = 1
+        } else if let id = panel.hoveredID, panel.strength > 0.6,
+                  let slot = layout.slots.first(where: { tiles[$0.index].id == id }) {
+            drawLabel(&ctx, text: tiles[slot.index].name, slot: slot, m: m, colors: colors)
+        }
+    }
+
+    private func drawIcon(_ ctx: inout GraphicsContext, tile: Tile, rect: CGRect, colors: ShelfColors) {
+        guard let image = model.icon(for: tile, colors: colors) else { return }
+        ctx.draw(Image(decorative: image, scale: 1).interpolation(.none), in: rect)
+    }
+
+    private func drawShelf(_ ctx: inout GraphicsContext, layout: DockLayout, m: DockMetrics, colors: ShelfColors) {
+        let px = Tokens.Shelf.px
+        let left = layout.shelfMinX, right = layout.shelfMaxX
+        let rows = Tokens.Shelf.topRows
+        var dither = Path()
+        for r in 0..<rows {
+            let inset = CGFloat((rows - 1 - r) * Tokens.Shelf.slant) * px
+            let y = m.shelfTopY + CGFloat(r) * px
+            let color = r == 0 ? colors.back : (r == rows - 1 ? colors.lip : colors.top)
+            ctx.fill(Path(CGRect(x: left + inset, y: y, width: right - left - inset * 2, height: px)), with: .color(color.color))
+            guard r > 0, r < rows - 1 else { continue }
+            let first = Int(((left + inset) / px).rounded()), last = Int(((right - inset) / px).rounded())
+            for col in first..<last where (col + r * 2) % Tokens.Shelf.ditherStep == 0 {
+                dither.addRect(CGRect(x: CGFloat(col) * px, y: y, width: px, height: px))
+            }
+        }
+        ctx.fill(dither, with: .color(colors.dither.color))
+
+        let frontY = m.shelfTopY + CGFloat(rows) * px
+        let frontRows = Tokens.Shelf.frontRows
+        for k in 0..<frontRows {
+            let last = k == frontRows - 1
+            let color = k == 0 ? colors.frontTop : (last ? colors.frontBottom : colors.front)
+            let inset = last ? px : 0
+            ctx.fill(Path(CGRect(x: left + inset, y: frontY + CGFloat(k) * px, width: right - left - inset * 2, height: px)),
+                     with: .color(color.color))
+        }
+    }
+
+    private func drawLabel(_ ctx: inout GraphicsContext, text: String, slot: DockSlot, m: DockMetrics, colors: ShelfColors) {
+        let font = PixelFont.gummy
+        let clean = font.clean(text)
+        guard !clean.isEmpty else { return }
+        let px = Tokens.Label.px
+        let w = font.width(clean, px: px) + Tokens.Label.padX * 2
+        let h = CGFloat(GummyData.body) * px + Tokens.Label.padY * 2
+        var x = ((slot.midX - w / 2) / px).rounded() * px
+        x = min(max(2, x), m.panelWidth - w - 2)
+        let y = max(0, m.footY - slot.size - slot.lift - Tokens.Label.gapAbove - h)
+        var plate = Path()
+        plate.addRect(CGRect(x: x + px, y: y, width: w - px * 2, height: h))
+        plate.addRect(CGRect(x: x, y: y + px, width: w, height: h - px * 2))
+        ctx.fill(plate, with: .color(colors.panel.color))
+        ctx.fill(font.path(clean, origin: CGPoint(x: x + Tokens.Label.padX, y: y + Tokens.Label.padY), px: px),
+                 with: .color(colors.panelText.color))
+    }
+
+    private func badge(for tile: Tile) -> String? {
+        guard model.settings.badges, tile.kind == .app, let path = tile.path else { return nil }
+        return model.badges[path]
+    }
+
+    private func drawBadge(_ ctx: inout GraphicsContext, text: String, iconRect: CGRect) {
+        let t = Tokens.Tiny.px
+        let shown = String(text.filter { PixelFont.tiny.glyphs[$0] != nil }.prefix(3))
+        let w = max(PixelFont.tiny.width(shown, px: t), t * 3) + t * 4
+        let h = t * 9
+        let x = iconRect.maxX - w + t * 2, y = iconRect.minY - t * 2
+        var plate = Path()
+        plate.addRect(CGRect(x: x + t, y: y, width: w - t * 2, height: h))
+        plate.addRect(CGRect(x: x, y: y + t, width: w, height: h - t * 2))
+        ctx.fill(plate, with: .color(RGB(hex: "#e8362a").color))
+        if !shown.isEmpty {
+            ctx.fill(PixelFont.tiny.path(shown, origin: CGPoint(x: x + t * 2, y: y + t * 2), px: t), with: .color(.white))
+        }
+    }
+}
