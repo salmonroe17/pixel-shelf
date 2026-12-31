@@ -9,6 +9,11 @@ extension SettingsView {
                 Spacer(minLength: 8)
                 Button("New Folder") { actions.newFolder() }.buttonStyle(.borderedProminent)
             }
+            HStack(alignment: .center, spacing: 12) {
+                caption("Or let Pixel Shelf sort the apps on the dock into folders by kind, such as Code, Design and Chat. Each folder gets a name, two letters and a colour, which you can change. Nothing is final until you press Apply.")
+                Spacer(minLength: 8)
+                Button("Auto Arrange") { actions.autoArrange() }
+            }
             ForEach(store.groups, id: \.id) { group in folderCard(group) }
             card("On the dock") {
                 block {

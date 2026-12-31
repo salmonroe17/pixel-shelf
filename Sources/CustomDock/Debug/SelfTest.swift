@@ -143,6 +143,22 @@ enum SelfTest {
         let sizeB = DockLayout.compute(dividers: rows, metrics: sm, mouseX: near + 0.2, strength: 1).slots[3].size
         check(sizeA != sizeB && abs(sizeA - sizeB) < 0.2, "smooth hover moves by tiny amounts, not half point steps")
 
+        do {
+            let arranger = ConfigStore(draftOf: store)
+            let paths = ["/Applications/Finder.app", "/A/Figma.app", "/A/Blender.app", "/A/Slack.app", "/A/Odd Thing.app", "/A/Paint Box.app", "/A/WhatsApp.app", "/A/Solo Game.app"]
+            arranger.update { $0.items = paths.map { DockItem(kind: .app, path: $0) }; $0.icons = [:] }
+            let cats = ["/A/Paint Box.app": "public.app-category.graphics-design", "/A/Solo Game.app": "public.app-category.puzzle-games"]
+            let made = arranger.arrangeIntoFolders { cats[$0] ?? "" }
+            let design = arranger.groups.first { $0.name == "Design" }, chat = arranger.groups.first { $0.name == "Chat" }
+            check(made == 2 && design?.apps == ["/A/Figma.app", "/A/Blender.app", "/A/Paint Box.app"] && chat?.apps == ["/A/Slack.app", "/A/WhatsApp.app"],
+                  "auto arrange sorts apps into folders by kind")
+            check(arranger.isPinned("/Applications/Finder.app") && arranger.isPinned("/A/Odd Thing.app") && arranger.isPinned("/A/Solo Game.app")
+                  && arranger.config.items.first?.path == "/Applications/Finder.app" && arranger.config.items[1].name == "Design",
+                  "Finder, unknown apps and lone apps stay on the dock, in order")
+            check(arranger.config.icons["Design"]?.text == "DE" && arranger.config.icons["Chat"]?.style == "letters"
+                  && arranger.arrangeIntoFolders { cats[$0] ?? "" } == 0, "suggested folders get letters and a colour, and a second run changes nothing")
+        }
+
         func pick(_ m: Int, _ d: Int, _ y: Int = 2027) -> String {
             DesignCalendar.designID(on: Calendar.current.date(from: DateComponents(year: y, month: m, day: d))!, birthday: "11-07", anniversary: "09-08")
         }

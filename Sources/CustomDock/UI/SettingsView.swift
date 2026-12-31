@@ -10,6 +10,8 @@ struct SettingsActions {
     var setPreviews: (Bool) -> Void = { _ in }
     var setBadges: (Bool) -> Void = { _ in }
     var newFolder: () -> Void = {}
+    /// Sorts the apps on the dock into suggested folders.
+    var autoArrange: () -> Void = {}
     var renameFolder: (String) -> Void = { _ in }
     var ungroup: (String) -> Void = { _ in }
     var addApp: (String) -> Void = { _ in }

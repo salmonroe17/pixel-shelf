@@ -247,6 +247,13 @@ extension DockCoordinator {
         actions.chooseFolderIcon = { [weak self] in self?.chooseIcon(named: $0) }
         actions.resetFolderIcon = { [weak self] in self?.resetIcon(named: $0) }
         actions.newFolder = { [weak self] in self?.newFolder(in: self?.draft) }
+        actions.autoArrange = { [weak self] in
+            guard let self, let draft = self.draft else { return }
+            if draft.arrangeIntoFolders() == 0 {
+                Automation.report("Nothing to arrange", "No two apps on the dock are of the same kind, so no folders were suggested.")
+            }
+            self.draftModel?.clearIcons()
+        }
         actions.moveApp = { [weak self] path, folder in
             guard let draft = self?.draft, path.hasSuffix(".app") else { return }
             if let folder {

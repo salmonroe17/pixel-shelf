@@ -1,6 +1,6 @@
 # Pixel Shelf design
 
-**Status:** 31 Dec 2026. M1 to M8 are built. 0 questions open. Pointer actions, the feel of the motion and the two permission features still need a hand test, see test-checklist.md.
+**Status:** 31 Dec 2026. M1 to M9 are built. 0 questions open. Pointer actions, the feel of the motion and the two permission features still need a hand test, see test-checklist.md.
 
 ## Summary
 
@@ -36,6 +36,10 @@ None.
 | D7 | The menu bar item holds quick toggles. The settings window is pixel themed throughout | 31 Dec 2026 |
 | D9 | The settings window is plain, not pixel themed: tabs along the top and the system's own switches, sliders and buttons. This replaces the settings half of D7. The dock itself keeps its look | 31 Dec 2026 |
 | D10 | Settings no longer changes the dock as you click. It edits a draft, and Apply or Discard decides. Apple's Dock, start at login, permission requests and icon picture files still act at once, because they are not part of the saved config | 31 Dec 2026 |
+| D11 | The app is called Pixel Shelf. Only the name people see changed. The program, bundle id and support folder keep the CustomDock name so saved settings carry over | 31 Dec 2026 |
+| D12 | Designs with moving scenes are drawn in two extra layers, one behind the icons and one in front, on their own 12 frames a second clock. The dock itself is not redrawn for them. Running an effect costs about 5% of one processor core, and nothing while the dock is hidden or effects are off | 31 Dec 2026 |
+| D13 | Auto hide has no built in wait. The dock starts to hide the moment the pointer leaves it. A Wait before hiding setting (None, Short, Long) brings a pause back | 31 Dec 2026 |
+| D14 | Auto Arrange sorts by the category each app declares about itself, with a short list of well known names first. It needs no network and no permission. A folder is only suggested for two or more apps | 31 Dec 2026 |
 | D8 | Icons can be restyled without drawing anything: tinted, two letters, or two letters with a small icon, in an automatic or chosen colour, for all apps or one | 31 Dec 2026 |
 
 ## Shared assets from Pixel Type
@@ -146,6 +150,15 @@ Asked for on 31 Dec 2026.
 | Hide speed and Show speed are separate settings | Done. Needs a hand test |
 | Settings edits a draft. Apply sends it to the dock and saves it, Discard drops it | Done. Draft logic self-checked, the buttons need a hand test |
 | A draft with no edits follows changes made on the dock or in the menu bar menu. A draft with edits wins on Apply | Done. Needs a hand test |
+
+### M9: designs, effects, preview, auto arrange (done)
+
+- Twelve designs for seasons and days (winter, spring, summer, autumn, New Year, Valentine's Day, St Patrick's Day, Easter, Halloween, Christmas, birthday, anniversary), each with a small moving scene, plus twelve more plain colour schemes. `System/Designs.swift`, `UI/EffectArt.swift`, `UI/EffectView.swift`.
+- Change with the date picks the design: your birthday and anniversary first, then holidays (Easter is worked out for the year), then the season.
+- Settings: a live preview of the dock at the top of the window, shelf design controls, Show the name above the icon, Wait before hiding, Fade out while hiding, Fade in while showing, Auto Arrange on the Folders tab.
+- The name above an icon now shows at once and follows the pointer. It used to fade in and could lag behind.
+- Force Quit is always in an open app's menu, and asks first.
+- Done when: the checks pass and each design's picture in `build/check/design-*.png` looks right. Status: done, motion not hand tested.
 
 ### How it differs from the plan above
 

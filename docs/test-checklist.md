@@ -73,3 +73,15 @@ Start the dock with `scripts/run.sh`. It sits above Apple's Dock until Apple's D
 45. Close Settings with unapplied changes and open it again. The changes are still waiting.
 
 Note: every rebuild changes the app's signature, so macOS asks for the M5 permissions again after one.
+
+## M9
+
+46. Appearance tab: turn on Change with the date and Apply. The shelf takes today's design. Turn it off and pick each design under Designs with effects. Each has a moving scene, some of it behind the icons and some in front.
+47. Turn Animated effects off: the scene goes, the colours stay. Turn on Reduce Motion in System Settings: the scene stands still.
+48. Set Birthday and Anniversary by typing a date such as Nov 7. Typing none clears it.
+49. The small dock at the top of Settings changes with every choice, before Apply. Move the pointer over it to see the hover growth.
+50. With auto hide on and Wait before hiding set to None, move the pointer off the dock. It starts to hide at once. Try Short and Long.
+51. Turn on Fade out while hiding and Fade in while showing, one at a time, and watch each.
+52. Turn Show the name above the icon off and on. When on, sweep quickly along the dock: the name keeps up with the pointer.
+53. Right-click an open app: Quit and Force Quit are both there. Force Quit asks first.
+54. Folders tab: Auto Arrange. Folders such as Design and Chat appear with letters and a colour, Finder stays on the dock, and nothing changes on the real dock until Apply. Discard undoes it.
