@@ -99,3 +99,4 @@ Note: every rebuild changes the app's signature, so macOS asks for the M5 permis
 66. Put that app in a folder: the folder tile shows the total for its apps, and the app shows its own badge inside the drawer.
 67. Rest the pointer on a folder: its drawer opens without a click. Move up into the drawer: it stays. Move away: it shuts after a moment.
 68. Sweep quickly across several folders: drawers do not flash open for folders you only pass over.
+69. Appearance, Hover: turn Open folders on hover off and Apply. Folders now open and shut only on a click.

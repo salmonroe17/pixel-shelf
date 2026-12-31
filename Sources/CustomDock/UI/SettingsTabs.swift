@@ -94,6 +94,10 @@ extension SettingsView {
             card("Hover") {
                 row("Show the name above the icon") { toggle(s.showLabels) { v in set { $0.showLabels = v } } }
                 line
+                row("Open folders on hover", note: "A folder opens when the pointer rests on it and shuts when it leaves. Off, a click opens and shuts it.") {
+                    toggle(s.hoverFolders) { v in set { $0.hoverFolders = v } }
+                }
+                line
                 row("Growth") {
                     choice([("Off", 1.0), ("Small", 1.35), ("Medium", 1.7), ("Large", 2.0)],
                            nearest(s.magnification, in: [1.0, 1.35, 1.7, 2.0])) { v in set { $0.magnification = v } }

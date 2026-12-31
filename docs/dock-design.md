@@ -190,7 +190,7 @@ Asked for on 31 Dec 2026.
 ## M12: badge styles and folders that open on hover (done)
 
 - Badges: a setting picks the count or a plain red dot. A folder tile shows the total for the apps inside it, and each app in a drawer shows its own.
-- Folders open when the pointer rests on them (`App/DrawerHover.swift`) and shut once it has left both the folder and the drawer. A click no longer shuts an open drawer. `hoverFolders` in the config turns this off; it has no switch in Settings yet.
+- Folders open when the pointer rests on them (`App/DrawerHover.swift`) and shut once it has left both the folder and the drawer. A click no longer shuts an open drawer. Open folders on hover, in the Hover card on the Appearance tab, turns this off.
 - Done when: `scripts/check.sh` passes and test pictures show both badge styles. Status: done. Hover opening and real badges need a hand test.
 
 ## Not doing
