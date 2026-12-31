@@ -10,8 +10,13 @@ extension DockCoordinator {
                                       })
         memoryMonitor?.setEnabled(store.config.settings.showMemory)
         preview = PreviewController(model: model)
+        let draft = ConfigStore(draftOf: store)
+        let draftModel = DockModel(store: draft, running: running)
+        self.draft = draft
+        self.draftModel = draftModel
+        draftBase = store.config
         settingsWindow = SettingsWindowController { [unowned self] in
-            SettingsView(store: self.store, model: self.model, actions: self.settingsActions(), ticker: SettingsTicker())
+            SettingsView(store: draft, model: draftModel, actions: self.settingsActions(), ticker: self.settingsTicker)
         }
         menuBar.onSettings = { [weak self] in self?.settingsWindow?.show() }
         menuBar.quickItems = { [weak self] in self?.quickItems() ?? [] }
@@ -138,25 +143,31 @@ extension DockCoordinator {
 
     // MARK: Folders, from the settings window
 
-    func newFolder() {
+    /// These are used by the dock's own menus, which change the dock at once, and by Settings, which passes its draft.
+    func newFolder(in target: ConfigStore? = nil) {
+        let store = target ?? self.store
         if let name = Prompt.text(title: "New Folder", message: "Name the folder. Add apps to it afterwards.", value: "Folder") {
             store.createEmptyGroup(named: name)
         }
     }
 
-    func renameFolder(_ id: String) {
+    func renameFolder(_ id: String, in target: ConfigStore? = nil) {
+        let store = target ?? self.store
         guard let group = store.groups.first(where: { $0.id == id }),
               let name = Prompt.text(title: "Rename Folder", message: "", value: group.name ?? "") else { return }
         // The custom icon is filed under the folder's name, so it moves with the rename.
         if let old = model.customIconURL(named: group.name ?? "") {
-            try? FileManager.default.moveItem(at: old, to: store.iconsDir.appendingPathComponent(name + ".png"))
+            // Copied, not moved: a rename in Settings may still be discarded.
+            try? FileManager.default.copyItem(at: old, to: store.iconsDir.appendingPathComponent(name + ".png"))
         }
         store.renameGroup(id: id, to: name)
         model.clearIcons()
+        draftModel?.clearIcons()
     }
 
     /// A menu of the apps that are on the dock but not in a folder yet.
-    func showAddAppMenu(folder id: String) {
+    func showAddAppMenu(folder id: String, in target: ConfigStore? = nil) {
+        let store = target ?? self.store
         var paths = store.config.items.filter { $0.kind == .app }.compactMap(\.path)
         for app in running.apps where !paths.contains(app.path) && !store.groups.contains(where: { $0.apps?.contains(app.path) == true }) {
             paths.append(app.path)
@@ -167,7 +178,7 @@ extension DockCoordinator {
             menu.addItem(ActionItem("Every app is already in a folder", enabled: false) {})
         }
         for path in paths {
-            menu.addItem(ActionItem(DockModel.displayName(path)) { [weak self] in self?.store.add(path, toGroup: id) })
+            menu.addItem(ActionItem(DockModel.displayName(path)) { store.add(path, toGroup: id) })
         }
         menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
     }
@@ -183,12 +194,15 @@ extension DockCoordinator {
         do {
             try FileManager.default.copyItem(at: source, to: target)
             model.clearIcons()
+            draftModel?.clearIcons()
+        draftModel?.clearIcons()
         } catch {
             Automation.report("The icon could not be saved", error.localizedDescription)
         }
     }
 
-    func setLetters(named name: String) {
+    func setLetters(named name: String, in target: ConfigStore? = nil) {
+        let store = target ?? self.store
         guard let text = Prompt.text(title: "Letters for \(name)", message: "One or two letters.", value: model.style(named: name).text) else { return }
         store.editIcon(named: name) { $0.text = String(text.prefix(2)) }
     }
@@ -196,31 +210,57 @@ extension DockCoordinator {
     func resetIcon(named name: String) {
         if let url = model.customIconURL(named: name) { try? FileManager.default.removeItem(at: url) }
         model.clearIcons()
+        draftModel?.clearIcons()
     }
 
     // MARK: Settings window
 
+    /// Called whenever the real config changes. A draft with no edits of its own follows along, so Settings
+    /// shows what the dock shows. A draft with edits is left alone, and Apply then wins.
+    func syncDraft() {
+        guard let draft else { return }
+        if draft.config == draftBase { draft.replace(with: store.config) }
+        draftBase = store.config
+        settingsTicker.bump()
+    }
+
     func settingsActions() -> SettingsActions {
         var actions = SettingsActions()
+        actions.hasChanges = { [weak self] in
+            guard let self, let draft = self.draft else { return false }
+            return draft.config != self.store.config
+        }
+        actions.apply = { [weak self] in
+            guard let self, let draft = self.draft else { return }
+            self.draftBase = draft.config
+            self.store.replace(with: draft.config)
+            self.settingsTicker.bump()
+        }
+        actions.discard = { [weak self] in
+            guard let self, let draft = self.draft else { return }
+            self.draftBase = self.store.config
+            draft.replace(with: self.store.config)
+            self.settingsTicker.bump()
+        }
         actions.chooseIcon = { [weak self] in self?.chooseIcon(named: DockModel.displayName($0)) }
         actions.resetIcon = { [weak self] in self?.resetIcon(named: DockModel.displayName($0)) }
         actions.chooseFolderIcon = { [weak self] in self?.chooseIcon(named: $0) }
         actions.resetFolderIcon = { [weak self] in self?.resetIcon(named: $0) }
-        actions.newFolder = { [weak self] in self?.newFolder() }
+        actions.newFolder = { [weak self] in self?.newFolder(in: self?.draft) }
         actions.moveApp = { [weak self] path, folder in
-            guard let self, path.hasSuffix(".app") else { return }
+            guard let draft = self?.draft, path.hasSuffix(".app") else { return }
             if let folder {
-                self.store.add(path, toGroup: folder)
-            } else if let old = self.store.group(containing: path) {
-                self.store.remove(path, fromGroup: old.id)
+                draft.add(path, toGroup: folder)
+            } else if let old = draft.group(containing: path) {
+                draft.remove(path, fromGroup: old.id)
             }
         }
-        actions.editIcon = { [weak self] name, change in self?.store.editIcon(named: name, change) }
-        actions.setLetters = { [weak self] in self?.setLetters(named: $0) }
-        actions.renameFolder = { [weak self] in self?.renameFolder($0) }
-        actions.ungroup = { [weak self] in self?.store.ungroup(id: $0) }
-        actions.addApp = { [weak self] in self?.showAddAppMenu(folder: $0) }
-        actions.removeApp = { [weak self] path, id in self?.store.remove(path, fromGroup: id) }
+        actions.editIcon = { [weak self] name, change in self?.draft?.editIcon(named: name, change) }
+        actions.setLetters = { [weak self] in self?.setLetters(named: $0, in: self?.draft) }
+        actions.renameFolder = { [weak self] in self?.renameFolder($0, in: self?.draft) }
+        actions.ungroup = { [weak self] in self?.draft?.ungroup(id: $0) }
+        actions.addApp = { [weak self] in self?.showAddAppMenu(folder: $0, in: self?.draft) }
+        actions.removeApp = { [weak self] path, id in self?.draft?.remove(path, fromGroup: id) }
         actions.setLaunchAtLogin = { on in
             if let problem = LoginItem.set(on) { Automation.report("Starting at login could not be changed", problem) }
         }
@@ -232,7 +272,7 @@ extension DockCoordinator {
                 guard Automation.explainOnce(key: "previews", title: "Window previews", text: why) else { return }
                 Permissions.requestScreenRecording()
             }
-            self?.store.update { $0.settings.windowPreviews = on }
+            self?.draft?.update { $0.settings.windowPreviews = on }
         }
         actions.setBadges = { [weak self] on in
             if on, !Permissions.accessibility {
@@ -240,7 +280,7 @@ extension DockCoordinator {
                 guard Automation.explainOnce(key: "badges", title: "Notification badges", text: why) else { return }
                 Permissions.requestAccessibility()
             }
-            self?.store.update { $0.settings.badges = on }
+            self?.draft?.update { $0.settings.badges = on }
         }
         return actions
     }

@@ -29,8 +29,12 @@ extension SettingsView {
                     toggle(s.autoHide) { v in set { $0.autoHide = v } }
                 }
                 line
-                row("Hide and show speed") {
+                row("Hide speed") {
                     choice(Tokens.Motion.hideSpeeds.map { ($0.name, $0.id) }, s.hideSpeed) { v in set { $0.hideSpeed = v } }
+                }
+                line
+                row("Show speed") {
+                    choice(Tokens.Motion.hideSpeeds.map { ($0.name, $0.id) }, s.showSpeed) { v in set { $0.showSpeed = v } }
                 }
             }
             card("Apple's Dock") {
@@ -66,7 +70,7 @@ extension SettingsView {
                 line
                 row("Black and white icons") { toggle(s.monochrome) { v in set { $0.monochrome = v } } }
                 line
-                row("Memory numbers", note: "A small figure under each open app, refreshed every \(Int(Tokens.Memory.refresh)) seconds. Custom Dock itself is using \(DockModel.short(model.ownMemory)).") {
+                row("Memory numbers", note: "A small figure under each open app, refreshed every \(Int(Tokens.Memory.refresh)) seconds.") {
                     toggle(s.showMemory) { v in set { $0.showMemory = v } }
                 }
             }

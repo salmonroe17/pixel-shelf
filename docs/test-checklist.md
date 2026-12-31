@@ -56,13 +56,20 @@ Start the dock with `scripts/run.sh`. It sits above Apple's Dock until Apple's D
 
 ## M7
 
-35. Settings has five tabs along the top. Every switch, slider and button on each tab does what its label says, and nothing is cut off.
+35. Settings has five tabs along the top. Every switch, slider and button on each tab does what its label says once you press Apply, and nothing is cut off.
 36. Folders tab: New Folder, then drag apps from "On the dock" into it. Each one leaves the dock. Drag one back, or click its x. Change Icon, Rename and Delete work. Delete puts the apps back.
 37. On the dock: drag an app onto a folder tile. The folder swells, and letting go puts the app inside.
-38. General tab: with Hide when not in use on, try Slow, Fast and Instant.
+38. Replaced by 44.
 39. General tab or the menu bar menu: Hide Apple's Dock. Confirm, and only Custom Dock is left. Bring It Back restores it.
 
 40. With memory numbers on, figures in M are yellow and figures in G are red (K is green). Appearance tab, Memory number colours: pick another colour for one and the dock follows.
 41. General tab: turn on Start when the Mac turns on, log out and back in. Custom Dock is running.
+
+## M8
+
+42. Hover along the dock slowly and quickly. Growth is fluid with no small steps.
+43. Settings: change a few things on different tabs. The dock does not change, and the bar at the bottom says changes are not applied. Apply: the dock changes. Change something else, then Discard: Settings goes back and the dock stays as it was.
+44. General tab: set Hide speed to Slow and Show speed to Fast, Apply, and watch both.
+45. Close Settings with unapplied changes and open it again. The changes are still waiting.
 
 Note: every rebuild changes the app's signature, so macOS asks for the M5 permissions again after one.

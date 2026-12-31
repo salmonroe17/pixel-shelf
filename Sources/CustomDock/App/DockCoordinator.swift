@@ -17,6 +17,12 @@ final class DockCoordinator: DockActions {
     // Used by Features.swift.
     var memoryMonitor: MemoryMonitor?
     var settingsWindow: SettingsWindowController?
+    /// What the settings window edits. It reaches the real config only on Apply.
+    var draft: ConfigStore?
+    var draftModel: DockModel?
+    /// The real config as it was when the draft last matched it.
+    var draftBase = DockConfig()
+    let settingsTicker = SettingsTicker()
     var preview: PreviewController?
     var previewWork: DispatchWorkItem?
     var previewCandidate: String?
@@ -42,6 +48,9 @@ final class DockCoordinator: DockActions {
         model.objectWillChange
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.controllers.forEach { $0.reposition() } }
+            .store(in: &bag)
+        store.$config.dropFirst().receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.syncDraft() }
             .store(in: &bag)
         store.$config.map(\.settings).removeDuplicates().dropFirst()
             .receive(on: DispatchQueue.main)

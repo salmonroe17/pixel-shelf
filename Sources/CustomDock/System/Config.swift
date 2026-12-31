@@ -70,6 +70,8 @@ struct DockSettings: Codable, Equatable {
     var iconColor: String = "auto"
     /// "slow", "normal", "fast" or "instant".
     var hideSpeed: String = "normal"
+    /// How fast it comes back. Same choices as `hideSpeed`.
+    var showSpeed: String = "normal"
     /// Colours of the memory numbers, by size.
     var memoryColorK: String = Tokens.Tiny.small
     var memoryColorM: String = Tokens.Tiny.medium
@@ -103,6 +105,9 @@ struct DockSettings: Codable, Equatable {
         memoryColorM = try c.decodeIfPresent(String.self, forKey: .memoryColorM) ?? d.memoryColorM
         memoryColorG = try c.decodeIfPresent(String.self, forKey: .memoryColorG) ?? d.memoryColorG
         if !Tokens.Motion.hideSpeeds.contains(where: { $0.id == hideSpeed }) { hideSpeed = d.hideSpeed }
+        // Files from before the two speeds were split use the one speed for both.
+        showSpeed = try c.decodeIfPresent(String.self, forKey: .showSpeed) ?? hideSpeed
+        if !Tokens.Motion.hideSpeeds.contains(where: { $0.id == showSpeed }) { showSpeed = d.showSpeed }
         if !Tokens.Icon.allowedGrids.contains(pixelGrid) { pixelGrid = d.pixelGrid }
         magnification = min(max(magnification, 1), 2.5)
         iconSize = min(max(iconSize, 24), 96)
@@ -158,6 +163,20 @@ final class ConfigStore: ObservableObject {
             config = Self.firstRunConfig()
             save()
         }
+    }
+
+    /// A copy that is never saved. Settings edits one of these until Apply is pressed.
+    init(draftOf other: ConfigStore) {
+        dir = other.dir
+        persists = false
+        config = other.config
+    }
+
+    /// Swaps in a whole config, and saves it if this store saves.
+    func replace(with new: DockConfig) {
+        guard new != config else { return }
+        config = new
+        save()
     }
 
     /// Returns an error message when the file cannot be read. The old config stays in use then.

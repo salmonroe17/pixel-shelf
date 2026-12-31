@@ -11,6 +11,8 @@ final class DockPanelController: NSObject {
     private var link: CADisplayLink?
     private var lastTick: CFTimeInterval = 0
     private var hoverTarget: CGFloat = 0
+    /// Where the pointer really is. `state.mouseX` eases toward it.
+    private var pointerX: CGFloat?
     private var pressed: (id: String, point: CGPoint)?
     private var menuOpen = false
     // Hiding: how far the window has slid below its resting place.
@@ -97,7 +99,7 @@ final class DockPanelController: NSObject {
     /// Reduce Motion: no easing, everything jumps to where it is going.
     private func settleAtOnce() {
         state.strength = hoverTarget
-        if hoverTarget == 0 { state.mouseX = nil }
+        state.mouseX = hoverTarget == 0 ? nil : (pointerX ?? state.mouseX)
         state.press = state.pressedID == nil ? 0 : 1
         state.labelAlpha = wantsLabel ? 1 : 0
         if wantsLabel { state.labelID = state.hoveredID }
@@ -124,7 +126,12 @@ final class DockPanelController: NSObject {
         }
 
         state.strength = ease(state.strength, to: hoverTarget, rate: Tokens.Motion.hoverRate)
-        if state.strength == 0, hoverTarget == 0 { state.mouseX = nil }
+        if state.strength == 0, hoverTarget == 0 {
+            state.mouseX = nil
+            pointerX = nil
+        } else if let target = pointerX, let x = state.mouseX {
+            state.mouseX = ease(x, to: target, rate: Tokens.Motion.pointerRate, snap: 0.05)
+        }
         state.press = ease(state.press, to: pressed == nil ? 0 : 1, rate: Tokens.Motion.pressRate, snap: 0.01)
         if state.press == 0, pressed == nil { state.pressedID = nil }
         if wantsLabel { state.labelID = state.hoveredID }
@@ -137,7 +144,8 @@ final class DockPanelController: NSObject {
         updateSlide(ease: { ease($0, to: $1, rate: Tokens.Motion.slideRate, snap: 0.3) })
 
         if hideOffset != hideTarget {
-            if let rate = Tokens.Motion.hideRates[model.settings.hideSpeed] {
+            let speed = hideTarget > hideOffset ? model.settings.hideSpeed : model.settings.showSpeed
+            if let rate = Tokens.Motion.hideRates[speed] {
                 hideOffset = ease(hideOffset, to: hideTarget, rate: rate, snap: 0.5)
             } else {
                 hideOffset = hideTarget
@@ -206,10 +214,11 @@ final class DockPanelController: NSObject {
         let hot = p.x >= layout.shelfMinX - 2 && p.x <= layout.shelfMaxX + 2
             && p.y >= m.footY - reach - 6 && p.y <= m.panelHeight + CGFloat(model.settings.bottomOffset)
         if hot {
-            state.mouseX = p.x
+            pointerX = p.x
+            if state.mouseX == nil { state.mouseX = p.x }
             state.hoveredID = tile(at: p)?.id
             hoverTarget = 1
-            if state.strength == 1, link == nil { state.changed() } else { animate() }
+            animate()
         } else if hoverTarget != 0 || state.hoveredID != nil {
             state.hoveredID = nil
             hoverTarget = 0
@@ -326,7 +335,8 @@ final class DockPanelController: NSObject {
 
     func fileDragMoved(to point: CGPoint, files: [URL]) -> NSDragOperation {
         let tile = tile(at: point)
-        state.mouseX = point.x
+        pointerX = point.x
+        if state.mouseX == nil { state.mouseX = point.x }
         state.hoveredID = tile?.id
         hoverTarget = 1
         animate()

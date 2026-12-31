@@ -59,7 +59,9 @@ enum Tokens {
 
     enum Motion {
         // Everything eases toward its target. A higher rate arrives sooner.
-        static let hoverRate: Double = 16
+        static let hoverRate: Double = 11
+        /// The growth follows the pointer a touch behind it, which takes the jitter out of fast moves.
+        static let pointerRate: Double = 28
         static let pressRate: Double = 30
         static let labelRate: Double = 14
         /// How quickly the dock slides away and back, by the name of the speed setting.
@@ -115,7 +117,7 @@ enum Tokens {
 
     enum Settings {
         static let width: CGFloat = 600
-        static let height: CGFloat = 620
+        static let height: CGFloat = 700
         static let pad: CGFloat = 20
         static let rowPadY: CGFloat = 9
         static let rowPadX: CGFloat = 14

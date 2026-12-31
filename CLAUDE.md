@@ -53,6 +53,7 @@ Things that bite:
 
 - Full Xcode is not installed. Builds need `swift build --build-system native` (the scripts do this), and SwiftUI's `@State`, `@Observable` and `#Preview` do not compile. Use `ObservableObject`
 - All motion runs from one display link in `UI/DockPanelController.swift` (`tick`). Add new motion there, not with timers
+- Settings edits a draft `ConfigStore` (`draft` in `DockCoordinator`) and reaches the real one only on Apply. Settings code must never write to `store` directly
 - The settings window uses the system's controls. `Text(label).fixedSize()` in `SettingsView.row` crashed every tab at launch (bad copy of a Toggle), so after any settings change run `scripts/check.sh`, which opens each tab
 - An exception during startup is swallowed silently and leaves a half-started dock. If the state dump stops working, suspect that
 - Each rebuild changes the app's signature, so macOS forgets its Accessibility and Screen Recording grants

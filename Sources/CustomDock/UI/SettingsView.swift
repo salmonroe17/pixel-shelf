@@ -19,6 +19,10 @@ struct SettingsActions {
     var resetFolderIcon: (String) -> Void = { _ in }
     var editIcon: (String, @escaping (inout IconStyle) -> Void) -> Void = { _, _ in }
     var setLetters: (String) -> Void = { _ in }
+    /// Settings edits a draft. These say whether it differs from what the dock uses, and apply or drop it.
+    var hasChanges: () -> Bool = { false }
+    var apply: () -> Void = {}
+    var discard: () -> Void = {}
 }
 
 enum SettingsTab: String, CaseIterable {
@@ -73,8 +77,28 @@ struct SettingsView: View {
             tabBar
             Divider()
             ScrollView { content }
+            Divider()
+            applyBar
         }
         .background(Color(nsColor: .windowBackgroundColor))
+    }
+
+    /// Nothing in the window changes the dock until Apply is pressed.
+    var applyBar: some View {
+        let changed = actions.hasChanges()
+        return HStack(spacing: 10) {
+            if changed { caption("You have changes that are not applied yet.") }
+            Spacer(minLength: 8)
+            Button("Discard") { actions.discard() }
+                .disabled(!changed)
+                .keyboardShortcut(.cancelAction)
+            Button("Apply") { actions.apply() }
+                .buttonStyle(.borderedProminent)
+                .disabled(!changed)
+                .keyboardShortcut(.defaultAction)
+        }
+        .padding(.horizontal, Tokens.Settings.pad)
+        .padding(.vertical, 10)
     }
 
     var tabBar: some View {

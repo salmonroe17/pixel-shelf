@@ -1,6 +1,6 @@
 # Custom Dock design
 
-**Status:** 31 Dec 2026. M1 to M7 are built. 0 questions open. Pointer actions, the feel of the motion and the two permission features still need a hand test, see test-checklist.md.
+**Status:** 31 Dec 2026. M1 to M8 are built. 0 questions open. Pointer actions, the feel of the motion and the two permission features still need a hand test, see test-checklist.md.
 
 ## Summary
 
@@ -35,6 +35,7 @@ None.
 | D6 | A folder is one tile with its own icon. Clicking it opens a drawer that rises from the dock, with a dot and the memory number on apps that are open | 31 Dec 2026 |
 | D7 | The menu bar item holds quick toggles. The settings window is pixel themed throughout | 31 Dec 2026 |
 | D9 | The settings window is plain, not pixel themed: tabs along the top and the system's own switches, sliders and buttons. This replaces the settings half of D7. The dock itself keeps its look | 31 Dec 2026 |
+| D10 | Settings no longer changes the dock as you click. It edits a draft, and Apply or Discard decides. Apple's Dock, start at login, permission requests and icon picture files still act at once, because they are not part of the saved config | 31 Dec 2026 |
 | D8 | Icons can be restyled without drawing anything: tinted, two letters, or two letters with a small icon, in an automatic or chosen colour, for all apps or one | 31 Dec 2026 |
 
 ## Shared assets from Pixel Type
@@ -134,6 +135,17 @@ Asked for on 31 Dec 2026.
 | Memory numbers coloured by size: green for K, yellow for M, red for G, each changeable on the Appearance tab | Done, checked in pictures and self-checks |
 | "Open at login" renamed "Start when the Mac turns on" | Done. Needs a hand test |
 | Hide Apple's Dock is a marked button on the General tab and an item in the menu bar menu | Done. Never run by Claude, it is yours to click |
+
+### M8: smoother hover, two speeds, Apply and Discard (done)
+
+Asked for on 31 Dec 2026.
+
+| Step | Status |
+|---|---|
+| Smooth hover no longer rounds sizes to half points, and the growth follows an eased pointer position | Done. Maths self-checked, the feel needs a hand test |
+| Hide speed and Show speed are separate settings | Done. Needs a hand test |
+| Settings edits a draft. Apply sends it to the dock and saves it, Discard drops it | Done. Draft logic self-checked, the buttons need a hand test |
+| A draft with no edits follows changes made on the dock or in the menu bar menu. A draft with edits wins on Apply | Done. Needs a hand test |
 
 ### How it differs from the plan above
 

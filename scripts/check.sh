@@ -2,7 +2,7 @@
 # Builds, runs the self-checks in a throwaway folder, and draws test pictures of the dock into build/check/.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-./scripts/build-app.sh debug | grep -E "error|Built" || true
+./scripts/build-app.sh debug | grep -E "error|Built"
 BIN=build/CustomDock.app/Contents/MacOS/CustomDock
 TMP="$(mktemp -d)"
 CUSTOMDOCK_HOME="$TMP" "$BIN" --selftest

@@ -123,6 +123,26 @@ enum SelfTest {
               && tints.memoryColor(DockModel.short(3 << 30)) == RGB(hex: Tokens.Tiny.large), "memory numbers are green for K, yellow for M, red for G")
         store.update { $0.settings.memoryColorG = "#ff5fa8" }
         check(tints.memoryColor("1.2G") == RGB(hex: "#ff5fa8"), "a memory colour can be changed")
+        let draft = ConfigStore(draftOf: store)
+        draft.update { $0.settings.bottomOffset = 42 }
+        check(store.config.settings.bottomOffset != 42 && draft.config != store.config, "a settings draft does not change the dock")
+        store.replace(with: draft.config)
+        check(store.config.settings.bottomOffset == 42 && store.reload() == nil && store.config.settings.bottomOffset == 42,
+              "Apply copies the draft across and saves it")
+        draft.update { $0.settings.bottomOffset = 7 }
+        draft.replace(with: store.config)
+        check(draft.config == store.config, "Discard puts the draft back")
+        let split = try? JSONDecoder().decode(DockSettings.self, from: Data("{\"hideSpeed\":\"fast\"}".utf8))
+        check(split?.showSpeed == "fast" && DockSettings().showSpeed == "normal", "an older file uses its one speed for both hiding and showing")
+        var smoothSettings = DockSettings()
+        smoothSettings.hoverStyle = "smooth"
+        let sm = DockMetrics.make(settings: smoothSettings, icons: 10, dividers: 0, maxWidth: 1728, scale: 2, reduceMotion: false)
+        let rows = [Bool](repeating: false, count: 10)
+        let near = DockLayout.compute(dividers: rows, metrics: sm, mouseX: nil, strength: 0).slots[3].midX + sm.icon * 0.6
+        let sizeA = DockLayout.compute(dividers: rows, metrics: sm, mouseX: near, strength: 1).slots[3].size
+        let sizeB = DockLayout.compute(dividers: rows, metrics: sm, mouseX: near + 0.2, strength: 1).slots[3].size
+        check(sizeA != sizeB && abs(sizeA - sizeB) < 0.2, "smooth hover moves by tiny amounts, not half point steps")
+
         check(PixelFont.gummy.clean("Café! 2") == "Cafe! 2", "labels drop accents")
 
         print(failures == 0 ? "All checks passed" : "\(failures) checks failed")
