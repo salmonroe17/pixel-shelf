@@ -83,6 +83,10 @@ enum Tokens {
         /// How often the dock checks whether it should hide.
         static let hideCheck: TimeInterval = 0.2
         static let previewDelay: TimeInterval = 0.7
+        /// After the screen edge brings the dock back, how long it stays up waiting for the pointer.
+        static let revealGrace: TimeInterval = 1.0
+        /// A dock sliding away can be caught by the pointer until it is this far gone.
+        static let catchShare: CGFloat = 0.8
     }
 
     enum Label {

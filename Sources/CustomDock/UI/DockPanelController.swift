@@ -24,6 +24,8 @@ final class DockPanelController: NSObject {
     private var hideTarget: CGFloat = 0
     private var lastHot = Date()
     private var isHot = false
+    /// Set when the bottom edge brings the dock back, until the pointer reaches it or the grace time runs out.
+    private var revealed: Date?
     /// Hidden when not in use, or because the display is in full screen. The bottom edge brings it back.
     var wantsHidden = false {
         didSet {
@@ -64,6 +66,8 @@ final class DockPanelController: NSObject {
     }
 
     var metrics: DockMetrics { model.metrics(maxWidth: state.maxWidth, scale: state.scale) }
+    /// The bottom of the window when the dock is fully up.
+    private var restingY: CGFloat { screen.visibleFrame.minY + CGFloat(model.settings.bottomOffset) }
     private var hiddenOffset: CGFloat { metrics.panelHeight + CGFloat(model.settings.bottomOffset) + 4 }
 
     func layout() -> DockLayout {
@@ -78,8 +82,10 @@ final class DockPanelController: NSObject {
         state.scale = screen.backingScaleFactor
         let m = metrics
         if hideTarget > 0, link == nil { hideOffset = hiddenOffset; hideTarget = hiddenOffset }
+        // Whole pixels, not whole points, or the slide moves in visible steps on a sharp display.
+        let pixel = max(1, state.scale)
         let frame = NSRect(x: (screen.frame.midX - m.panelWidth / 2).rounded(),
-                           y: (screen.visibleFrame.minY + CGFloat(model.settings.bottomOffset) - hideOffset).rounded(),
+                           y: ((restingY - hideOffset) * pixel).rounded() / pixel,
                            width: m.panelWidth, height: m.panelHeight)
         if panel.frame != frame { panel.setFrame(frame, display: true) }
         let away = hideOffset > 0 && hideOffset == hideTarget
@@ -223,21 +229,30 @@ final class DockPanelController: NSObject {
         let p = CGPoint(x: screenPoint.x - frame.minX, y: frame.maxY - screenPoint.y)
         let m = metrics
         let layout = layout()
+        let overShelf = p.x >= layout.shelfMinX && p.x <= layout.shelfMaxX
         if hideTarget > 0 {
+            guard !forcedHidden, overShelf else { return }
             // Hidden: touching the bottom edge of the screen under the dock brings it back.
-            if !forcedHidden, screenPoint.y <= screen.frame.minY + 2, screenPoint.y >= screen.frame.minY - 1,
-               p.x >= layout.shelfMinX, p.x <= layout.shelfMaxX {
-                lastHot = Date()
-                slide(to: 0)
-            }
-            return
+            let atEdge = screenPoint.y <= screen.frame.minY + 2 && screenPoint.y >= screen.frame.minY - 1
+            // Still sliding away: coming back onto what is left of it stops the hide.
+            let caught = hideOffset < hiddenOffset * Tokens.Motion.catchShare && p.y >= m.footY - m.icon && screenPoint.y >= frame.minY
+            guard atEdge || caught else { return }
+            lastHot = Date()
+            revealed = atEdge ? Date() : nil
+            slide(to: 0)
+            if atEdge { return }
         }
+        // The zone is measured from where the dock rests, so it does not move while the dock slides,
+        // and it runs down to the screen edge that brought the dock back.
+        let restTop = restingY + m.panelHeight
+        let zoneY = restTop - screenPoint.y
         // The zone that counts as "on the dock". It is a little taller while icons are grown, so the
         // pointer leaving a grown icon by its top does not flicker between grown and not.
         let reach = m.icon + (m.maxIcon - m.icon + m.liftMax) * state.strength
         let hot = p.x >= layout.shelfMinX - 2 && p.x <= layout.shelfMaxX + 2
-            && p.y >= m.footY - reach - 6 && p.y <= m.panelHeight + CGFloat(model.settings.bottomOffset)
+            && zoneY >= m.footY - reach - 6 && zoneY <= m.panelHeight + CGFloat(model.settings.bottomOffset) + 1
         if hot {
+            revealed = nil
             pointerX = p.x
             pointerPoint = p
             if state.mouseX == nil { state.mouseX = p.x }
@@ -261,6 +276,8 @@ final class DockPanelController: NSObject {
     // MARK: Hiding
 
     func autoHideTick(busy: Bool) {
+        // Brought back by the screen edge: wait for the pointer to reach the dock before judging it gone.
+        if let r = revealed, Date().timeIntervalSince(r) < Tokens.Motion.revealGrace { return }
         guard wantsHidden, !forcedHidden, hideTarget == 0, !isHot, !busy, !menuOpen, state.drag == nil,
               Date().timeIntervalSince(lastHot) >= (Tokens.Motion.hideWaits[model.settings.hideWait] ?? 0) else { return }
         slide(to: hiddenOffset)
@@ -280,13 +297,16 @@ final class DockPanelController: NSObject {
 
     // MARK: Clicks and dragging tiles
 
-    /// The middle of a tile and the top of the resting icons, in screen coordinates.
+    /// The middle of a tile and the top of the icons at their largest, in screen coordinates.
+    /// Drawers and previews open above this, so a grown icon never reaches into them.
     func anchor(for tile: Tile) -> NSPoint {
         let tiles = state.arranged(model.tiles)
         let m = metrics
         let slot = layout().slots.first { tiles[$0.index].id == tile.id }
         let x = panel.frame.minX + (slot?.midX ?? m.panelWidth / 2)
-        return NSPoint(x: x, y: panel.frame.minY + (m.panelHeight - m.footY) + m.icon + Tokens.Tile.liftMax)
+        // With names on, the name sits above the grown icon, so the drawer starts above that too.
+        let top = model.settings.showLabels ? m.panelHeight : (m.panelHeight - m.footY) + max(m.icon, m.maxIcon) + m.liftMax
+        return NSPoint(x: x, y: restingY + top)
     }
 
     /// Like `tile(at:)` but also finds dividers.

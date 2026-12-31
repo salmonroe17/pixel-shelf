@@ -89,3 +89,6 @@ Note: every rebuild changes the app's signature, so macOS asks for the M5 permis
 56. Spring: wait for the shower (about every half minute). Summer: the crab walks the front edge and the water moves at both ends.
 57. Christmas: the star glows over the stable and the three wise men stand near the right end. Halloween: only pumpkins, bats, a moon and leaves.
 58. Turn on Change with the date and check the picked design against today's date.
+59. With hiding on, touch the bottom edge: the dock comes up once and stays while the pointer travels to it. It must not dip back down on the way.
+60. Leave the dock, and while it slides away move back onto it: it comes straight back.
+61. Hover a folder so it grows, click it: the drawer opens above the grown icon and its name, touching neither.
