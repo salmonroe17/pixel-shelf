@@ -18,6 +18,8 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     func rebuild() {
         let menu = NSMenu()
         menu.delegate = self
+        // An item can only live in one menu, so take it out of the old one first.
+        memoryItem.menu?.removeItem(memoryItem)
         memoryItem.isEnabled = false
         menu.addItem(memoryItem)
         menu.addItem(.separator())

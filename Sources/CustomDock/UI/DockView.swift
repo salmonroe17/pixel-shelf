@@ -28,6 +28,15 @@ struct DockRenderer {
 
         let px = Tokens.Shelf.px
         let frontY = m.shelfTopY + CGFloat(Tokens.Shelf.topRows) * px
+        if model.settings.showMemory, model.ownMemory > 0 {
+            // The dock's own memory use, on the right end of the front edge.
+            let t = Tokens.Tiny.px
+            let text = DockModel.short(model.ownMemory)
+            let w = PixelFont.tiny.width(text, px: t)
+            let origin = CGPoint(x: ((layout.shelfMaxX - px * 3 - w) / t).rounded() * t,
+                                 y: frontY + ((CGFloat(Tokens.Shelf.frontRows) * px - 5 * t) / 2 / t).rounded() * t)
+            ctx.fill(PixelFont.tiny.path(text, origin: origin, px: t), with: .color(colors.text.color))
+        }
         var dragged: (Tile, DockSlot)?
         for slot in layout.slots {
             let tile = tiles[slot.index]
@@ -70,7 +79,8 @@ struct DockRenderer {
 
     private func drawIcon(_ ctx: inout GraphicsContext, tile: Tile, rect: CGRect, colors: ShelfColors) {
         guard let image = model.icon(for: tile, colors: colors) else { return }
-        ctx.draw(Image(decorative: image, scale: 1).interpolation(.none), in: rect)
+        let side = Int((rect.width * panel.scale).rounded())
+        ctx.draw(Image(decorative: model.enlarged(image, side: side), scale: 1).interpolation(.none), in: rect)
     }
 
     private func drawShelf(_ ctx: inout GraphicsContext, layout: DockLayout, m: DockMetrics, colors: ShelfColors) {

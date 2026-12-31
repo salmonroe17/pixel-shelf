@@ -19,10 +19,13 @@ final class DockModel: ObservableObject {
     let running: RunningApps
     @Published private(set) var tiles: [Tile] = []
     @Published var memory: [pid_t: UInt64] = [:]
+    /// Custom Dock's own footprint, refreshed with the per-app numbers.
+    @Published var ownMemory: UInt64 = 0
     @Published var badges: [String: String] = [:]
     @Published var trashFull = false
     @Published private(set) var iconVersion = 0
     private var iconCache: [String: CGImage] = [:]
+    private var scaledCache: [String: CGImage] = [:]
     private var bag = Set<AnyCancellable>()
 
     var settings: DockSettings { store.config.settings }
@@ -89,6 +92,7 @@ final class DockModel: ObservableObject {
 
     func clearIcons() {
         iconCache.removeAll()
+        scaledCache.removeAll()
         iconVersion += 1
     }
 
@@ -102,7 +106,7 @@ final class DockModel: ObservableObject {
                 return NSImage(named: name).flatMap { PixelIcon.pixelate($0, grid: grid) }
             }
         case .group:
-            let key = "\(grid)|group|\(settings.shelfStyle)|\(tile.members.joined(separator: "|"))"
+            let key = "\(grid)|group|\(settings.shelfStyle)|\(colors.panel.r)|\(tile.members.joined(separator: "|"))"
             return cached(key) {
                 let small = max(8, grid / 2 - 3)
                 let members = tile.members.prefix(4).compactMap { self.fileIcon($0, grid: small) }
@@ -120,6 +124,22 @@ final class DockModel: ObservableObject {
             if let url = self.replacementURL(for: path), let image = PixelIcon.load(url) { return image }
             return PixelIcon.pixelate(NSWorkspace.shared.icon(forFile: path), grid: grid)
         }
+    }
+
+    /// The same picture enlarged to exactly `side` screen pixels with hard edges, so drawing it needs no scaling at all.
+    func enlarged(_ image: CGImage, side: Int) -> CGImage {
+        guard side > image.width, side <= 512 else { return image }
+        let key = "\(UInt(bitPattern: Unmanaged.passUnretained(image).toOpaque().hashValue))|\(side)"
+        if let hit = scaledCache[key] { return hit }
+        guard let ctx = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
+                                  space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return image }
+        ctx.interpolationQuality = .none
+        ctx.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
+        guard let result = ctx.makeImage() else { return image }
+        if scaledCache.count > 600 { scaledCache.removeAll() }
+        scaledCache[key] = result
+        return result
     }
 
     /// A replacement is a PNG in the icons folder named after the app, for example "Spotify.png".

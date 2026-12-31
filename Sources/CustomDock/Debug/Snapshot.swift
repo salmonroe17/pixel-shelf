@@ -16,6 +16,7 @@ enum Snapshot {
         let model = DockModel(store: store, running: running)
         if arguments.contains("--memory") {
             model.memory = MemoryReader.totals(for: running.apps.map(\.pid))
+            model.ownMemory = MemoryReader.ownFootprint()
         }
         let panel = PanelState()
         panel.maxWidth = value("--width").flatMap { Double($0) }.map { CGFloat($0) } ?? 1512
@@ -51,6 +52,17 @@ enum Snapshot {
                     .write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-popup.png")))
             }
         }
+        if arguments.contains("--settings") {
+            _ = Phosphor.registered
+            let settings = ImageRenderer(content: SettingsView(store: store, model: model, actions: SettingsActions(), ticker: SettingsTicker())
+                .content.frame(width: Tokens.Settings.width)
+                .environment(\.colorScheme, dark ? .dark : .light))
+            settings.scale = 2
+            if let image = settings.cgImage {
+                try? NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])?
+                    .write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-settings.png")))
+            }
+        }
         guard let image = renderer.cgImage else { print("snapshot failed"); return }
         let rep = NSBitmapImageRep(cgImage: image)
         try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
@@ -77,6 +89,24 @@ enum Snapshot {
             lines.append("panel \(i) frame \(c.panel.frame) visible \(c.panel.isVisible) passThrough \(c.panel.ignoresMouseEvents) "
                 + "screen \(c.screen.frame) icon \(m.icon) hovered \(c.state.hoveredID ?? "-") strength \(c.state.strength) key \(c.panel.isKeyWindow)")
         }
+        // Pretend the pointer is over the third tile, to check the screen-to-dock arithmetic, then put things back.
+        for (i, c) in controllers.enumerated() {
+            let layout = c.layout()
+            guard layout.slots.count > 2 else { continue }
+            let m = c.metrics
+            let slot = layout.slots[2]
+            let point = NSPoint(x: c.panel.frame.minX + slot.midX, y: c.panel.frame.maxY - (m.footY - m.icon / 2))
+            c.pointerMoved(point)
+            let hit = c.state.hoveredID.flatMap { id in model.tiles.first { $0.id == id }?.name } ?? "-"
+            lines.append("panel \(i) simulated pointer at \(point): hovered \(hit), takes clicks \(!c.panel.ignoresMouseEvents), anchor \(c.anchor(for: model.tiles[2]))")
+            if let view = c.panel.contentView, let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) {
+                view.cacheDisplay(in: view.bounds, to: rep)
+                try? rep.representation(using: .png, properties: [:])?.write(to: dir.appendingPathComponent("window-\(i).png"))
+            }
+            c.pointerMoved(NSPoint(x: -5000, y: -5000))
+            c.pointerMoved(NSEvent.mouseLocation)
+        }
+        lines.append("full screen: \(controllers.map { FullScreenDetector.isFullScreen($0.screen) }) wantsHidden: \(controllers.map(\.wantsHidden)) memory entries: \(model.memory.count) trash full: \(model.trashFull) badges: \(model.badges.count) accessibility: \(Permissions.accessibility) screen recording: \(Permissions.screenRecording)")
         lines.append("front app: \(NSWorkspace.shared.frontmostApplication?.localizedName ?? "-") dock active: \(NSApp.isActive) own memory: \(DockModel.short(MemoryReader.ownFootprint()))")
         try? lines.joined(separator: "\n").write(to: dir.appendingPathComponent("state.txt"), atomically: true, encoding: .utf8)
     }

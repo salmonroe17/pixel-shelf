@@ -11,6 +11,20 @@ final class DockPanelController {
     private var rampTimer: Timer?
     private var rampTarget: CGFloat = 0
     private var pressed: (id: String, point: CGPoint)?
+    private var menuOpen = false
+    // Hiding: how far the window has slid below its resting place.
+    private var hideOffset: CGFloat = 0
+    private var hideTarget: CGFloat = 0
+    private var hideTimer: Timer?
+    private var lastHot = Date()
+    private var isHot = false
+    var wantsHidden = false {
+        didSet {
+            guard wantsHidden != oldValue else { return }
+            lastHot = Date()
+            if !wantsHidden { slide(to: 0) }
+        }
+    }
 
     init(screen: NSScreen, model: DockModel) {
         self.screen = screen
@@ -24,6 +38,7 @@ final class DockPanelController {
 
     func close() {
         rampTimer?.invalidate()
+        hideTimer?.invalidate()
         panel.orderOut(nil)
     }
 
@@ -41,7 +56,7 @@ final class DockPanelController {
         state.scale = screen.backingScaleFactor
         let m = metrics
         let frame = NSRect(x: (screen.frame.midX - m.panelWidth / 2).rounded(),
-                           y: screen.visibleFrame.minY,
+                           y: screen.visibleFrame.minY - hideOffset,
                            width: m.panelWidth, height: m.panelHeight)
         if panel.frame != frame { panel.setFrame(frame, display: true) }
         state.objectWillChange.send()
@@ -64,6 +79,15 @@ final class DockPanelController {
         let p = CGPoint(x: screenPoint.x - frame.minX, y: frame.maxY - screenPoint.y)
         let m = metrics
         let layout = layout()
+        if hideTarget > 0 {
+            // Hidden: touching the bottom edge of the screen under the dock brings it back.
+            if screenPoint.y <= screen.frame.minY + 2, screenPoint.y >= screen.frame.minY - 1,
+               p.x >= layout.shelfMinX, p.x <= layout.shelfMaxX {
+                lastHot = Date()
+                slide(to: 0)
+            }
+            return
+        }
         let reach = state.strength > 0 ? m.maxIcon + m.liftMax : m.icon
         let hot = p.x >= layout.shelfMinX && p.x <= layout.shelfMaxX
             && p.y >= m.footY - reach - 4 && p.y <= m.panelHeight
@@ -77,6 +101,41 @@ final class DockPanelController {
             ramp(to: 0)
         }
         if panel.ignoresMouseEvents == hot { panel.ignoresMouseEvents = !hot }
+        isHot = hot
+        if hot { lastHot = Date() }
+    }
+
+    // MARK: Hiding
+
+    func autoHideTick(busy: Bool) {
+        guard wantsHidden, hideTarget == 0, !isHot, !busy, !menuOpen, state.drag == nil,
+              Date().timeIntervalSince(lastHot) > Tokens.Motion.hideDelay else { return }
+        slide(to: metrics.panelHeight)
+    }
+
+    /// Slides the window down out of sight, or back up, in a few steps.
+    private func slide(to target: CGFloat) {
+        hideTarget = target
+        if target > 0 { panel.ignoresMouseEvents = true; isHot = false; state.hoveredID = nil; ramp(to: 0) }
+        guard hideOffset != target, hideTimer == nil else { return }
+        if model.reduceMotion {
+            hideOffset = target
+            reposition()
+            return
+        }
+        let timer = Timer(timeInterval: Tokens.Motion.hideStep, repeats: true) { [weak self] _ in self?.slideTick() }
+        RunLoop.main.add(timer, forMode: .common)
+        hideTimer = timer
+    }
+
+    private func slideTick() {
+        let step = (metrics.panelHeight / 5 / Tokens.Shelf.px).rounded(.up) * Tokens.Shelf.px
+        hideOffset = hideTarget > hideOffset ? min(hideTarget, hideOffset + step) : max(hideTarget, hideOffset - step)
+        reposition()
+        if hideOffset == hideTarget {
+            hideTimer?.invalidate()
+            hideTimer = nil
+        }
     }
 
     private func ramp(to target: CGFloat) {
@@ -165,7 +224,10 @@ final class DockPanelController {
         guard let tile = anyTile(at: point), let view = panel.contentView,
               let menu = actions?.menu(for: tile, from: self) else { return }
         actions?.pressed(nil)
+        menuOpen = true
         NSMenu.popUpContextMenu(menu, with: event, for: view)
+        menuOpen = false
+        lastHot = Date()
     }
 
     // MARK: Files dragged in

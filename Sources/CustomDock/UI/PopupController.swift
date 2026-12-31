@@ -69,7 +69,8 @@ struct PopupView: View {
                 }
                 let icon = CGRect(x: cell.midX - Tokens.Popup.icon / 2, y: cell.minY + 5, width: Tokens.Popup.icon, height: Tokens.Popup.icon)
                 if let image = model.fileIcon(entry.path, grid: model.settings.pixelGrid) {
-                    ctx.draw(Image(decorative: image, scale: 1).interpolation(.none), in: icon)
+                    let big = model.enlarged(image, side: Int(Tokens.Popup.icon * 2))
+                    ctx.draw(Image(decorative: big, scale: 1).interpolation(.none), in: icon)
                 }
                 let text = Self.fit(font.clean(entry.title), width: cell.width - 6, font: font)
                 let w = font.width(text, px: 1)

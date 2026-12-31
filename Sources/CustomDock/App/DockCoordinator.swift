@@ -13,6 +13,15 @@ final class DockCoordinator: DockActions {
     private var timers: [Timer] = []
     private var bag = Set<AnyCancellable>()
     private var debugSignal: DispatchSourceSignal?
+    private var reloadSignal: DispatchSourceSignal?
+    // Used by Features.swift.
+    var memoryMonitor: MemoryMonitor?
+    var settingsWindow: SettingsWindowController?
+    var preview: PreviewController?
+    var previewWork: DispatchWorkItem?
+    var previewCandidate: String?
+    var previewLeftAt: Date?
+    var shownDisplays = "main"
 
     init() {
         model = DockModel(store: store, running: running)
@@ -51,6 +60,7 @@ final class DockCoordinator: DockActions {
 
     private func pointerMoved(_ point: NSPoint) {
         controllers.forEach { $0.pointerMoved(point) }
+        featuresPointerMoved(point)
     }
 
     func rebuildPanels() {
@@ -61,6 +71,7 @@ final class DockCoordinator: DockActions {
             controller.actions = self
             return controller
         }
+        updateHiding()
     }
 
     func reloadConfig() {
@@ -88,12 +99,21 @@ final class DockCoordinator: DockActions {
         }
         source.resume()
         debugSignal = source
+        // kill -USR2 <pid> reloads the config, the same as the menu item.
+        signal(SIGUSR2, SIG_IGN)
+        let reload = DispatchSource.makeSignalSource(signal: SIGUSR2, queue: .main)
+        reload.setEventHandler { [weak self] in self?.reloadConfig() }
+        reload.resume()
+        reloadSignal = reload
     }
 
     // MARK: Clicks
 
     func pressed(_ tile: Tile?) {
         if popup.isOpen, popup.ownerID != tile?.id { popup.close() }
+        preview?.close()
+        previewCandidate = nil
+        previewWork?.cancel()
     }
 
     func activate(_ tile: Tile, from controller: DockPanelController) {
