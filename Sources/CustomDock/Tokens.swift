@@ -129,7 +129,9 @@ enum Tokens {
 
     enum Settings {
         static let width: CGFloat = 600
-        static let height: CGFloat = 700
+        static let height: CGFloat = 780
+        /// Room above and below the small dock in the preview strip.
+        static let previewPad: CGFloat = 10
         static let pad: CGFloat = 20
         static let rowPadY: CGFloat = 9
         static let rowPadX: CGFloat = 14

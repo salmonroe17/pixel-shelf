@@ -50,6 +50,8 @@ final class SettingsTicker: ObservableObject {
     @Published var editing: String?
     /// Where an app being dragged on the Folders tab would land: a folder's id, or "dock".
     @Published var dropTarget: String?
+    /// Pointer state of the small dock at the top of the window.
+    let preview = PanelState()
     private var timer: Timer?
 
     init() {
@@ -78,11 +80,39 @@ struct SettingsView: View {
         VStack(spacing: 0) {
             tabBar
             Divider()
+            preview
+            Divider()
             ScrollView { content }
             Divider()
             applyBar
         }
         .background(Color(nsColor: .windowBackgroundColor))
+    }
+
+    /// The dock as it would look with the choices in this window, shrunk to fit. Moving the pointer over it shows the hover.
+    var preview: some View {
+        let panel = ticker.preview
+        let m = model.metrics(maxWidth: panel.maxWidth, scale: panel.scale)
+        let k = min(1, (Tokens.Settings.width - Tokens.Settings.pad * 2) / max(1, m.panelWidth))
+        return DockView(model: model, panel: panel)
+            .frame(width: m.panelWidth, height: m.panelHeight)
+            .scaleEffect(k)
+            .frame(width: m.panelWidth * k, height: m.panelHeight * k)
+            .contentShape(Rectangle())
+            .onContinuousHover { phase in
+                switch phase {
+                case .active(let p):
+                    panel.mouseX = p.x / k
+                    panel.strength = 1
+                case .ended:
+                    panel.mouseX = nil
+                    panel.strength = 0
+                }
+                panel.changed()
+            }
+            .padding(.vertical, Tokens.Settings.previewPad)
+            .frame(maxWidth: .infinity)
+            .accessibilityLabel("Preview of the dock with these settings")
     }
 
     /// Nothing in the window changes the dock until Apply is pressed.
