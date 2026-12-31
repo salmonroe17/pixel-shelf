@@ -1,6 +1,6 @@
 # Custom Dock design
 
-**Status:** 31 Dec 2026. Design settled, no code written. 1 question open (Q11). Waiting for the word to build M1.
+**Status:** 31 Dec 2026. M1 to M5 are built. 0 questions open. Pointer actions and the two permission features still need a hand test, see test-checklist.md.
 
 ## Summary
 
@@ -10,9 +10,7 @@ Fixed facts: macOS 27.2.1, Apple M1 Pro, Swift 6.4.2, no full Xcode (Swift Packa
 
 ## Open questions
 
-| # | Question | My pick | Why, and what it costs |
-|---|---|---|---|
-| Q11 | Where does the dock show its own memory use? | **A line in the menu bar item's menu, like "Custom Dock: 48M", from M1. In M3, when the memory numbers setting is on, the same number also sits as a tiny figure on the right end of the shelf** | The menu line is nearly free to build and always there to check. Putting it on the shelf all the time would add clutter you did not ask for when the setting is off |
+None.
 
 ## Decided
 
@@ -31,6 +29,8 @@ Fixed facts: macOS 27.2.1, Apple M1 Pro, Swift 6.4.2, no full Xcode (Swift Packa
 | Q9 | What happens to Apple's Dock? **Leave it alone through M2. After that I offer to set it to auto-hide, with a backup and a tested restore script first** | 31 Dec 2026 |
 | Q10 | Menu bar icon **One Phosphor icon file bundled in the app** | 31 Dec 2026 |
 | D3 | Pixel assets from the Pixel Type library may be used in the dock | 31 Dec 2026 |
+| Q11 | Where does the dock show its own memory use? **A line in the menu bar item's menu from M1. When the memory numbers setting is on, the same number also sits as a tiny figure on the right end of the shelf** | 31 Dec 2026 |
+| D4 | Build M1 to M5 in one run, without stopping after M1 | 31 Dec 2026 |
 
 ## Shared assets from Pixel Type
 
@@ -40,44 +40,73 @@ Pixel Type is the pixel typography animation library at `~/Documents/Abandoned g
 |---|---|---|
 | Colour palettes (`src/palettes.js`, 24 of them) | The shelf colours. `slate` is the default from Q3. The others become the shelf styles in settings | M1 for slate, M3 for the rest |
 | Gummy font (`src/fonts/gummy.js`, upper and lower case) | Folder names, hover labels, settings window headings | M2 and M3 |
-| Pixel icons (`src/icons.js`, 31 at 12 by 12) | Small dock symbols such as folder markers. Not app icons | M2 |
+| Pixel icons (`src/icons.js`, 31 at 12 by 12) | Not used yet. Nothing in the dock needed one | Later |
 | Stepped motion rule (movement in steps, always on the pixel grid) | Hover growth and the hop, matching Q4 | M1 |
 
 One gap: the smallest font there is 9 pixels tall, which is too big for the tiny memory number. I will draw a 3 by 5 digit set for it in the same text grid format, so it can be added to Pixel Type later if you want it there.
 
 ## The plan
 
-### M1: the pixel shelf (not started)
+All five milestones are built. "Checked" below means checked by the self-checks, test pictures or the live state dump. Pointer actions could not be checked that way and are on the hand-test list.
 
-1. **Project skeleton.** Swift package, menu bar agent with no Dock icon, script that wraps it into a `.app`, tokens file. Done when: it builds and launches showing only a menu bar item.
-2. **Dock window.** Non-activating panel at the bottom centre of the main display, on all Spaces. Done when: clicking it never takes focus from the active app.
-3. **Shelf.** The trapezoid slab drawn on a pixel grid from tokens, coloured from the Pixel Type `slate` palette. Done when: it looks right in light and dark mode and resizes with the icon count.
-4. **Config.** Pinned apps from `~/Library/Application Support/CustomDock/config.json`. The first run copies the app list from Apple's Dock (read only). Done when: editing the file and choosing Reload Config changes the dock.
-5. **Pixel icons.** Each app icon shrunk to the pixel grid and drawn with hard edges, cached. A file in an `icons` folder named after the app replaces it. Done when: all your current apps show as pixel icons.
-6. **Running apps.** Live dot under running apps. Running apps that are not pinned appear after the pinned ones. Done when: opening and quitting an app updates the dock within a second.
-7. **Click.** Launch or activate. Done when: it behaves like Apple's Dock for both cases.
-8. **Hover.** Per Q4, with Reduce Motion turning it off. Done when: it holds the display's frame rate.
-9. **Menu bar item.** Reload Config and Quit, plus a line showing the dock's own memory use (Q11). Done when: both commands work and the number roughly matches Activity Monitor.
-10. **Wrap up.** Fill in CLAUDE.md, hand you a test checklist, stop.
+### M1: the pixel shelf (done)
 
-### M2: regular Dock behaviour (not started)
+| Step | Status |
+|---|---|
+| Swift package, menu bar agent, app bundle script, tokens file | Done, checked |
+| Non-activating window on all Spaces, bottom centre | Done. Focus behaviour needs a hand test |
+| Trapezoid shelf drawn on a pixel grid, light and dark | Done, checked in pictures |
+| Config JSON, first run copies Apple's Dock list (read only) | Done, checked. 22 apps and 2 folders imported |
+| Pixel icons with a replacement folder | Done, checked in pictures |
+| Running dots, live | Done, checked by opening and quitting Calculator |
+| Click to launch or activate | Done. Needs a hand test |
+| Hover growth in whole pixel steps with a hop, off under Reduce Motion | Done. Layout checked, the feel needs a hand test |
+| Menu bar item: own memory, Settings, Reload Config, Quit | Done. Needs a hand test |
 
-- Right-click menu: Open, Quit, Hide, Show in Finder, Keep in Dock, Remove from Dock, Open at Login.
-- Trash on the right: click opens it, drop files on it, Empty Trash. Emptying goes through Finder, which asks for Automation permission once.
-- Folders per Q6.
-- Drag to reorder, drag an app in to pin it, drag out to remove.
-- Dividers between apps, folders and Trash, as in your current Dock.
+### M2: regular Dock behaviour (done)
 
-### M3: settings and memory (not started)
+| Step | Status |
+|---|---|
+| Right-click menus for apps, groups, folders, Trash, dividers | Done. Needs a hand test |
+| Trash: open, drop files, Empty Trash through Finder | Done. Needs a hand test |
+| App groups with a pixel popup | Done. Editing logic and popup picture checked |
+| Finder folders with a pixel popup, sort by name or date | Done. Needs a hand test |
+| Drag to reorder, drag out to remove, drag apps and folders in | Done. Order logic checked, dragging needs a hand test |
+| Hover labels in the Gummy font | Done, checked in pictures |
 
-- Settings window per Q7.
-- Memory number per Q5, and the dock's own number on the shelf per Q11.
-- Icon replacement picker in settings.
+### M3: settings and memory (done)
 
-### M4 and M5 (not started)
+| Step | Status |
+|---|---|
+| Settings window with pixel controls, no dropdowns | Done, checked in a picture. Clicking needs a hand test |
+| Memory number under each icon, plus the dock's own | Done, checked live |
+| Icon replacements from Settings or the right-click menu | Done. Needs a hand test |
 
-- M4: multiple displays, auto-hide, full-screen behaviour, the Apple Dock step from Q9.
-- M5: window previews and notification badges. Both need Accessibility or Screen Recording permission, which I will explain and ask about before starting.
+### M4: displays, hiding, Apple's Dock (done)
+
+| Step | Status |
+|---|---|
+| Main display or all displays | Done. Only one display was connected, so "all" is not checked |
+| Hide when not in use, back on touching the bottom edge | Done. Slide checked live, the edge trigger needs a hand test |
+| Hidden in full-screen Spaces | Done. Not checked, nothing was in full screen |
+| Hide Apple's Dock with a backup, restore from Settings or the script | Done. Restore script tested on a scratch settings domain. Apple's Dock itself was never changed |
+
+### M5: previews and badges (done, not checked)
+
+| Step | Status |
+|---|---|
+| Window previews on hover (Screen Recording) | Done. Not checked, the permission is yours to grant |
+| Notification badges and window lists in menus (Accessibility) | Done. Not checked, the permission is yours to grant |
+
+### How it differs from the plan above
+
+- Hover labels came in M1, not M2, because the pictures needed them.
+- Window lists in the right-click menu appear once Accessibility is allowed, by turning on badges or previews.
+- Open at Login for another app goes through System Events, which asks for permission the first time. macOS has no direct public call for it.
+- The Trash only looks full if Custom Dock has Full Disk Access. macOS hides the Trash's contents from apps otherwise.
+- Full screen is detected by a guess from the public window list: no menu bar and one window covering the display. A menu bar set to always hide will read as full screen.
+- With all 29 tiles, 48 point icons do not fit a 1512 point wide screen, so icons drop to 32 there. Grouping apps frees room.
+- Launching an app does not bounce its icon.
 
 ## Not doing
 
