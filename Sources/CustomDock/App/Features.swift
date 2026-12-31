@@ -268,11 +268,11 @@ extension DockCoordinator {
             guard let draft = self?.draft else { return }
             let current = which == "birthday" ? draft.config.settings.birthday : draft.config.settings.anniversary
             guard let text = Prompt.text(title: which == "birthday" ? "Birthday" : "Anniversary",
-                                         message: "Month and day, for example 11-07 or Nov 7. Type none to clear it.",
+                                         message: "Month and day, for example 06-15 or Jun 15. Type none to clear it.",
                                          value: current.isEmpty ? "" : DesignCalendar.pretty(current)) else { return }
             let cleared = text.lowercased() == "none"
             guard cleared || DesignCalendar.parse(text) != nil else {
-                Automation.report("That is not a date", "Use a month and a day, for example 11-07 or Nov 7.")
+                Automation.report("That is not a date", "Use a month and a day, for example 06-15 or Jun 15.")
                 return
             }
             let value = cleared ? "" : (DesignCalendar.parse(text) ?? "")

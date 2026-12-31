@@ -16,7 +16,7 @@ enum Snapshot {
             // "MM-DD": shows the design that date would pick.
             let parts = day.split(separator: "-").compactMap { Int($0) }
             if parts.count == 2, let date = Calendar.current.date(from: DateComponents(year: 2027, month: parts[0], day: parts[1])) {
-                let id = DesignCalendar.designID(on: date, birthday: "11-07", anniversary: "09-08")
+                let id = DesignCalendar.designID(on: date, birthday: "06-15", anniversary: "02-20")
                 store.update { $0.settings.shelfStyle = id; $0.settings.designMode = "manual" }
             }
         }
@@ -32,8 +32,13 @@ enum Snapshot {
                 if let id = store.groups.first?.id { apps.dropFirst(3).prefix(4).forEach { store.add($0, toGroup: id) } }
             }
         }
+        if arguments.contains("--arrange") { store.arrangeIntoFolders() }
+        if let size = value("--size").flatMap({ Double($0) }) { store.update { $0.settings.iconSize = size } }
         let running = RunningApps()
         let model = DockModel(store: store, running: running)
+        if arguments.contains("--pinned-only") {
+            model.showsUnpinned = false
+        }
         if arguments.contains("--memory") {
             model.memory = MemoryReader.totals(for: running.apps.map(\.pid))
             model.ownMemory = MemoryReader.ownFootprint()
@@ -59,15 +64,17 @@ enum Snapshot {
             .environment(\.colorScheme, dark ? .dark : .light)
         let renderer = ImageRenderer(content: view)
         renderer.scale = 2
-        if arguments.contains("--popup"), let tile = model.tiles.first(where: { $0.kind == .group }) {
+        if arguments.contains("--popup"), let tile = model.tiles.first(where: { $0.kind == .group && (value("--folder") == nil || $0.name == value("--folder")) }) {
             let state = PopupState()
             state.title = tile.name
+            // Demo pictures show only what is true right now. Test pictures pretend two apps are open.
+            let demo = arguments.contains("--pinned-only")
             state.entries = tile.members.enumerated().map { i, path in
                 let app = running.app(atPath: path)
                 let bytes = app.flatMap { model.memory[$0.pid] } ?? 0
                 // In pictures the first two count as open even if they are not, to show the dot and number.
-                return PopupEntry(title: DockModel.displayName(path), path: path, running: app != nil || i < 2,
-                                  memory: store.config.settings.showMemory ? DockModel.short(bytes > 0 ? bytes : UInt64(180 + i * 260) << 20) : nil)
+                return PopupEntry(title: DockModel.displayName(path), path: path, running: app != nil || (i < 2 && !demo),
+                                  memory: !store.config.settings.showMemory || (demo && bytes == 0) ? nil : DockModel.short(bytes > 0 ? bytes : UInt64(180 + i * 260) << 20))
             }
             state.hovered = 1
             let size = PopupGeometry(count: state.entries.count).size

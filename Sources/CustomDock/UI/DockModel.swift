@@ -59,7 +59,7 @@ final class DockModel: ObservableObject {
                 result.append(Tile(id: item.id, kind: .divider, name: ""))
             }
         }
-        for app in apps where !shown.contains(app.path) {
+        for app in apps where !shown.contains(app.path) && showsUnpinned {
             result.append(Tile(id: "run:" + app.path, kind: .app, name: app.name, path: app.path,
                                pinned: false, pid: app.pid, running: true))
         }
@@ -233,6 +233,9 @@ final class DockModel: ObservableObject {
         if let image { iconCache[key] = image }
         return image
     }
+
+    /// Open apps that are not pinned get a tile too. Off only for demo pictures.
+    var showsUnpinned = true { didSet { rebuild(config: store.config, apps: running.apps) } }
 
     // MARK: Design
 

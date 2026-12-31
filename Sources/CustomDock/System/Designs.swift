@@ -86,14 +86,14 @@ enum DesignCalendar {
         return ((h + l - 7 * m + 114) / 31, (h + l - 7 * m + 114) % 31 + 1)
     }
 
-    /// "11-07" as "Nov 7". Empty in, "Not set" out.
+    /// "06-15" as "Jun 15". Empty in, "Not set" out.
     static func pretty(_ monthDay: String) -> String {
         let parts = monthDay.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 2, (1...12).contains(parts[0]), (1...31).contains(parts[1]) else { return "Not set" }
         return "\(DateFormatter().shortMonthSymbols[parts[0] - 1]) \(parts[1])"
     }
 
-    /// Reads "11-07", "11/7" or "Nov 7" style input. Nil when it is not a date.
+    /// Reads "06-15", "6/15" or "Jun 15" style input. Nil when it is not a date.
     static func parse(_ text: String) -> String? {
         let lowered = text.lowercased()
         let numbers = lowered.split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }

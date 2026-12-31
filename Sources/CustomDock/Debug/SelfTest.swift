@@ -160,16 +160,16 @@ enum SelfTest {
         }
 
         func pick(_ m: Int, _ d: Int, _ y: Int = 2027) -> String {
-            DesignCalendar.designID(on: Calendar.current.date(from: DateComponents(year: y, month: m, day: d))!, birthday: "11-07", anniversary: "09-08")
+            DesignCalendar.designID(on: Calendar.current.date(from: DateComponents(year: y, month: m, day: d))!, birthday: "06-15", anniversary: "02-20")
         }
-        check(pick(11, 7) == "birthday" && pick(9, 8) == "anniversary" && pick(12, 25) == "christmas" && pick(12, 31) == "newyear"
+        check(pick(6, 15) == "birthday" && pick(2, 20) == "anniversary" && pick(12, 25) == "christmas" && pick(12, 31) == "newyear"
               && pick(1, 1) == "newyear" && pick(3, 17) == "stpatricks" && pick(10, 31) == "halloween" && pick(2, 14) == "valentines",
               "own days and holidays pick their designs")
         check(DesignCalendar.easter(year: 2027) == (3, 28) && DesignCalendar.easter(year: 2026) == (4, 5) && pick(3, 28) == "easter"
               && pick(3, 26) == "easter" && pick(3, 30) == "spring", "Easter is worked out for the year")
         check(pick(1, 20) == "winter" && pick(4, 20) == "spring" && pick(7, 4) == "summer" && pick(10, 2) == "autumn", "other days follow the season")
-        check(DesignCalendar.parse("Nov 7") == "11-07" && DesignCalendar.parse("9/8") == "09-08" && DesignCalendar.parse("cake") == nil
-              && DesignCalendar.pretty("11-07") == "Nov 7", "dates are read and shown")
+        check(DesignCalendar.parse("Jun 15") == "06-15" && DesignCalendar.parse("2/20") == "02-20" && DesignCalendar.parse("cake") == nil
+              && DesignCalendar.pretty("06-15") == "Jun 15", "dates are read and shown")
         check(Designs.all.allSatisfy { $0.colors.count == 7 } && Set(Designs.all.map(\.id)).count == Designs.all.count
               && Designs.all.allSatisfy { d in !Palette.all.contains { $0.id == d.id } }, "designs are well formed and do not clash with palettes")
 
