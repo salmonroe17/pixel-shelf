@@ -222,7 +222,7 @@ extension DockCoordinator {
         actions.addApp = { [weak self] in self?.showAddAppMenu(folder: $0) }
         actions.removeApp = { [weak self] path, id in self?.store.remove(path, fromGroup: id) }
         actions.setLaunchAtLogin = { on in
-            if let problem = LoginItem.set(on) { Automation.report("Open at login could not be changed", problem) }
+            if let problem = LoginItem.set(on) { Automation.report("Starting at login could not be changed", problem) }
         }
         actions.hideAppleDock = { [weak self] in self?.hideAppleDock() }
         actions.restoreAppleDock = { [weak self] in self?.restoreAppleDock() }

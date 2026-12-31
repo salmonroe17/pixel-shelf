@@ -131,6 +131,8 @@ Asked for on 31 Dec 2026.
 | On the dock: drag an app onto a folder tile to put it in | Done. Needs a hand test |
 | An emptied folder stays until it is deleted | Done, self-checked |
 | Hide and show speed: Slow, Normal, Fast, Instant | Done. Needs a hand test |
+| Memory numbers coloured by size: green for K, yellow for M, red for G, each changeable on the Appearance tab | Done, checked in pictures and self-checks |
+| "Open at login" renamed "Start when the Mac turns on" | Done. Needs a hand test |
 | Hide Apple's Dock is a marked button on the General tab and an item in the menu bar menu | Done. Never run by Claude, it is yours to click |
 
 ### How it differs from the plan above

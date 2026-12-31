@@ -192,6 +192,14 @@ struct SettingsView: View {
             if noneTitle != "Automatic" {
                 Button("Automatic") { onSelect("auto") }.buttonStyle(.bordered).tint(selected == "auto" ? Color.accentColor : nil)
             }
+            colorCircles(selected: selected) { onSelect($0) }
+        }
+    }
+
+    /// One circle per colour, the chosen one ringed.
+    func colorCircles(selected: String?, onSelect: @escaping (String) -> Void) -> some View {
+        let side = Tokens.Settings.colorSwatch
+        return HStack(spacing: 8) {
             ForEach(Tokens.Icon.colors, id: \.hex) { c in
                 Button { onSelect(c.hex) } label: {
                     Circle().fill(RGB(hex: c.hex).color)

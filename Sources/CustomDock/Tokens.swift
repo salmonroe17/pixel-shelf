@@ -89,6 +89,10 @@ enum Tokens {
     enum Tiny {
         /// Pixel size of the tiny memory digits.
         static let px: CGFloat = 1.5
+        /// Starting colours for memory numbers: kilobytes, megabytes, gigabytes. Each can be changed in Settings.
+        static let small = "#6fd62a"
+        static let medium = "#ffcf40"
+        static let large = "#e8362a"
     }
 
     enum Popup {

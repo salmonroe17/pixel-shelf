@@ -70,6 +70,10 @@ struct DockSettings: Codable, Equatable {
     var iconColor: String = "auto"
     /// "slow", "normal", "fast" or "instant".
     var hideSpeed: String = "normal"
+    /// Colours of the memory numbers, by size.
+    var memoryColorK: String = Tokens.Tiny.small
+    var memoryColorM: String = Tokens.Tiny.medium
+    var memoryColorG: String = Tokens.Tiny.large
 
     init() {}
 
@@ -95,6 +99,9 @@ struct DockSettings: Codable, Equatable {
         iconColor = try c.decodeIfPresent(String.self, forKey: .iconColor) ?? d.iconColor
         if !IconStyle.styles.contains(iconStyle) { iconStyle = d.iconStyle }
         hideSpeed = try c.decodeIfPresent(String.self, forKey: .hideSpeed) ?? d.hideSpeed
+        memoryColorK = try c.decodeIfPresent(String.self, forKey: .memoryColorK) ?? d.memoryColorK
+        memoryColorM = try c.decodeIfPresent(String.self, forKey: .memoryColorM) ?? d.memoryColorM
+        memoryColorG = try c.decodeIfPresent(String.self, forKey: .memoryColorG) ?? d.memoryColorG
         if !Tokens.Motion.hideSpeeds.contains(where: { $0.id == hideSpeed }) { hideSpeed = d.hideSpeed }
         if !Tokens.Icon.allowedGrids.contains(pixelGrid) { pixelGrid = d.pixelGrid }
         magnification = min(max(magnification, 1), 2.5)

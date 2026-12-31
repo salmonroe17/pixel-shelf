@@ -87,7 +87,7 @@ struct PopupView: View {
                     ctx.fill(Path(CGRect(x: x, y: y + 3, width: dot.width, height: dot.height)), with: .color(colors.panelText.color))
                     x += dot.width + 4
                     if !number.isEmpty {
-                        ctx.fill(PixelFont.tiny.path(number, origin: CGPoint(x: x, y: y), px: t), with: .color(colors.panelText.color))
+                        ctx.fill(PixelFont.tiny.path(number, origin: CGPoint(x: x, y: y), px: t), with: .color(model.memoryColor(number).color))
                     }
                 }
                 let text = Self.fit(font.clean(entry.title), width: cell.width - 6, font: font)

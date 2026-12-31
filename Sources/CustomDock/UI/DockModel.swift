@@ -252,9 +252,15 @@ final class DockModel: ObservableObject {
         return bytes > 0 ? Self.short(bytes) : nil
     }
 
-    /// "850M" or "1.2G".
+    /// The colour a memory number is drawn in: one for K, one for M, one for G.
+    func memoryColor(_ text: String) -> RGB {
+        RGB(hex: text.hasSuffix("G") ? settings.memoryColorG : (text.hasSuffix("K") ? settings.memoryColorK : settings.memoryColorM))
+    }
+
+    /// "300K", "850M" or "1.2G".
     static func short(_ bytes: UInt64) -> String {
         let mb = Double(bytes) / 1_048_576
+        if mb < 1 { return "\(max(1, Int((Double(bytes) / 1024).rounded())))K" }
         if mb < 1000 { return "\(Int(mb.rounded()))M" }
         return String(format: "%.1fG", mb / 1024)
     }

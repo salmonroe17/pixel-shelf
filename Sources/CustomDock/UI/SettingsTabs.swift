@@ -22,7 +22,7 @@ extension SettingsView {
                 line
                 row("Show Trash") { toggle(s.showTrash) { v in set { $0.showTrash = v } } }
                 line
-                row("Open at login") { toggle(LoginItem.isOn) { v in actions.setLaunchAtLogin(v); ticker.bump() } }
+                row("Start when the Mac turns on", note: "Opens Custom Dock by itself each time you log in or restart.") { toggle(LoginItem.isOn) { v in actions.setLaunchAtLogin(v); ticker.bump() } }
             }
             card("Hiding") {
                 row("Hide when not in use", note: "Touch the bottom edge of the screen to bring it back.") {
@@ -70,6 +70,15 @@ extension SettingsView {
                     toggle(s.showMemory) { v in set { $0.showMemory = v } }
                 }
             }
+            if s.showMemory {
+                card("Memory number colours") {
+                    memoryColor("Kilobytes (K)", s.memoryColorK) { v in set { $0.memoryColorK = v } }
+                    line
+                    memoryColor("Megabytes (M)", s.memoryColorM) { v in set { $0.memoryColorM = v } }
+                    line
+                    memoryColor("Gigabytes (G)", s.memoryColorG) { v in set { $0.memoryColorG = v } }
+                }
+            }
             card("Hover") {
                 row("Growth") {
                     choice([("Off", 1.0), ("Small", 1.35), ("Medium", 1.7), ("Large", 2.0)],
@@ -103,6 +112,13 @@ extension SettingsView {
                 : "Waiting for Accessibility in System Settings, Privacy and Security.") {
                 toggle(s.badges) { v in actions.setBadges(v); ticker.bump() }
             }
+        }
+    }
+
+    private func memoryColor(_ label: String, _ selected: String, _ onSelect: @escaping (String) -> Void) -> some View {
+        block {
+            Text(label)
+            colorCircles(selected: selected, onSelect: onSelect)
         }
     }
 

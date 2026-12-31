@@ -62,4 +62,7 @@ Start the dock with `scripts/run.sh`. It sits above Apple's Dock until Apple's D
 38. General tab: with Hide when not in use on, try Slow, Fast and Instant.
 39. General tab or the menu bar menu: Hide Apple's Dock. Confirm, and only Custom Dock is left. Bring It Back restores it.
 
+40. With memory numbers on, figures in M are yellow and figures in G are red (K is green). Appearance tab, Memory number colours: pick another colour for one and the dock follows.
+41. General tab: turn on Start when the Mac turns on, log out and back in. Custom Dock is running.
+
 Note: every rebuild changes the app's signature, so macOS asks for the M5 permissions again after one.

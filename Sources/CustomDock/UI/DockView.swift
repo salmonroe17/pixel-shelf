@@ -35,7 +35,7 @@ struct DockRenderer {
             let w = PixelFont.tiny.width(text, px: t)
             let origin = CGPoint(x: ((layout.shelfMaxX - px * 3 - w) / t).rounded() * t,
                                  y: frontY + ((CGFloat(Tokens.Shelf.frontRows) * px - 5 * t) / 2 / t).rounded() * t)
-            ctx.fill(PixelFont.tiny.path(text, origin: origin, px: t), with: .color(colors.text.color))
+            ctx.fill(PixelFont.tiny.path(text, origin: origin, px: t), with: .color(model.memoryColor(text).color))
         }
         var dragged: (Tile, DockSlot)?
         let now = CACurrentMediaTime()
@@ -62,7 +62,7 @@ struct DockRenderer {
                 let w = PixelFont.tiny.width(text, px: t)
                 let origin = CGPoint(x: ((midX - w / 2) / t).rounded() * t,
                                      y: frontY + ((CGFloat(Tokens.Shelf.frontRows) * px - 5 * t) / 2 / t).rounded() * t)
-                ctx.fill(PixelFont.tiny.path(text, origin: origin, px: t), with: .color(colors.text.color))
+                ctx.fill(PixelFont.tiny.path(text, origin: origin, px: t), with: .color(model.memoryColor(text).color))
             }
             let lift = slot.lift + panel.bounceLift(tile.id, now: now)
             var rect = CGRect(x: x, y: m.footY - slot.size - lift, width: slot.size, height: slot.size)

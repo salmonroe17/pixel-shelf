@@ -117,6 +117,12 @@ enum SelfTest {
         }
         check(DockSettings().hideSpeed == "normal" && Tokens.Motion.hideRates["instant"] == nil, "hide speed starts at normal, instant has no easing")
 
+        let tints = DockModel(store: store, running: RunningApps())
+        check(DockModel.short(300 * 1024) == "300K" && tints.memoryColor("300K") == RGB(hex: Tokens.Tiny.small)
+              && tints.memoryColor(DockModel.short(500 << 20)) == RGB(hex: Tokens.Tiny.medium)
+              && tints.memoryColor(DockModel.short(3 << 30)) == RGB(hex: Tokens.Tiny.large), "memory numbers are green for K, yellow for M, red for G")
+        store.update { $0.settings.memoryColorG = "#ff5fa8" }
+        check(tints.memoryColor("1.2G") == RGB(hex: "#ff5fa8"), "a memory colour can be changed")
         check(PixelFont.gummy.clean("Café! 2") == "Cafe! 2", "labels drop accents")
 
         print(failures == 0 ? "All checks passed" : "\(failures) checks failed")
