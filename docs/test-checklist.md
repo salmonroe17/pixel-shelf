@@ -100,3 +100,6 @@ Note: every rebuild changes the app's signature, so macOS asks for the M5 permis
 67. Rest the pointer on a folder: its drawer opens without a click. Move up into the drawer: it stays. Move away: it shuts after a moment.
 68. Sweep quickly across several folders: drawers do not flash open for folders you only pass over.
 69. Appearance, Hover: turn Open folders on hover off and Apply. Folders now open and shut only on a click.
+70. Lunar New Year: the dragon crosses the shelf about every 20 seconds, passing behind some icons and in front of others.
+71. Summer: a wave comes up the sand about every 6 seconds and spray leaps up over the icons.
+72. Winter: the snowman waddles along the front and turns round at each end. Halloween: bats cross in front of the icons. Night scenes: a shooting star now and then.

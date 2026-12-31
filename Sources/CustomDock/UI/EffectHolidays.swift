@@ -44,6 +44,7 @@ extension EffectRenderer {
                 y += u
                 k += 1
             }
+            stars(s, count: 26, every: 9)
             twinkles(s, count: 18, below: s.iconTop)
             falling(s, count: 40, colors: EffectArt.snow, sway: 5, slow: 6, fast: 12)
         case (true, false):
@@ -77,6 +78,7 @@ extension EffectRenderer {
     private func newYear(_ s: Stage) {
         switch (front, moving) {
         case (false, true):
+            stars(s, count: 20, every: 8)
             fireworks(s, count: 5, colors: EffectArt.party)
             for i in 0..<5 {
                 let p = frac(t / (9 + 3 * rnd(i, 1)) + rnd(i, 2))
@@ -97,7 +99,9 @@ extension EffectRenderer {
         let gold = RGB(hex: "#ffd24a"), red = RGB(hex: "#e8362a")
         switch (front, moving) {
         case (false, true):
+            stars(s, count: 16, every: 10)
             fireworks(s, count: 4, colors: [red, gold, RGB(hex: "#ff8a1f")])
+            dragon(s)
             // Lanterns on a string, swinging a little.
             string(s, y: max(4, s.iconTop - 34), step: 44, sag: 6, line: gold) { x, y, i in
                 let swing = CGFloat(sin(t * 1.4 + Double(i))) * 1.5
@@ -109,6 +113,7 @@ extension EffectRenderer {
             }
             gaps(s, every: 3) { x, _ in stand(EffectArt.coin, at: x, base: s.lip) }
         case (true, true):
+            dragon(s)
             falling(s, count: 20, art: EffectArt.coin, colors: [gold], sway: 4, slow: 4, fast: 8)
             for (k, x) in [leftSpot(s), rightSpot(s)].enumerated() {
                 for j in 0..<4 {
@@ -212,6 +217,8 @@ extension EffectRenderer {
                 let hop = abs(sin(q * .pi * 16))
                 stand(hop > 0.3 ? EffectArt.bunnyHop : EffectArt.bunny, at: s.iconsLeft + (s.iconsRight - s.iconsLeft) * CGFloat(q), base: s.lip, lift: CGFloat(hop) * 9)
             }
+            // A second rabbit walks the other way and back, turning round at each end.
+            walker(EffectArt.bunny, s, period: 34, offset: 0.55, hop: 5, steps: 5, alt: EffectArt.bunnyHop)
             butterflies(s, count: 2)
             falling(s, count: 14, art: EffectArt.petal, colors: [RGB(1, 1, 1)], sway: 9, slow: 6, fast: 10)
         }
@@ -255,6 +262,7 @@ extension EffectRenderer {
                 gaps(s, every: 3) { x, i in roundTree(x, s.back, tall: s.tall(10 + i % 3, unit: u), seed: i, leaves: red) }
             }
         case (false, true):
+            if !maple { stars(s, count: 18, every: 10) }
             fireworks(s, count: 5, colors: colors)
         case (true, false):
             stand(flag, at: leftSpot(s), base: ground(s))
@@ -311,6 +319,7 @@ extension EffectRenderer {
                 if i % 4 == 2 { roundTree(x, s.back, tall: tall, seed: i, leaves: .lateAutumn) } else { bareTree(x, s.back, tall: tall, seed: i) }
             }
         case (false, true):
+            stars(s, count: 18, every: 12)
             for i in 0..<5 {
                 let period = 9 + Double(i) * 2.5
                 let p = frac(t / period + Double(i) * 0.37)
@@ -331,6 +340,7 @@ extension EffectRenderer {
                 }
             }
         case (true, true):
+            lowBats(s, count: 3)
             // Candle light inside the two carved pumpkins.
             let flicker = 0.55 + 0.45 * sin(t * 9) * sin(t * 5.3)
             for x in [leftSpot(s), rightSpot(s)] {
@@ -357,6 +367,7 @@ extension EffectRenderer {
     private func diwali(_ s: Stage) {
         switch (front, moving) {
         case (false, true):
+            stars(s, count: 18, every: 9)
             fireworks(s, count: 4, colors: [RGB(hex: "#ffd24a"), RGB(hex: "#ff5fa8"), RGB(hex: "#ff8a1f")])
             twinkles(s, count: 14, color: RGB(hex: "#ffd98a"), below: s.iconTop)
         case (true, false):
@@ -377,6 +388,7 @@ extension EffectRenderer {
         let x = s.iconsLeft - 34
         switch (front, moving) {
         case (false, true):
+            stars(s, count: 22, color: RGB(hex: "#dff3ff"), every: 9)
             twinkles(s, count: 20, color: RGB(hex: "#dff3ff"), below: s.iconTop)
             falling(s, count: 24, colors: EffectArt.snow, sway: 5, slow: 6, fast: 12)
         case (true, false):

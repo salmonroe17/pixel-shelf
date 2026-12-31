@@ -127,7 +127,7 @@ The app is now at `build/Pixel Shelf.app`. Drag it to your Applications folder i
 ## Good to know
 
 - Pixel Shelf does not replace Apple's Dock inside macOS. It hides it. Mission Control, the app switcher and everything else keep working as before.
-- A design's moving scene uses up to about 5% of one processor core while it shows. It stops when the shelf is hidden, and you can turn the scenes off.
+- A design's moving scene uses about 5 to 8% of one processor core while it shows. It stops when the shelf is hidden, and you can turn the scenes off.
 - If you turn on Reduce Motion in System Settings, icons stop growing and the scenes stand still.
 - Settings changes nothing until you press **Apply**. **Discard** puts the window back. Hiding Apple's Dock, starting at login and permissions act at once.
 - Window previews and notification badges are the newest parts and the least tried.

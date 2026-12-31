@@ -89,6 +89,7 @@ enum EffectArt {
     static let coin = [" y ", "yYy", " y "]
 
     // Flags and lights
+    static let dragonHead = ["  y   y ", " rrrrrr ", "rrrrkrry", "rrrrrrrr", " rryyrww", "  y  y  "]
     static let lantern = ["  y  ", " rrr ", "ryryr", "rrrrr", "ryryr", " rrr ", "  y  ", "  y  "]
     static let cracker = ["y", "r", "r", "r", "y"]
     static let canada = ["s         ", "srrwwwwwrr", "srrwwrwwrr", "srrwrrrwrr", "srrwwrwwrr", "srrwwwwwrr", "s         ", "s         ", "s         ", "s         "]

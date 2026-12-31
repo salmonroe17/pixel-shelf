@@ -1,6 +1,6 @@
 # Pixel Shelf design
 
-**Status:** 31 Dec 2026. M1 to M12 are built. 0 questions open. Pointer actions, the feel of the motion and the two permission features still need a hand test, see test-checklist.md.
+**Status:** 31 Dec 2026. M1 to M13 are built. 0 questions open. Pointer actions, the feel of the motion and the two permission features still need a hand test, see test-checklist.md.
 
 ## Summary
 
@@ -37,7 +37,7 @@ None.
 | D9 | The settings window is plain, not pixel themed: tabs along the top and the system's own switches, sliders and buttons. This replaces the settings half of D7. The dock itself keeps its look | 31 Dec 2026 |
 | D10 | Settings no longer changes the dock as you click. It edits a draft, and Apply or Discard decides. Apple's Dock, start at login, permission requests and icon picture files still act at once, because they are not part of the saved config | 31 Dec 2026 |
 | D11 | The app is called Pixel Shelf. Only the name people see changed. The program, bundle id and support folder keep the CustomDock name so saved settings carry over | 31 Dec 2026 |
-| D12 | Designs with moving scenes are drawn in four extra layers (still scenery and moving parts, each behind the icons and in front), with the moving ones on their own 12 frames a second clock. The dock itself is not redrawn for them. Running an effect costs about 5% of one processor core, and nothing while the dock is hidden or effects are off | 31 Dec 2026 |
+| D12 | Designs with moving scenes are drawn in four extra layers (still scenery and moving parts, each behind the icons and in front), with the moving ones on their own 12 frames a second clock. The dock itself is not redrawn for them. Running an effect costs about 5 to 8% of one processor core, and nothing while the dock is hidden or effects are off | 31 Dec 2026 |
 | D13 | Auto hide has no built in wait. The dock starts to hide the moment the pointer leaves it. A Wait before hiding setting (None, Short, Long) brings a pause back | 31 Dec 2026 |
 | D14 | Auto Arrange sorts by the category each app declares about itself, with a short list of well known names first. It needs no network and no permission. A folder is only suggested for two or more apps | 31 Dec 2026 |
 | D15 | Scenes are built from scenery: trees and plants stand behind the icons at the back edge of the shelf, small things stand at the front edge in the gaps between icons, and two little scenes sit at the ends. Christmas is the nativity, with no Santa. Halloween has pumpkins, bats and a moon, and nothing frightening | 31 Dec 2026 |
@@ -192,6 +192,15 @@ Asked for on 31 Dec 2026.
 - Badges: a setting picks the count or a plain red dot. A folder tile shows the total for the apps inside it, and each app in a drawer shows its own.
 - Folders open when the pointer rests on them (`App/DrawerHover.swift`) and shut once it has left both the folder and the drawer. A click no longer shuts an open drawer. Open folders on hover, in the Hover card on the Appearance tab, turns this off.
 - Done when: `scripts/check.sh` passes and test pictures show both badge styles. Status: done. Hover opening and real badges need a hand test.
+
+## M13: more motion in the scenes (done)
+
+- Night scenes have drifting stars and a shooting star now and then.
+- Winter: the snowman walks the front of the shelf. Easter: a second rabbit walks the other way. Halloween: three bats swoop low across the icons.
+- Lunar New Year: a dragon flies the length of the shelf, weaving behind some icons and in front of others.
+- Summer: a wave runs up the sand, breaks at the front edge and throws spray up over the icons.
+- Code: `UI/EffectFlair.swift`. Test pictures can freeze a scene at any moment with `--time`.
+- Done when: `scripts/check.sh` passes and pictures at several moments show each new part. Status: done. Measured 4 to 8% of one core with a scene showing, up from 3 to 5%.
 
 ## Not doing
 

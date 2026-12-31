@@ -43,6 +43,7 @@ enum Snapshot {
             model.memory = MemoryReader.totals(for: running.apps.map(\.pid))
             model.ownMemory = MemoryReader.ownFootprint()
         }
+        if let moment = value("--time").flatMap({ Double($0) }) { EffectClock.shared.freeze(at: moment) }
         if let style = value("--badges") {
             // Made-up badges for test pictures: "number" or "dot".
             store.update { $0.settings.badges = true; $0.settings.badgeStyle = style }

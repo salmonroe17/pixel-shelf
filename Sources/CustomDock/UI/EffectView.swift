@@ -14,6 +14,8 @@ final class EffectClock: ObservableObject {
 
     /// Pictures that must keep moving even when every dock is hidden, such as the gallery in Settings.
     private var viewers = 0
+    /// For test pictures: shows the scenes as they are at a chosen moment.
+    func freeze(at moment: Double) { seconds = moment }
     func retain() { users += 1; update() }
     func watch() { viewers += 1; update() }
     func unwatch() { viewers = max(0, viewers - 1); update() }

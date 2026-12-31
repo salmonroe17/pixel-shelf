@@ -41,13 +41,15 @@ extension EffectRenderer {
                 if i % 4 != 2 { pine(x, s.back, tall: tall + 3, seed: i, snow: true) } else { bareTree(x, s.back, tall: tall, seed: i, snow: true) }
             }
         case (false, true):
+            stars(s, count: 14, every: 11)
             falling(s, count: 90, colors: EffectArt.snow, sway: 6, slow: 5, fast: 11)
         case (true, false):
             gaps(s, every: 1) { x, i in mound(x, s.lip, wide: 3 + i % 3, high: 2 + i % 2, seed: i, colors: EffectArt.snow) }
-            if s.gaps.count > 4 { stand(EffectArt.snowman, at: s.gaps[s.gaps.count / 2], base: s.lip) }
         case (true, true):
             falling(s, count: 90, colors: EffectArt.snow, sway: 6, slow: 5, fast: 11)
             snowballFight(s)
+            // A snowman waddles along the front of the shelf and back.
+            walker(EffectArt.snowman, s, period: 46, offset: 0.2, steps: 3)
         }
     }
 
@@ -173,6 +175,7 @@ extension EffectRenderer {
                     x += u
                 }
             }
+            surf(s)
             // A crab walks along the front and back again.
             let p = frac(t / 40)
             let walk = p < 0.5 ? p * 2 : (1 - p) * 2
