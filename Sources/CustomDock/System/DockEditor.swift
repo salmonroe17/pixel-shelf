@@ -90,6 +90,15 @@ extension ConfigStore {
         }
     }
 
+    /// Swaps a group with the group before it (`by` -1) or after it (+1). Apps between them stay where they are.
+    func moveGroup(id: String, by step: Int) {
+        update { c in
+            let spots = c.items.indices.filter { c.items[$0].kind == .group }
+            guard let at = spots.firstIndex(where: { c.items[$0].id == id }), spots.indices.contains(at + step) else { return }
+            c.items.swapAt(spots[at], spots[at + step])
+        }
+    }
+
     // MARK: Icon styles
 
     func editIcon(named name: String, _ change: (inout IconStyle) -> Void) {

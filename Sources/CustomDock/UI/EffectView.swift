@@ -12,7 +12,11 @@ final class EffectClock: ObservableObject {
     private var hidden = Set<ObjectIdentifier>()
     private var docks = Set<ObjectIdentifier>()
 
+    /// Pictures that must keep moving even when every dock is hidden, such as the gallery in Settings.
+    private var viewers = 0
     func retain() { users += 1; update() }
+    func watch() { viewers += 1; update() }
+    func unwatch() { viewers = max(0, viewers - 1); update() }
     func release() { users = max(0, users - 1); update() }
 
     func set(_ dock: AnyObject, hidden isHidden: Bool) {
@@ -23,7 +27,7 @@ final class EffectClock: ObservableObject {
     }
 
     private func update() {
-        let wanted = users > 0 && (docks.isEmpty || hidden.count < docks.count)
+        let wanted = viewers > 0 || (users > 0 && (docks.isEmpty || hidden.count < docks.count))
         if wanted, timer == nil {
             let t = Timer(timeInterval: Tokens.Effects.frame, repeats: true) { [weak self] _ in
                 self?.seconds = Date().timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 86_400)
@@ -145,6 +149,11 @@ struct EffectRenderer {
         let s = Stage(left: layout.shelfMinX, right: layout.shelfMaxX, iconsLeft: layout.restMinX, iconsRight: layout.restMaxX,
                       floor: m.footY, back: m.shelfTopY + px, lip: m.shelfTopY + CGFloat(Tokens.Shelf.topRows) * px,
                       iconTop: m.footY - m.icon, gaps: gaps)
+        draw(&ctx, on: s)
+    }
+
+    /// Draws this layer on a stage worked out elsewhere, such as a small picture in Settings.
+    func draw(_ ctx: inout GraphicsContext, on s: Stage) {
         scene(s)
         // Colours are drawn in the order they were first used, so later pixels of a scene sit on earlier ones.
         for key in batch.order { if let item = batch.paths[key] { ctx.fill(item.path, with: .color(item.color)) } }

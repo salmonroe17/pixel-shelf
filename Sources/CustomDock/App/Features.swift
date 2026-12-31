@@ -280,6 +280,7 @@ extension DockCoordinator {
         }
         actions.renameFolder = { [weak self] in self?.renameFolder($0, in: self?.draft) }
         actions.ungroup = { [weak self] in self?.draft?.ungroup(id: $0) }
+        actions.moveFolder = { [weak self] id, step in self?.draft?.moveGroup(id: id, by: step) }
         actions.addApp = { [weak self] in self?.showAddAppMenu(folder: $0, in: self?.draft) }
         actions.removeApp = { [weak self] path, id in self?.draft?.remove(path, fromGroup: id) }
         actions.setLaunchAtLogin = { on in

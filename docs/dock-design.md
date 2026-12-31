@@ -1,6 +1,6 @@
 # Pixel Shelf design
 
-**Status:** 31 Dec 2026. M1 to M10 are built. 0 questions open. Pointer actions, the feel of the motion and the two permission features still need a hand test, see test-checklist.md.
+**Status:** 31 Dec 2026. M1 to M11 are built. 0 questions open. Pointer actions, the feel of the motion and the two permission features still need a hand test, see test-checklist.md.
 
 ## Summary
 
@@ -178,6 +178,14 @@ Asked for on 31 Dec 2026.
 - Nine new designs: Lunar New Year, Earth Day, Mother's Day, Canada Day, Independence Day, Thanksgiving (both), Remembrance Day, Diwali, Hanukkah.
 - Code: `UI/EffectView.swift` (clock, layers, helpers), `UI/EffectScenery.swift` (trees and plants), `UI/EffectSeasons.swift`, `UI/EffectHolidays.swift`, `UI/EffectArt.swift` (pictures).
 - Done when: `scripts/check.sh` passes and every `build/check/design-*.png` shows its scene. Status: done. Measured 3 to 5% of one core with a scene showing.
+
+## M11: steadier hiding, folder order, design gallery (done)
+
+- Hiding and showing: the dock moves in whole pixels, the zone that keeps it up no longer moves with it, the screen edge that brings it back counts as on the dock, and a dock sliding away can be caught.
+- A drawer opens above the icon at its largest, and above its name when names are on.
+- Folders tab: each folder is a row that opens, with arrows to change the order.
+- Appearance: the designs are a gallery of small moving pictures (`UI/DesignPicture.swift`), with the Animated effects switch in the same card.
+- Done when: `scripts/check.sh` passes and the tall Settings pictures show the gallery and the rows. Status: done. The feel of hiding and showing still needs a hand test.
 
 ## Not doing
 

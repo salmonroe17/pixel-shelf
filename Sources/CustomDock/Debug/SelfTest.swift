@@ -157,6 +157,13 @@ enum SelfTest {
                   "Finder, unknown apps and lone apps stay on the dock, in order")
             check(arranger.config.icons["Design"]?.text == "DE" && arranger.config.icons["Chat"]?.style == "letters"
                   && arranger.arrangeIntoFolders { cats[$0] ?? "" } == 0, "suggested folders get letters and a colour, and a second run changes nothing")
+            let before = arranger.groups.map(\.id)
+            if before.count > 1 {
+                arranger.moveGroup(id: before[0], by: 1)
+                let after = arranger.groups.map(\.id)
+                arranger.moveGroup(id: before[0], by: 5)
+                check(after[0] == before[1] && after[1] == before[0] && arranger.groups.map(\.id) == after, "a folder moves one place among the folders, and not past the end")
+            }
         }
 
         func pick(_ m: Int, _ d: Int, _ y: Int = 2027) -> String {

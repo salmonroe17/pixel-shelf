@@ -14,6 +14,8 @@ struct SettingsActions {
     var autoArrange: () -> Void = {}
     var renameFolder: (String) -> Void = { _ in }
     var ungroup: (String) -> Void = { _ in }
+    /// Moves a folder one place earlier (-1) or later (+1) among the folders.
+    var moveFolder: (String, Int) -> Void = { _, _ in }
     var addApp: (String) -> Void = { _ in }
     var removeApp: (String, String) -> Void = { _, _ in }
     var moveApp: (String, String?) -> Void = { _, _ in }
@@ -52,6 +54,8 @@ final class SettingsTicker: ObservableObject {
     @Published var editing: String?
     /// Where an app being dragged on the Folders tab would land: a folder's id, or "dock".
     @Published var dropTarget: String?
+    /// The folders whose contents are showing on the Folders tab.
+    @Published var openFolders = Set<String>()
     /// Pointer state of the small dock at the top of the window.
     let preview = PanelState()
     private var timer: Timer?

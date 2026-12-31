@@ -146,6 +146,12 @@ enum Tokens {
         static let colorSwatch: CGFloat = 22
         static let controlWidth: CGFloat = 260
         static let appChipIcon: CGFloat = 22
+        /// The gallery of designs: each picture is drawn at this size, then shrunk by `galleryScale`.
+        static let gallerySize = CGSize(width: 444, height: 168)
+        static let galleryScale: CGFloat = 0.6
+        static let galleryIcon: CGFloat = 48
+        static let galleryIcons = 6
+        static let galleryGap: CGFloat = 12
     }
 
     enum Memory {

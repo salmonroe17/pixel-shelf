@@ -92,11 +92,14 @@ enum Snapshot {
             // The window uses the system's own controls, which only draw inside a real window. It is never shown.
             _ = NSApplication.shared
             let ticker = SettingsTicker()
+            // A taller window shows the parts that are normally reached by scrolling.
+            let tall = value("--settings-height").flatMap { Double($0) }.map { CGFloat($0) } ?? Tokens.Settings.height
+            if let first = store.groups.first { ticker.openFolders = [first.id] }
             for tab in SettingsTab.allCases {
                 ticker.tab = tab
                 let view = SettingsView(store: store, model: model, actions: SettingsActions(), ticker: ticker)
                 let host = NSHostingView(rootView: view.environment(\.colorScheme, dark ? .dark : .light))
-                let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: Tokens.Settings.width, height: Tokens.Settings.height),
+                let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: Tokens.Settings.width, height: tall),
                                       styleMask: [.titled], backing: .buffered, defer: false)
                 window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
                 window.contentView = host

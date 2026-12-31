@@ -108,19 +108,20 @@ extension SettingsView {
                     toggle(s.designMode == "auto") { v in set { $0.designMode = v ? "auto" : "manual" } }
                 }
                 line
-                row("Animated effects", note: "Small moving scenes on the designs below, such as falling snow.") {
-                    toggle(s.effects) { v in set { $0.effects = v } }
-                }
-                line
                 row("Birthday") { Button(DesignCalendar.pretty(s.birthday)) { actions.setDay("birthday") } }
                 line
                 row("Anniversary") { Button(DesignCalendar.pretty(s.anniversary)) { actions.setDay("anniversary") } }
             }
             card("Designs with effects") {
+                row("Animated effects", note: "Each design below has a small scene that moves, such as falling snow. Off keeps the scenery and stops the motion.") {
+                    toggle(s.effects) { v in set { $0.effects = v } }
+                }
+                line
                 block {
-                    if s.designMode == "auto" { caption("Used when Change with the date is off.") }
-                    FlowLayout(spacing: 8) {
-                        ForEach(Palette.designs.filter { Designs.named($0.id)?.effect.isEmpty == false }, id: \.id) { p in swatch(p, named: true) }
+                    caption(s.designMode == "auto" ? "Every design, as it looks on the dock. Click one to use it when Change with the date is off."
+                            : "Every design, as it looks on the dock. Click one to choose it.")
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: Tokens.Settings.galleryGap), GridItem(.flexible())], spacing: Tokens.Settings.galleryGap) {
+                        ForEach(Palette.designs.filter { Designs.named($0.id)?.effect.isEmpty == false }, id: \.id) { p in designTile(p) }
                     }
                 }
             }
@@ -165,6 +166,29 @@ extension SettingsView {
     private var todaysDesign: String {
         let id = DesignCalendar.designID(on: Date(), birthday: s.birthday, anniversary: s.anniversary)
         return Designs.named(id)?.name ?? id
+    }
+
+    /// One design in the gallery: a small moving picture of the dock wearing it.
+    private func designTile(_ p: Palette) -> some View {
+        let selected = s.shelfStyle == p.id
+        let size = Tokens.Settings.gallerySize, k = Tokens.Settings.galleryScale
+        return Button { set { $0.shelfStyle = p.id } } label: {
+            VStack(spacing: 4) {
+                DesignPicture(style: p.id, effect: Designs.named(p.id)?.effect ?? "", moving: s.effects && !model.reduceMotion,
+                              dark: scheme == .dark, model: model, panel: ticker.preview)
+                    .frame(width: size.width, height: size.height)
+                    .scaleEffect(k)
+                    .frame(width: size.width * k, height: size.height * k)
+                    .background(Color(nsColor: .underPageBackgroundColor))
+                    .clipShape(RoundedRectangle(cornerRadius: 7))
+                    .padding(3)
+                    .overlay(RoundedRectangle(cornerRadius: 9).stroke(Color.accentColor, lineWidth: selected ? 2 : 0))
+                Text(p.name).font(.system(size: 11, weight: selected ? .semibold : .regular)).foregroundStyle(selected ? .primary : .secondary).lineLimit(1)
+            }
+        }
+        .buttonStyle(.plain)
+        .help(p.name)
+        .accessibilityLabel(p.name)
     }
 
     private func swatch(_ p: Palette, named: Bool = false) -> some View {

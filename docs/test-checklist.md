@@ -92,3 +92,6 @@ Note: every rebuild changes the app's signature, so macOS asks for the M5 permis
 59. With hiding on, touch the bottom edge: the dock comes up once and stays while the pointer travels to it. It must not dip back down on the way.
 60. Leave the dock, and while it slides away move back onto it: it comes straight back.
 61. Hover a folder so it grows, click it: the drawer opens above the grown icon and its name, touching neither.
+62. Folders tab: the folders show as shut rows in dock order. The arrows move one up or down, the preview at the top follows, and Apply puts the dock in that order.
+63. Click a folder row: it opens to show its apps, Change Icon, Rename and Delete. Dragging an app onto a shut row still puts it in.
+64. Appearance, Designs with effects: every design shows as a small moving picture. Turning Animated effects off stills them all. Clicking one selects it, and Apply puts it on the dock.

@@ -14,7 +14,12 @@ extension SettingsView {
                 Spacer(minLength: 8)
                 Button("Auto Arrange") { actions.autoArrange() }
             }
-            ForEach(store.groups, id: \.id) { group in folderCard(group) }
+            if !store.groups.isEmpty {
+                caption("Folders, in the order they sit on the dock. Use the arrows to move one. Click a folder to see what is inside.")
+            }
+            ForEach(Array(store.groups.enumerated()), id: \.element.id) { index, group in
+                folderCard(group, index: index, count: store.groups.count)
+            }
             card("On the dock") {
                 block {
                     if dockApps.isEmpty {
@@ -39,40 +44,70 @@ extension SettingsView {
         store.config.items.filter { $0.kind == .app }.compactMap(\.path)
     }
 
-    private func folderCard(_ group: DockItem) -> some View {
+    /// One folder as a row that opens. Shut, the rows read as a list in dock order.
+    private func folderCard(_ group: DockItem, index: Int, count: Int) -> some View {
         let name = group.name ?? "Folder"
         let apps = group.apps ?? []
+        let open = ticker.openFolders.contains(group.id)
         return card {
             HStack(spacing: 10) {
-                folderIcon(group)
-                Text(name).font(.system(size: 13, weight: .semibold))
-                Spacer(minLength: 8)
-                Button("Change Icon") { actions.chooseFolderIcon(name) }
-                if model.customIconURL(named: name) != nil {
-                    Button("Reset Icon") { actions.resetFolderIcon(name) }
+                Button {
+                    if open { ticker.openFolders.remove(group.id) } else { ticker.openFolders.insert(group.id) }
+                } label: {
+                    HStack(spacing: 10) {
+                        PhosphorIcon(icon: open ? .caretDown : .caretRight, size: 12).foregroundStyle(.secondary)
+                        folderIcon(group)
+                        Text(name).font(.system(size: 13, weight: .semibold))
+                        Text(apps.count == 1 ? "1 app" : "\(apps.count) apps").font(.system(size: 11)).foregroundStyle(.secondary)
+                        Spacer(minLength: 8)
+                    }
+                    .contentShape(Rectangle())
                 }
-                Button("Rename") { actions.renameFolder(group.id) }
-                Button("Delete") { actions.ungroup(group.id) }.help("Deletes the folder. Its apps go back on the dock.")
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(name), \(open ? "hide" : "show") its apps")
+                moveButton(.arrowUp, "Move \(name) earlier", enabled: index > 0) { actions.moveFolder(group.id, -1) }
+                moveButton(.arrowDown, "Move \(name) later", enabled: index < count - 1) { actions.moveFolder(group.id, 1) }
             }
             .padding(.horizontal, Tokens.Settings.rowPadX)
             .padding(.vertical, Tokens.Settings.rowPadY)
-            line
-            block {
-                if apps.isEmpty {
-                    caption("Empty. Drag apps here.")
-                } else {
-                    FlowLayout(spacing: 6) {
-                        ForEach(apps, id: \.self) { path in appChip(path, folder: group.id) }
+            if open {
+                line
+                block {
+                    if apps.isEmpty {
+                        caption("Empty. Drag apps here.")
+                    } else {
+                        FlowLayout(spacing: 6) {
+                            ForEach(apps, id: \.self) { path in appChip(path, folder: group.id) }
+                        }
                     }
                 }
+                .contentShape(Rectangle())
+                line
+                HStack(spacing: 8) {
+                    Button("Change Icon") { actions.chooseFolderIcon(name) }
+                    if model.customIconURL(named: name) != nil {
+                        Button("Reset Icon") { actions.resetFolderIcon(name) }
+                    }
+                    Button("Rename") { actions.renameFolder(group.id) }
+                    Spacer(minLength: 8)
+                    Button("Delete") { actions.ungroup(group.id) }.help("Deletes the folder. Its apps go back on the dock.")
+                }
+                .padding(.horizontal, Tokens.Settings.rowPadX)
+                .padding(.vertical, Tokens.Settings.rowPadY)
             }
-            .contentShape(Rectangle())
         }
         .dropDestination(for: String.self) { paths, _ in
             paths.forEach { actions.moveApp($0, group.id) }
             return true
         } isTargeted: { ticker.dropTarget = $0 ? group.id : (ticker.dropTarget == group.id ? nil : ticker.dropTarget) }
         .overlay(dropRing(group.id))
+    }
+
+    private func moveButton(_ icon: Phosphor, _ label: String, enabled: Bool, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) { PhosphorIcon(icon: icon, size: 13).frame(width: 16, height: 16) }
+            .disabled(!enabled)
+            .help(label)
+            .accessibilityLabel(label)
     }
 
     private func dropRing(_ id: String) -> some View {
