@@ -1,6 +1,6 @@
 # Custom Dock design
 
-**Status:** 31 Dec 2026. Design settled, no code written. 0 questions open. Waiting for the word to build M1.
+**Status:** 31 Dec 2026. Design settled, no code written. 1 question open (Q11). Waiting for the word to build M1.
 
 ## Summary
 
@@ -10,7 +10,9 @@ Fixed facts: macOS 27.2.1, Apple M1 Pro, Swift 6.4.2, no full Xcode (Swift Packa
 
 ## Open questions
 
-None.
+| # | Question | My pick | Why, and what it costs |
+|---|---|---|---|
+| Q11 | Where does the dock show its own memory use? | **A line in the menu bar item's menu, like "Custom Dock: 48M", from M1. In M3, when the memory numbers setting is on, the same number also sits as a tiny figure on the right end of the shelf** | The menu line is nearly free to build and always there to check. Putting it on the shelf all the time would add clutter you did not ask for when the setting is off |
 
 ## Decided
 
@@ -55,7 +57,7 @@ One gap: the smallest font there is 9 pixels tall, which is too big for the tiny
 6. **Running apps.** Live dot under running apps. Running apps that are not pinned appear after the pinned ones. Done when: opening and quitting an app updates the dock within a second.
 7. **Click.** Launch or activate. Done when: it behaves like Apple's Dock for both cases.
 8. **Hover.** Per Q4, with Reduce Motion turning it off. Done when: it holds the display's frame rate.
-9. **Menu bar item.** Reload Config and Quit. Done when: both work.
+9. **Menu bar item.** Reload Config and Quit, plus a line showing the dock's own memory use (Q11). Done when: both commands work and the number roughly matches Activity Monitor.
 10. **Wrap up.** Fill in CLAUDE.md, hand you a test checklist, stop.
 
 ### M2: regular Dock behaviour (not started)
@@ -69,7 +71,7 @@ One gap: the smallest font there is 9 pixels tall, which is too big for the tiny
 ### M3: settings and memory (not started)
 
 - Settings window per Q7.
-- Memory number per Q5.
+- Memory number per Q5, and the dock's own number on the shelf per Q11.
 - Icon replacement picker in settings.
 
 ### M4 and M5 (not started)
