@@ -1,6 +1,6 @@
 # Custom Dock design
 
-**Status:** 31 Dec 2026. Planning, no code written. 10 questions open.
+**Status:** 31 Dec 2026. Design settled, no code written. 0 questions open. Waiting for the word to build M1.
 
 ## Summary
 
@@ -10,18 +10,7 @@ Fixed facts: macOS 27.2.1, Apple M1 Pro, Swift 6.4.2, no full Xcode (Swift Packa
 
 ## Open questions
 
-| # | Question | My pick | Why, and what it costs |
-|---|---|---|---|
-| Q1 | How are the pixel icons made? | **Automatic: the dock pixelates each app's real icon itself, and you can drop in your own pixel art file to replace any single icon** | Free, instant, and works for every app including ones you install later. AI-drawn icons for your current apps can come later as replacements. Each would cost money and I would quote it first |
-| Q2 | How chunky are the pixels? | **Icons drawn on a 32 by 32 grid, adjustable in settings (16, 24, 32, 48)** | At 32 most logos stay recognisable. At 16 they look more retro but several become blobs. This is a guess that only looking at it can settle |
-| Q3 | What does the shelf look like? | **A dark slate slab with a lighter top face and a thick front edge, drawn in code. Narrower at the back, wider at the front. Light and dark versions** | Drawn in code means it stretches to any number of icons and every measurement lives in the tokens file. More shelf styles (wood, stone, neon) can be added in settings later |
-| Q4 | What happens when you hover an icon? | **It grows as on Apple's Dock, but in whole pixel steps so the art stays crisp, and it hops up slightly off the shelf** | Smooth scaling blurs or shimmers pixel art. Stepped growth can look jumpy. A guess, and I would put a "smooth" option in settings so you can compare |
-| Q5 | What counts in the memory number? | **The app plus the helper processes it started, shown like "1.2G", refreshed every 5 seconds, off by default** | Chrome and Slack are mostly helpers, so the app alone would look far too low. A few Apple apps whose helpers are started by the system will read lower than Activity Monitor. Fixing that needs a private API |
-| Q6 | What does "folders" mean? | **Both kinds: app groups you make yourself (like a phone folder), and real Finder folders such as Downloads. App groups first** | You said you want to put these icons in folders, which is the app group kind. Opening one shows a small pixel panel of its apps above the shelf |
-| Q7 | Is there a real settings window? | **Yes, opened from the menu bar item. It edits the same JSON file, so hand editing still works** | Covers icon size, hover growth, pixel size, shelf style, memory number, icon replacements, and launch at login |
-| Q8 | Build order | **M1 as in PROMPT.md but already with the pixel shelf and pixel icons. M2: right-click, Trash, folders, drag to reorder. M3: settings window, memory number, icon replacements. M4: multiple displays, auto-hide, full screen. M5: window previews, badges** | The look comes first because it shapes everything else. Settings comes after folders because you asked for folders "really". Until M3, options are changed in the JSON file |
-| Q9 | What happens to Apple's Dock? | **Leave it alone through M2. After that I offer to set it to auto-hide, with a backup and a tested restore script first** | macOS does not let an app remove Apple's Dock, only hide it. Two docks on screen during M1 and M2 is the cost |
-| Q10 | Menu bar icon | **One Phosphor icon file bundled in the app** | Matches your icon rule. It is a file, not a package dependency |
+None.
 
 ## Decided
 
@@ -29,6 +18,16 @@ Fixed facts: macOS 27.2.1, Apple M1 Pro, Swift 6.4.2, no full Xcode (Swift Packa
 |---|---|---|
 | D1 | Start fresh, do not fork docky. Copy no code from it | 31 Dec 2026 |
 | D2 | Build with Swift Package Manager, since full Xcode is not installed | 31 Dec 2026 |
+| Q1 | How are the pixel icons made? **Automatic: the dock pixelates each app's real icon itself, and you can drop in your own pixel art file to replace any single icon** | 31 Dec 2026 |
+| Q2 | How chunky are the pixels? **Icons drawn on a 32 by 32 grid, adjustable in settings (16, 24, 32, 48)** | 31 Dec 2026 |
+| Q3 | What does the shelf look like? **A dark slate slab with a lighter top face and a thick front edge, drawn in code. Narrower at the back, wider at the front. Light and dark versions** | 31 Dec 2026 |
+| Q4 | What happens when you hover an icon? **It grows as on Apple's Dock, but in whole pixel steps so the art stays crisp, and it hops up slightly off the shelf** | 31 Dec 2026 |
+| Q5 | What counts in the memory number? **The app plus the helper processes it started, shown like "1.2G", refreshed every 5 seconds, off by default** | 31 Dec 2026 |
+| Q6 | What does "folders" mean? **Both kinds: app groups you make yourself (like a phone folder), and real Finder folders such as Downloads. App groups first** | 31 Dec 2026 |
+| Q7 | Is there a real settings window? **Yes, opened from the menu bar item. It edits the same JSON file, so hand editing still works** | 31 Dec 2026 |
+| Q8 | Build order **M1 as in PROMPT.md but already with the pixel shelf and pixel icons. M2: right-click, Trash, folders, drag to reorder. M3: settings window, memory number, icon replacements. M4: multiple displays, auto-hide, full screen. M5: window previews, badges** | 31 Dec 2026 |
+| Q9 | What happens to Apple's Dock? **Leave it alone through M2. After that I offer to set it to auto-hide, with a backup and a tested restore script first** | 31 Dec 2026 |
+| Q10 | Menu bar icon **One Phosphor icon file bundled in the app** | 31 Dec 2026 |
 
 ## The plan
 
