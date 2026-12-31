@@ -1,0 +1,132 @@
+import SwiftUI
+
+/// The General, Appearance and Advanced tabs.
+extension SettingsView {
+    var general: some View {
+        Group {
+            card("Dock") {
+                row("Show dock") { toggle(s.visible) { v in set { $0.visible = v } } }
+                line
+                row("Show on") {
+                    choice([("Main display", "main"), ("All displays", "all")], s.displays) { v in set { $0.displays = v } }
+                }
+                line
+                row("Height from bottom", note: "How far the dock sits above the bottom of the screen.") {
+                    HStack(spacing: 8) {
+                        Slider(value: Binding(get: { s.bottomOffset }, set: { v in set { $0.bottomOffset = v.rounded() } }),
+                               in: 0...Double(Tokens.Shelf.maxBottomOffset))
+                            .frame(width: 180)
+                        Text("\(Int(s.bottomOffset))").monospacedDigit().frame(width: 30, alignment: .trailing)
+                    }
+                }
+                line
+                row("Show Trash") { toggle(s.showTrash) { v in set { $0.showTrash = v } } }
+                line
+                row("Open at login") { toggle(LoginItem.isOn) { v in actions.setLaunchAtLogin(v); ticker.bump() } }
+            }
+            card("Hiding") {
+                row("Hide when not in use", note: "Touch the bottom edge of the screen to bring it back.") {
+                    toggle(s.autoHide) { v in set { $0.autoHide = v } }
+                }
+                line
+                row("Hide and show speed") {
+                    choice(Tokens.Motion.hideSpeeds.map { ($0.name, $0.id) }, s.hideSpeed) { v in set { $0.hideSpeed = v } }
+                }
+            }
+            card("Apple's Dock") {
+                if AppleDockControl.hiddenByUs {
+                    row("Apple's Dock is hidden", note: "Its old settings are saved in a backup.") {
+                        Button("Bring It Back") { actions.restoreAppleDock(); ticker.bump() }
+                    }
+                } else {
+                    row("Apple's Dock is showing",
+                        note: "macOS only lets an app hide it, not remove it. Your current settings are backed up first, and one click brings it back.") {
+                        Button("Hide Apple's Dock") { actions.hideAppleDock(); ticker.bump() }
+                            .buttonStyle(.borderedProminent)
+                    }
+                }
+            }
+        }
+    }
+
+    var appearance: some View {
+        Group {
+            card("Icons") {
+                row("Icon size") {
+                    choice(sizeOptions.map { ("\(Int($0))", $0) }, nearest(s.iconSize, in: sizeOptions)) { v in set { $0.iconSize = v } }
+                }
+                line
+                row("Pixelated icons") { toggle(s.pixelated) { v in set { $0.pixelated = v } } }
+                if s.pixelated {
+                    line
+                    row("Pixel size", note: "How many pixels each icon is drawn with. Fewer is chunkier.") {
+                        choice(Tokens.Icon.allowedGrids.map { ("\($0)", $0) }, s.pixelGrid) { v in set { $0.pixelGrid = v } }
+                    }
+                }
+                line
+                row("Black and white icons") { toggle(s.monochrome) { v in set { $0.monochrome = v } } }
+                line
+                row("Memory numbers", note: "A small figure under each open app, refreshed every \(Int(Tokens.Memory.refresh)) seconds. Custom Dock itself is using \(DockModel.short(model.ownMemory)).") {
+                    toggle(s.showMemory) { v in set { $0.showMemory = v } }
+                }
+            }
+            card("Hover") {
+                row("Growth") {
+                    choice([("Off", 1.0), ("Small", 1.35), ("Medium", 1.7), ("Large", 2.0)],
+                           nearest(s.magnification, in: [1.0, 1.35, 1.7, 2.0])) { v in set { $0.magnification = v } }
+                }
+                line
+                row("Motion", note: "Stepped keeps every pixel crisp but moves in jumps.") {
+                    choice([("Smooth", "smooth"), ("Stepped", "stepped")], s.hoverStyle) { v in set { $0.hoverStyle = v } }
+                }
+            }
+            card("Shelf colours") {
+                block {
+                    FlowLayout(spacing: 8) {
+                        ForEach(Palette.all, id: \.id) { p in swatch(p) }
+                    }
+                }
+            }
+        }
+    }
+
+    var advanced: some View {
+        card("Windows and badges") {
+            row("Window previews on hover", note: !s.windowPreviews ? "Needs Screen Recording. An explanation shows first."
+                : Permissions.screenRecording ? "Screen Recording is allowed."
+                : "Waiting for Screen Recording in System Settings, Privacy and Security. Custom Dock may need a restart after you allow it.") {
+                toggle(s.windowPreviews) { v in actions.setPreviews(v); ticker.bump() }
+            }
+            line
+            row("Notification badges", note: !s.badges ? "Needs Accessibility. An explanation shows first."
+                : Permissions.accessibility ? "Accessibility is allowed. Right-click menus also list each app's windows."
+                : "Waiting for Accessibility in System Settings, Privacy and Security.") {
+                toggle(s.badges) { v in actions.setBadges(v); ticker.bump() }
+            }
+        }
+    }
+
+    private var sizeOptions: [Double] {
+        let step = Double(s.pixelGrid) / 2
+        return stride(from: step, through: 96, by: step).filter { $0 >= 24 }
+    }
+
+    private func swatch(_ p: Palette) -> some View {
+        let c = ShelfColors.resolve(style: p.id, dark: scheme == .dark)
+        let selected = s.shelfStyle == p.id
+        return Button { set { $0.shelfStyle = p.id } } label: {
+            VStack(spacing: 0) {
+                Rectangle().fill(c.top.color).frame(height: 14)
+                Rectangle().fill(c.lip.color).frame(height: 3)
+                Rectangle().fill(c.front.color).frame(height: 9)
+            }
+            .frame(width: 44)
+            .clipShape(RoundedRectangle(cornerRadius: 5))
+            .padding(3)
+            .overlay(RoundedRectangle(cornerRadius: 7).stroke(Color.accentColor, lineWidth: selected ? 2 : 0))
+        }
+        .buttonStyle(.plain)
+        .help(p.name)
+        .accessibilityLabel(p.name)
+    }
+}

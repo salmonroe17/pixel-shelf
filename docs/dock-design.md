@@ -1,6 +1,6 @@
 # Custom Dock design
 
-**Status:** 31 Dec 2026. M1 to M6 are built. 0 questions open. Pointer actions, the feel of the motion and the two permission features still need a hand test, see test-checklist.md.
+**Status:** 31 Dec 2026. M1 to M7 are built. 0 questions open. Pointer actions, the feel of the motion and the two permission features still need a hand test, see test-checklist.md.
 
 ## Summary
 
@@ -34,6 +34,7 @@ None.
 | D5 | Hover in whole pixel steps felt janky. **Smooth motion is the default everywhere.** Stepped hover stays as a choice in Settings. This replaces the default in Q4 | 31 Dec 2026 |
 | D6 | A folder is one tile with its own icon. Clicking it opens a drawer that rises from the dock, with a dot and the memory number on apps that are open | 31 Dec 2026 |
 | D7 | The menu bar item holds quick toggles. The settings window is pixel themed throughout | 31 Dec 2026 |
+| D9 | The settings window is plain, not pixel themed: tabs along the top and the system's own switches, sliders and buttons. This replaces the settings half of D7. The dock itself keeps its look | 31 Dec 2026 |
 | D8 | Icons can be restyled without drawing anything: tinted, two letters, or two letters with a small icon, in an automatic or chosen colour, for all apps or one | 31 Dec 2026 |
 
 ## Shared assets from Pixel Type
@@ -118,6 +119,19 @@ Asked for on 31 Dec 2026 after M1 to M5 were running.
 | Icon styles: original, tinted, letters, letters and icon. Colour automatic or one of 13. For all apps, or per app from Settings or the right-click menu | Done, checked in pictures and self-checks |
 
 Why hover was janky before: growth snapped to whole pixel steps, the timer was not tied to the screen's refresh, and the edge of the hover zone sat at the resting icon height, so leaving a grown icon by its top flickered. All three are changed.
+
+### M7: simple tabbed settings, drag into folders, hide speed (done)
+
+Asked for on 31 Dec 2026.
+
+| Step | Status |
+|---|---|
+| Settings rebuilt with five tabs (General, Appearance, Folders, Icons, Advanced) and plain system controls | Done, every tab checked in pictures. Clicking needs a hand test |
+| Folders tab: New Folder, drag apps between "On the dock" and any folder, Change Icon, Rename, Delete | Done. Folder logic self-checked, dragging needs a hand test |
+| On the dock: drag an app onto a folder tile to put it in | Done. Needs a hand test |
+| An emptied folder stays until it is deleted | Done, self-checked |
+| Hide and show speed: Slow, Normal, Fast, Instant | Done. Needs a hand test |
+| Hide Apple's Dock is a marked button on the General tab and an item in the menu bar menu | Done. Never run by Claude, it is yours to click |
 
 ### How it differs from the plan above
 

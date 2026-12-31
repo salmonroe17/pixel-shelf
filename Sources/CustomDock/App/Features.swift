@@ -129,6 +129,10 @@ extension DockCoordinator {
             toggle("Memory Numbers", s.showMemory) { $0.showMemory.toggle() },
             toggle("Pixelated Icons", s.pixelated) { $0.pixelated.toggle() },
             toggle("Black and White Icons", s.monochrome) { $0.monochrome.toggle() },
+            .separator(),
+            AppleDockControl.hiddenByUs
+                ? ActionItem("Bring Apple's Dock Back") { [weak self] in self?.restoreAppleDock() }
+                : ActionItem("Hide Apple's Dock") { [weak self] in self?.hideAppleDock() },
         ]
     }
 
@@ -203,6 +207,14 @@ extension DockCoordinator {
         actions.chooseFolderIcon = { [weak self] in self?.chooseIcon(named: $0) }
         actions.resetFolderIcon = { [weak self] in self?.resetIcon(named: $0) }
         actions.newFolder = { [weak self] in self?.newFolder() }
+        actions.moveApp = { [weak self] path, folder in
+            guard let self, path.hasSuffix(".app") else { return }
+            if let folder {
+                self.store.add(path, toGroup: folder)
+            } else if let old = self.store.group(containing: path) {
+                self.store.remove(path, fromGroup: old.id)
+            }
+        }
         actions.editIcon = { [weak self] name, change in self?.store.editIcon(named: name, change) }
         actions.setLetters = { [weak self] in self?.setLetters(named: $0) }
         actions.renameFolder = { [weak self] in self?.renameFolder($0) }
@@ -233,7 +245,7 @@ extension DockCoordinator {
         return actions
     }
 
-    private func hideAppleDock() {
+    func hideAppleDock() {
         let text = "Custom Dock will save a backup of every Apple Dock setting, then set Apple's Dock to hide itself. "
             + "Bring it back any time with the button in Settings, or by running scripts/restore-apple-dock.sh."
         guard Prompt.confirm(title: "Hide Apple's Dock?", message: text, button: "Hide Apple's Dock") else { return }
@@ -243,7 +255,7 @@ extension DockCoordinator {
         repositionSoon()
     }
 
-    private func restoreAppleDock() {
+    func restoreAppleDock() {
         if let problem = AppleDockControl.restore(backupsDir: store.backupsDir) {
             Automation.report("Apple's Dock could not be restored", problem)
         }

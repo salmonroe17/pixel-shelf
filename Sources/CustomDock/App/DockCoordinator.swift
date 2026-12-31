@@ -186,6 +186,10 @@ final class DockCoordinator: DockActions {
         store.applyOrder(tileIDs: order.map(\.id), newPin: newPin)
     }
 
+    func drop(_ tile: Tile, intoFolder id: String) {
+        if let path = tile.path { store.add(path, toGroup: id) }
+    }
+
     func removeFromDock(_ tile: Tile) {
         switch tile.kind {
         case .app: if tile.pinned { store.removeItem(id: tile.id) }

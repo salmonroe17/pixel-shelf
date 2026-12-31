@@ -68,6 +68,8 @@ struct DockSettings: Codable, Equatable {
     /// The icon style and colour used for every app that has no style of its own.
     var iconStyle: String = "original"
     var iconColor: String = "auto"
+    /// "slow", "normal", "fast" or "instant".
+    var hideSpeed: String = "normal"
 
     init() {}
 
@@ -92,6 +94,8 @@ struct DockSettings: Codable, Equatable {
         iconStyle = try c.decodeIfPresent(String.self, forKey: .iconStyle) ?? d.iconStyle
         iconColor = try c.decodeIfPresent(String.self, forKey: .iconColor) ?? d.iconColor
         if !IconStyle.styles.contains(iconStyle) { iconStyle = d.iconStyle }
+        hideSpeed = try c.decodeIfPresent(String.self, forKey: .hideSpeed) ?? d.hideSpeed
+        if !Tokens.Motion.hideSpeeds.contains(where: { $0.id == hideSpeed }) { hideSpeed = d.hideSpeed }
         if !Tokens.Icon.allowedGrids.contains(pixelGrid) { pixelGrid = d.pixelGrid }
         magnification = min(max(magnification, 1), 2.5)
         iconSize = min(max(iconSize, 24), 96)

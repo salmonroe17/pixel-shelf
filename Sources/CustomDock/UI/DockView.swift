@@ -71,6 +71,11 @@ struct DockRenderer {
                 let k = 1 - Tokens.Motion.pressShrink * panel.press
                 rect = CGRect(x: rect.midX - rect.width * k / 2, y: rect.maxY - rect.height * k, width: rect.width * k, height: rect.height * k)
             }
+            if panel.drag?.intoID == tile.id {
+                // The folder swells to show the app will land in it.
+                let k = 1 + Tokens.Motion.dropGrow
+                rect = CGRect(x: rect.midX - rect.width * k / 2, y: rect.maxY - rect.height * k, width: rect.width * k, height: rect.height * k)
+            }
             drawIcon(&ctx, tile: tile, rect: rect, maxSide: m.maxIcon, colors: colors)
             if let badge = badge(for: tile) { drawBadge(&ctx, text: badge, iconRect: rect) }
         }
@@ -78,7 +83,7 @@ struct DockRenderer {
         if let (tile, slot) = dragged, let drag = panel.drag {
             let rect = CGRect(x: drag.point.x - slot.size / 2, y: drag.point.y - slot.size / 2,
                               width: slot.size, height: slot.size)
-            ctx.opacity = drag.toIndex == nil ? 0.5 : 1
+            ctx.opacity = drag.toIndex == nil || drag.intoID != nil ? 0.5 : 1
             drawIcon(&ctx, tile: tile, rect: rect, maxSide: m.maxIcon, colors: colors)
             ctx.opacity = 1
         } else if let id = panel.labelID, panel.labelAlpha > 0,

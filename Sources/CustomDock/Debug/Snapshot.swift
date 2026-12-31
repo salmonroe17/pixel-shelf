@@ -74,13 +74,23 @@ enum Snapshot {
         }
         if arguments.contains("--settings") {
             _ = Phosphor.registered
-            let settings = ImageRenderer(content: SettingsView(store: store, model: model, actions: SettingsActions(), ticker: SettingsTicker())
-                .content.frame(width: Tokens.Settings.width)
-                .environment(\.colorScheme, dark ? .dark : .light))
-            settings.scale = 2
-            if let image = settings.cgImage {
-                try? NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])?
-                    .write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-settings.png")))
+            // The window uses the system's own controls, which only draw inside a real window. It is never shown.
+            _ = NSApplication.shared
+            let ticker = SettingsTicker()
+            for tab in SettingsTab.allCases {
+                ticker.tab = tab
+                let view = SettingsView(store: store, model: model, actions: SettingsActions(), ticker: ticker)
+                let host = NSHostingView(rootView: view.environment(\.colorScheme, dark ? .dark : .light))
+                let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: Tokens.Settings.width, height: Tokens.Settings.height),
+                                      styleMask: [.titled], backing: .buffered, defer: false)
+                window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+                window.contentView = host
+                host.layoutSubtreeIfNeeded()
+                RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+                guard let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { continue }
+                host.cacheDisplay(in: host.bounds, to: rep)
+                try? rep.representation(using: .png, properties: [:])?
+                    .write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-settings-\(tab.rawValue.lowercased()).png")))
             }
         }
         guard let image = renderer.cgImage else { print("snapshot failed"); return }

@@ -137,7 +137,11 @@ final class DockPanelController: NSObject {
         updateSlide(ease: { ease($0, to: $1, rate: Tokens.Motion.slideRate, snap: 0.3) })
 
         if hideOffset != hideTarget {
-            hideOffset = ease(hideOffset, to: hideTarget, rate: Tokens.Motion.hideRate, snap: 0.5)
+            if let rate = Tokens.Motion.hideRates[model.settings.hideSpeed] {
+                hideOffset = ease(hideOffset, to: hideTarget, rate: rate, snap: 0.5)
+            } else {
+                hideOffset = hideTarget
+            }
             reposition()
         } else {
             state.changed()
@@ -281,7 +285,14 @@ final class DockPanelController: NSObject {
         var index: Int? = min(max(rest.insertionIndex(at: point.x), range.lowerBound), range.upperBound)
         let removable = tile.kind == .folder || (tile.kind == .app && tile.pinned)
         if removable, point.y < m.footY - m.maxIcon - Tokens.Tile.dragOutDistance { index = nil }
-        state.drag = DragState(tileID: tile.id, point: point, toIndex: index)
+        // Held over the middle of a folder tile: the app will go into it, and nothing shuffles meanwhile.
+        var into: String?
+        if tile.kind == .app, index != nil, let slot = rest.slot(at: point.x), others[slot.index].kind == .group,
+           abs(point.x - slot.midX) < slot.size * 0.32 {
+            into = others[slot.index].id
+            index = state.drag?.toIndex ?? model.tiles.firstIndex { $0.id == tile.id }
+        }
+        state.drag = DragState(tileID: tile.id, point: point, toIndex: index, intoID: into)
         animate()
     }
 
@@ -290,6 +301,10 @@ final class DockPanelController: NSObject {
         if let drag = state.drag, let tile = model.tiles.first(where: { $0.id == drag.tileID }) {
             let order = drag.toIndex == nil ? nil : state.arranged(model.tiles)
             state.drag = nil
+            if let into = drag.intoID {
+                actions?.drop(tile, intoFolder: into)
+                return
+            }
             actions?.finishDrag(of: tile, order: order)
             return
         }
@@ -336,6 +351,7 @@ protocol DockActions: AnyObject {
     func activate(_ tile: Tile, from controller: DockPanelController)
     func menu(for tile: Tile, from controller: DockPanelController) -> NSMenu?
     func finishDrag(of tile: Tile, order: [Tile]?)
+    func drop(_ tile: Tile, intoFolder id: String)
     func dragOperation(for files: [URL], on tile: Tile?) -> NSDragOperation
     func drop(_ files: [URL], on tile: Tile?, tileIndex: Int) -> Bool
 }

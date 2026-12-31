@@ -48,10 +48,18 @@ Start the dock with `scripts/run.sh`. It sits above Apple's Dock until Apple's D
 
 28. Menu bar item: Show Dock, Hide When Not in Use, Memory Numbers, Pixelated Icons and Black and White Icons each toggle at once, with a tick when on. All Settings opens the window.
 29. Show Dock off: the dock slides away and the bottom edge does not bring it back. On: it slides up again.
-30. Settings, Behaviour, Height from bottom: drag the slider. The dock rises and falls with it.
+30. Settings, General, Height from bottom: drag the slider. The dock rises and falls with it.
 31. Hover along the dock, fast and slow, and leave by the top of a grown icon. Growth is smooth, with no flicker or jumps. Hold the mouse down on an icon: it shrinks a little and springs back. Launch an app that is not open: its icon hops.
-32. Settings, Folders: New folder, Add app a few times, set an Icon from a PNG, Rename. On the dock, click the folder: a drawer rises from behind the shelf. Open apps have a dot, and with memory numbers on, a number beside it. The folder tile shows the folder's total.
+32. With a folder made (see 36), on the dock, click the folder: a drawer rises from behind the shelf. Open apps have a dot, and with memory numbers on, a number beside it. The folder tile shows the folder's total.
 33. Settings, Icons: choose Letters and icon for all apps, then a colour, then Original again. Open Style on one app and give it its own style, colour and letters. The same choices are under Icon in the right-click menu.
-34. Turn Pixelated icons off and Black and white icons on. Icons turn smooth and grey.
+34. Settings, Appearance: turn Pixelated icons off and Black and white icons on. Icons turn smooth and grey.
+
+## M7
+
+35. Settings has five tabs along the top. Every switch, slider and button on each tab does what its label says, and nothing is cut off.
+36. Folders tab: New Folder, then drag apps from "On the dock" into it. Each one leaves the dock. Drag one back, or click its x. Change Icon, Rename and Delete work. Delete puts the apps back.
+37. On the dock: drag an app onto a folder tile. The folder swells, and letting go puts the app inside.
+38. General tab: with Hide when not in use on, try Slow, Fast and Instant.
+39. General tab or the menu bar menu: Hide Apple's Dock. Confirm, and only Custom Dock is left. Bring It Back restores it.
 
 Note: every rebuild changes the app's signature, so macOS asks for the M5 permissions again after one.

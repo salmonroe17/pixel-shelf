@@ -5,6 +5,8 @@ struct DragState: Equatable {
     var point: CGPoint
     /// Where the tile would land in the row, or nil while it is pulled off the dock.
     var toIndex: Int?
+    /// The folder tile the dragged app is held over. Letting go puts the app in it.
+    var intoID: String?
 }
 
 /// What one dock window is doing right now: pointer, hover strength, presses, drags.

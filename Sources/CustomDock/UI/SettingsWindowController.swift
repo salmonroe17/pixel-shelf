@@ -14,7 +14,7 @@ final class SettingsWindowController {
             w.title = "Custom Dock Settings"
             w.isReleasedWhenClosed = false
             w.contentView = NSHostingView(rootView: makeView())
-            w.contentMinSize = NSSize(width: Tokens.Settings.width, height: 360)
+            w.contentMinSize = NSSize(width: Tokens.Settings.width, height: 420)
             w.center()
             window = w
         }

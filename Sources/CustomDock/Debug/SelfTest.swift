@@ -102,6 +102,21 @@ enum SelfTest {
         state.bounces["a"] = 100
         check(state.bounceLift("a", now: 100.2) > 10 && state.bounceLift("a", now: 102) == 0, "a launching icon hops, then rests")
 
+        store.createEmptyGroup(named: "Drop")
+        if let drop = store.groups.first(where: { $0.name == "Drop" }) {
+            store.add("/Applications/Safari.app", toGroup: drop.id)
+            check(store.group(containing: "/Applications/Safari.app")?.id == drop.id
+                  && !store.config.items.contains { $0.kind == .app && $0.path == "/Applications/Safari.app" },
+                  "an app dropped into a folder leaves the dock")
+            store.remove("/Applications/Safari.app", fromGroup: drop.id)
+            check(store.groups.contains { $0.id == drop.id } && store.config.items.contains { $0.path == "/Applications/Safari.app" },
+                  "taking the last app out keeps the empty folder")
+            store.ungroup(id: drop.id)
+        } else {
+            check(false, "an empty folder can be made")
+        }
+        check(DockSettings().hideSpeed == "normal" && Tokens.Motion.hideRates["instant"] == nil, "hide speed starts at normal, instant has no easing")
+
         check(PixelFont.gummy.clean("Café! 2") == "Cafe! 2", "labels drop accents")
 
         print(failures == 0 ? "All checks passed" : "\(failures) checks failed")

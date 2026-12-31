@@ -62,7 +62,11 @@ enum Tokens {
         static let hoverRate: Double = 16
         static let pressRate: Double = 30
         static let labelRate: Double = 14
-        static let hideRate: Double = 12
+        /// How quickly the dock slides away and back, by the name of the speed setting.
+        static let hideRates: [String: Double] = ["slow": 5, "normal": 12, "fast": 26]
+        static let hideSpeeds: [(name: String, id: String)] = [("Slow", "slow"), ("Normal", "normal"), ("Fast", "fast"), ("Instant", "instant")]
+        /// How much a folder tile grows while an app is held over it.
+        static let dropGrow: CGFloat = 0.18
         static let slideRate: Double = 18
         /// How much a pressed icon shrinks.
         static let pressShrink: CGFloat = 0.1
@@ -106,18 +110,18 @@ enum Tokens {
     }
 
     enum Settings {
-        static let width: CGFloat = 520
-        static let height: CGFloat = 640
-        static let rowSpacing: CGFloat = 10
-        static let sectionSpacing: CGFloat = 22
-        static let chipPadX: CGFloat = 10
-        static let chipPadY: CGFloat = 6
-        static let border: CGFloat = 2
-        static let headingPx: CGFloat = 2
-        static let notePx: CGFloat = 1
-        static let sliderHeight: CGFloat = 18
-        static let sliderWidth: CGFloat = 170
-        static let colorSwatch: CGFloat = 20
+        static let width: CGFloat = 600
+        static let height: CGFloat = 620
+        static let pad: CGFloat = 20
+        static let rowPadY: CGFloat = 9
+        static let rowPadX: CGFloat = 14
+        static let cardRadius: CGFloat = 10
+        static let cardSpacing: CGFloat = 16
+        static let tabIcon: CGFloat = 20
+        static let tabWidth: CGFloat = 92
+        static let colorSwatch: CGFloat = 22
+        static let controlWidth: CGFloat = 260
+        static let appChipIcon: CGFloat = 22
     }
 
     enum Memory {

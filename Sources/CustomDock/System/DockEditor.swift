@@ -60,14 +60,18 @@ extension ConfigStore {
         }
     }
 
-    /// Takes an app out of its group and pins it right after the group.
+    /// Takes an app out of its folder and pins it right after the folder. An emptied folder stays until it is deleted.
     func remove(_ path: String, fromGroup id: String) {
         update { c in
             guard let i = c.items.firstIndex(where: { $0.id == id }) else { return }
             c.items[i].apps?.removeAll { $0 == path }
             c.items.insert(DockItem(kind: .app, path: path), at: i + 1)
-            if c.items[i].apps?.isEmpty ?? true { c.items.remove(at: i) }
         }
+    }
+
+    /// The folder an app is in, if any.
+    func group(containing path: String) -> DockItem? {
+        groups.first { $0.apps?.contains(path) == true }
     }
 
     func renameGroup(id: String, to name: String) {
