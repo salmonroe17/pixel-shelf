@@ -6,16 +6,18 @@ struct DockView: View {
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        // Four layers, back to front: the shelf, effects behind the icons, the icons, effects in front of them.
+        // Back to front: the shelf, scenery and motion behind the icons, the icons, scenery and motion in front of them.
         ZStack {
             Canvas(rendersAsynchronously: false) { ctx, _ in
                 DockRenderer(model: model, panel: panel, dark: scheme == .dark, shelfOnly: true).draw(&ctx)
             }
-            EffectLayer(model: model, panel: panel, front: false)
+            EffectLayer(model: model, panel: panel, front: false, moving: false)
+            EffectLayer(model: model, panel: panel, front: false, moving: true)
             Canvas(rendersAsynchronously: false) { ctx, _ in
                 DockRenderer(model: model, panel: panel, dark: scheme == .dark).draw(&ctx)
             }
-            EffectLayer(model: model, panel: panel, front: true)
+            EffectLayer(model: model, panel: panel, front: true, moving: false)
+            EffectLayer(model: model, panel: panel, front: true, moving: true)
         }
     }
 }

@@ -20,7 +20,16 @@ enum Designs {
         DockDesign(id: "stpatricks", name: "St Patrick's Day", colors: ["#0e3b1e", "#ffcf40", "#6fd62a", "#eaffd0", "#1f7a3a", "#06200f", "#06200f"], effect: "stpatricks"),
         DockDesign(id: "easter", name: "Easter", colors: ["#6a5aa8", "#fff2a8", "#a8e6cf", "#ffffff", "#b9a6ea", "#3b3168", "#3b3168"], effect: "easter"),
         DockDesign(id: "halloween", name: "Halloween", colors: ["#1a0f2b", "#ff8a1f", "#9b5de5", "#ffe08a", "#3a2459", "#0a0612", "#0a0612"], effect: "halloween"),
-        DockDesign(id: "christmas", name: "Christmas", colors: ["#5a0f14", "#ffd24a", "#2f8f4e", "#ffffff", "#1f6b3a", "#2b0709", "#2b0709"], effect: "christmas"),
+        DockDesign(id: "christmas", name: "Christmas", colors: ["#14213d", "#ffd98a", "#8a6a3a", "#fff3d0", "#2a3f6b", "#0a1020", "#0a1020"], effect: "christmas"),
+        DockDesign(id: "lunarnewyear", name: "Lunar New Year", colors: ["#5a0a0a", "#ffd24a", "#e8362a", "#fff0b0", "#a81c1c", "#2b0404", "#2b0404"], effect: "lunarnewyear"),
+        DockDesign(id: "earthday", name: "Earth Day", colors: ["#1f5a3a", "#9fe8ff", "#6fd04a", "#eaffd0", "#3f9f5a", "#0e2f1e", "#0e2f1e"], effect: "earthday"),
+        DockDesign(id: "mothersday", name: "Mother's Day", colors: ["#7a3a5a", "#ffe3ee", "#ffb7d5", "#ffffff", "#d97fa8", "#3d1a2c", "#3d1a2c"], effect: "mothersday"),
+        DockDesign(id: "canadaday", name: "Canada Day", colors: ["#7a1410", "#ffffff", "#e8362a", "#ffffff", "#c0241c", "#3d0a08", "#3d0a08"], effect: "canadaday"),
+        DockDesign(id: "independence", name: "Independence Day", colors: ["#14213d", "#ffffff", "#e8362a", "#ffffff", "#2a4a8a", "#0a1020", "#0a1020"], effect: "independence"),
+        DockDesign(id: "thanksgiving", name: "Thanksgiving", colors: ["#4a2a10", "#ffd98a", "#d9822b", "#fff0d0", "#8a5a2b", "#241408", "#241408"], effect: "thanksgiving"),
+        DockDesign(id: "remembrance", name: "Remembrance Day", colors: ["#2a3a2a", "#e8362a", "#6a8a5a", "#f2f2e6", "#4a5f44", "#141c14", "#141c14"], effect: "remembrance"),
+        DockDesign(id: "diwali", name: "Diwali", colors: ["#2a0f45", "#ffd24a", "#ff5fa8", "#fff0c0", "#5a2f96", "#120720", "#120720"], effect: "diwali"),
+        DockDesign(id: "hanukkah", name: "Hanukkah", colors: ["#0f2a5a", "#dff3ff", "#4fa3ff", "#ffffff", "#2a5aa8", "#06142e", "#06142e"], effect: "hanukkah"),
         DockDesign(id: "birthday", name: "Birthday", colors: ["#3b2a7a", "#ff8fd0", "#6fe0ff", "#fff6a8", "#7a5bd6", "#1b1240", "#1b1240"], effect: "birthday"),
         DockDesign(id: "anniversary", name: "Anniversary", colors: ["#3a0f1c", "#ffd9a0", "#e8a0b0", "#fff3e0", "#8a2f45", "#1c070e", "#1c070e"], effect: "anniversary"),
     ]
@@ -56,8 +65,9 @@ enum DesignCalendar {
         if !birthday.isEmpty, today == birthday { return "birthday" }
         if !anniversary.isEmpty, today == anniversary { return "anniversary" }
         if (month == 12 && day >= 30) || (month == 1 && day <= 2) { return "newyear" }
-        if month == 12 && day <= 26 { return "christmas" }
-        if month == 10 && day >= 24 { return "halloween" }
+        // Days that move with the moon come from a short table. Outside its years they are skipped.
+        if let d = lunarNewYear[year], month == d.0, (d.1...(d.1 + 2)).contains(day) { return "lunarnewyear" }
+        if let d = diwali[year], month == d.0, day == d.1 { return "diwali" }
         if month == 2 && (10...14).contains(day) { return "valentines" }
         if month == 3 && (14...17).contains(day) { return "stpatricks" }
         // Good Friday to Easter Monday.
@@ -67,12 +77,35 @@ enum DesignCalendar {
            let offset = calendar.dateComponents([.day], from: easterDay, to: here).day, (-2...1).contains(offset) {
             return "easter"
         }
+        if month == 4 && day == 22 { return "earthday" }
+        if month == 5 && day == nth(2, weekday: 1, month: 5, year: year, calendar: calendar) { return "mothersday" }
+        if month == 7 && day == 1 { return "canadaday" }
+        if month == 7 && day == 4 { return "independence" }
+        // Thanksgiving twice: Canada's on the second Monday of October, the United States' on the fourth Thursday of November.
+        let canadian = nth(2, weekday: 2, month: 10, year: year, calendar: calendar)
+        if month == 10 && (canadian - 2...canadian).contains(day) { return "thanksgiving" }
+        let american = nth(4, weekday: 5, month: 11, year: year, calendar: calendar)
+        if month == 11 && (american...american + 1).contains(day) { return "thanksgiving" }
+        if month == 10 && day >= 24 { return "halloween" }
+        if month == 11 && day == 11 { return "remembrance" }
+        if month == 12 && day <= 26 { return "christmas" }
         switch month {
         case 3...5: return "spring"
         case 6...8: return "summer"
         case 9...11: return "autumn"
         default: return "winter"
         }
+    }
+
+    /// The first day of Lunar New Year and the main day of Diwali, as month and day, by year.
+    static let lunarNewYear: [Int: (Int, Int)] = [2027: (2, 6), 2028: (1, 26), 2029: (2, 13), 2030: (2, 3), 2031: (1, 23), 2032: (2, 11)]
+    static let diwali: [Int: (Int, Int)] = [2027: (10, 29), 2028: (10, 17), 2029: (11, 5), 2030: (10, 26)]
+
+    /// The day of the month of the nth given weekday (1 is Sunday) in a month.
+    static func nth(_ n: Int, weekday: Int, month: Int, year: Int, calendar: Calendar) -> Int {
+        guard let first = calendar.date(from: DateComponents(year: year, month: month, day: 1)) else { return 0 }
+        let firstWeekday = calendar.component(.weekday, from: first)
+        return 1 + (weekday - firstWeekday + 7) % 7 + (n - 1) * 7
     }
 
     /// Easter Sunday in the Western calendar, by the usual arithmetic.

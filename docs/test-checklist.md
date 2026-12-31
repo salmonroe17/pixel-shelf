@@ -85,3 +85,7 @@ Note: every rebuild changes the app's signature, so macOS asks for the M5 permis
 52. Turn Show the name above the icon off and on. When on, sweep quickly along the dock: the name keeps up with the pointer.
 53. Right-click an open app: Quit and Force Quit are both there. Force Quit asks first.
 54. Folders tab: Auto Arrange. Folders such as Design and Chat appear with letters and a colour, Finder stays on the dock, and nothing changes on the real dock until Apply. Discard undoes it.
+55. Pick each season in Appearance and watch it on the real dock: trees stand behind the icons, small things in front never hide a running dot, and the motion is smooth.
+56. Spring: wait for the shower (about every half minute). Summer: the crab walks the front edge and the water moves at both ends.
+57. Christmas: the star glows over the stable and the three wise men stand near the right end. Halloween: only pumpkins, bats, a moon and leaves.
+58. Turn on Change with the date and check the picked design against today's date.

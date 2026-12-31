@@ -1,20 +1,8 @@
 # Pixel Shelf
 
-**Ever wondered which app is slowing your Mac down? Is your Dock one long row of icons you have stopped reading?**
+**Is your Dock one long row of icons you have stopped reading? Ever wondered which app is slowing your Mac down?**
 
-Pixel Shelf is a replacement for the Dock on your Mac, drawn as a small pixel art shelf that your apps stand on. You open, switch and quit apps from it as usual, and it also shows how much memory each open app is using.
-
-## <img src="docs/images/icons/memory.svg" width="32" align="absmiddle" alt=""> See what every app is using
-
-A small number sits under each open app: the memory it is using right now. You can tell at a glance which app to close when your Mac feels slow.
-
-![Close-up of the shelf. Open apps have a small number under them, most in yellow and one, at 1.3G, in red](docs/images/memory.png)
-
-- Green means kilobytes, yellow means megabytes, red means gigabytes. Red is the one to look at.
-- The numbers refresh every 5 seconds.
-- A folder shows the total for the apps inside it, and each app in the folder's drawer shows its own.
-- The number at the far right is what Pixel Shelf itself uses.
-- You can pick other colours, or turn the numbers off.
+Pixel Shelf is a replacement for the Dock on your Mac, drawn as a small pixel art shelf that your apps stand on. You open, switch and quit apps from it as usual, and you can sort them into folders, see the memory each one uses, restyle their icons and dress the shelf for the season.
 
 ## <img src="docs/images/icons/folders.svg" width="32" align="absmiddle" alt=""> Tidy a crowded Dock into folders
 
@@ -31,15 +19,41 @@ A folder is one tile on the shelf. Click it and a drawer opens with the apps ins
 - Drag apps between folders in Settings, or drop an app onto a folder on the shelf itself.
 - Rename a folder, or give it any picture as its icon.
 
-## <img src="docs/images/icons/snowflake.svg" width="32" align="absmiddle" alt=""> Change the look with the seasons
+## <img src="docs/images/icons/memory.svg" width="32" align="absmiddle" alt=""> See what every app is using
 
-The shelf comes in 48 colour schemes. Twelve of them are designs for a season or a day, each with a small moving scene: snow and a snowball fight in winter, fireworks at New Year, a cake with flickering candles on your birthday.
+A small number sits under each open app: the memory it is using right now. You can tell at a glance which app to close when your Mac feels slow.
 
-![Four shelves stacked: winter with falling snow and a child throwing a snowball, Christmas with a tree and a string of lights, Halloween with a pumpkin and bats, and a birthday shelf with balloons and confetti](docs/images/designs.png)
+![Close-up of the shelf. Open apps have a small number under them, most in yellow and one, at 1.3G, in red](docs/images/memory.png)
 
-- Turn on **Change with the date** and the shelf picks the design itself: the season, or a holiday when one comes.
-- Add your birthday and anniversary, and those days get their own design.
-- Some of each scene is drawn behind your icons and some in front.
+- Green means kilobytes, yellow means megabytes, red means gigabytes. Red is the one to look at.
+- The numbers refresh every 5 seconds.
+- A folder shows the total for the apps inside it, and each app in the folder's drawer shows its own.
+- The number at the far right is what Pixel Shelf itself uses.
+- You can pick other colours, or turn the numbers off.
+
+## <img src="docs/images/icons/palette.svg" width="32" align="absmiddle" alt=""> Make the icons your own
+
+Every icon on the shelf can change its look, all at once or one app at a time.
+
+![Four shelves with the same apps: as pixel art, in black and white, tinted pink, and as two letters on a colour, such as GC for Google Chrome](docs/images/icons.png)
+
+- Show icons as pixel art or smooth, in colour or in black and white.
+- Tint them all one colour, or turn each into two letters on a coloured tile.
+- Replace any app's icon with a picture of your own.
+- Give one app a different style from the rest.
+
+## <img src="docs/images/icons/snowflake.svg" width="32" align="absmiddle" alt=""> Dress the shelf for the season
+
+The shelf comes in 57 colour schemes. Twenty-one of them are designs for a season or a day, each a small pixel art scene that moves.
+
+![Four shelves stacked. Winter: snowy pines and bare trees behind the icons, snow drifts in front, heavy snowfall and a child throwing a snowball. Spring: trees in blossom, flowers along the front, falling petals. Summer: palm trees, a strip of sea, a beach umbrella with a chair and a crab on the sand. Autumn: orange and red trees, piles of leaves and leaves falling](docs/images/seasons.png)
+
+![Four more shelves. Christmas: a stable with the manger under a bright star, a shepherd with two sheep, snowy pines. Easter: painted eggs among flowers and two white rabbits. Halloween: a full moon, bats, bare trees and carved pumpkins. Lunar New Year: a string of red lanterns and fireworks](docs/images/designs.png)
+
+- Winter has pines and deep snow, spring has blossom and a passing shower, summer is a beach, autumn is full of leaves.
+- Trees and plants stand behind your icons. Small things such as flowers, pumpkins and a wandering crab sit in front.
+- Days with their own design: New Year, Lunar New Year, Valentine's Day, St Patrick's Day, Easter, Earth Day, Mother's Day, Canada Day, Independence Day, Thanksgiving, Halloween, Remembrance Day, Diwali, Hanukkah and Christmas.
+- Turn on **Change with the date** and the shelf picks the design itself. Add your birthday and anniversary, and those days get their own.
 - Turn the moving scenes off and keep the colours, if you prefer a still shelf.
 
 ## One click away
@@ -50,11 +64,11 @@ Click the Pixel Shelf icon in the menu bar and choose **All Settings**. These ar
 
 | Button | What it's for | How it helps |
 | :-: | --- | --- |
-| <img src="docs/images/icons/memory.svg" width="40" alt=""> | **Memory numbers** | Shows what each open app is using, so you know which one to close. |
 | <img src="docs/images/icons/magic-wand.svg" width="40" alt=""> | **Auto Arrange** | Sorts the apps on your shelf into named, coloured folders. |
+| <img src="docs/images/icons/memory.svg" width="40" alt=""> | **Memory numbers** | Shows what each open app is using, so you know which one to close. |
+| <img src="docs/images/icons/palette.svg" width="40" alt=""> | **Icon style** | Shows icons pixelated or smooth, in black and white, tinted, or as two letters on a colour, for all apps or just one. |
 | <img src="docs/images/icons/snowflake.svg" width="40" alt=""> | **Change with the date** | Switches the shelf's design for seasons, holidays and your own days. |
 | <img src="docs/images/icons/eye.svg" width="40" alt=""> | **The preview** | A small copy of your shelf at the top of Settings shows every change before you keep it. |
-| <img src="docs/images/icons/palette.svg" width="40" alt=""> | **Icon style** | Shows icons pixelated or smooth, in black and white, tinted, or as two letters on a colour. |
 | <img src="docs/images/icons/timer.svg" width="40" alt=""> | **Hide and show speed** | Sets how fast the shelf slides away and comes back, each on its own, with an optional fade. |
 | <img src="docs/images/icons/eye-slash.svg" width="40" alt=""> | **Hide Apple's Dock** | Puts Apple's Dock out of sight, so you only see one. It saves a backup first and can bring it back. |
 | <img src="docs/images/icons/x-circle.svg" width="40" alt=""> | **Force Quit** | Right-click any open app for Quit and Force Quit, without holding a key. Force Quit asks first. |
@@ -113,11 +127,12 @@ The app is now at `build/Pixel Shelf.app`. Drag it to your Applications folder i
 ## Good to know
 
 - Pixel Shelf does not replace Apple's Dock inside macOS. It hides it. Mission Control, the app switcher and everything else keep working as before.
-- A design's moving scene uses about 5% of one processor core while it shows. It stops when the shelf is hidden, and you can turn the scenes off.
+- A design's moving scene uses up to about 5% of one processor core while it shows. It stops when the shelf is hidden, and you can turn the scenes off.
 - If you turn on Reduce Motion in System Settings, icons stop growing and the scenes stand still.
 - Settings changes nothing until you press **Apply**. **Discard** puts the window back. Hiding Apple's Dock, starting at login and permissions act at once.
 - Window previews and notification badges are the newest parts and the least tried.
 - Each time you build the app again, macOS forgets the Accessibility and Screen Recording permissions you gave it, and asks once more.
+- Lunar New Year and Diwali move with the moon, so their dates are listed by hand: up to 2032 and 2030. After that, pick those designs yourself. Hanukkah is always picked by hand.
 - Auto Arrange goes by the category each app declares about itself, plus a short list of well-known names. An app it does not recognise stays on the shelf, and so does one that would be alone in its folder.
 - Easter moves each year. Pixel Shelf works out the date, and shows the Easter design from Good Friday to Easter Monday.
 - The shelf's pixel font and colour palettes come from Pixel Type, another project by the same author. The interface icons are [Phosphor](https://phosphoricons.com), under the MIT licence.

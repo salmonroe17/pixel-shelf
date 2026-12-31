@@ -167,7 +167,10 @@ enum SelfTest {
               "own days and holidays pick their designs")
         check(DesignCalendar.easter(year: 2027) == (3, 28) && DesignCalendar.easter(year: 2026) == (4, 5) && pick(3, 28) == "easter"
               && pick(3, 26) == "easter" && pick(3, 30) == "spring", "Easter is worked out for the year")
-        check(pick(1, 20) == "winter" && pick(4, 20) == "spring" && pick(7, 4) == "summer" && pick(10, 2) == "autumn", "other days follow the season")
+        check(pick(1, 20) == "winter" && pick(4, 20) == "spring" && pick(7, 20) == "summer" && pick(10, 2) == "autumn", "other days follow the season")
+        check(pick(2, 6) == "lunarnewyear" && pick(10, 29) == "diwali" && pick(4, 22) == "earthday" && pick(5, 9) == "mothersday"
+              && pick(7, 1) == "canadaday" && pick(7, 4) == "independence" && pick(10, 11) == "thanksgiving" && pick(11, 25) == "thanksgiving"
+              && pick(11, 11) == "remembrance" && pick(5, 10) == "spring", "more holidays, including ones that move, pick their designs")
         check(DesignCalendar.parse("Jun 15") == "06-15" && DesignCalendar.parse("2/20") == "02-20" && DesignCalendar.parse("cake") == nil
               && DesignCalendar.pretty("06-15") == "Jun 15", "dates are read and shown")
         check(Designs.all.allSatisfy { $0.colors.count == 7 } && Set(Designs.all.map(\.id)).count == Designs.all.count

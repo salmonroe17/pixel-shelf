@@ -1,6 +1,6 @@
 # Pixel Shelf design
 
-**Status:** 31 Dec 2026. M1 to M9 are built. 0 questions open. Pointer actions, the feel of the motion and the two permission features still need a hand test, see test-checklist.md.
+**Status:** 31 Dec 2026. M1 to M10 are built. 0 questions open. Pointer actions, the feel of the motion and the two permission features still need a hand test, see test-checklist.md.
 
 ## Summary
 
@@ -37,9 +37,11 @@ None.
 | D9 | The settings window is plain, not pixel themed: tabs along the top and the system's own switches, sliders and buttons. This replaces the settings half of D7. The dock itself keeps its look | 31 Dec 2026 |
 | D10 | Settings no longer changes the dock as you click. It edits a draft, and Apply or Discard decides. Apple's Dock, start at login, permission requests and icon picture files still act at once, because they are not part of the saved config | 31 Dec 2026 |
 | D11 | The app is called Pixel Shelf. Only the name people see changed. The program, bundle id and support folder keep the CustomDock name so saved settings carry over | 31 Dec 2026 |
-| D12 | Designs with moving scenes are drawn in two extra layers, one behind the icons and one in front, on their own 12 frames a second clock. The dock itself is not redrawn for them. Running an effect costs about 5% of one processor core, and nothing while the dock is hidden or effects are off | 31 Dec 2026 |
+| D12 | Designs with moving scenes are drawn in four extra layers (still scenery and moving parts, each behind the icons and in front), with the moving ones on their own 12 frames a second clock. The dock itself is not redrawn for them. Running an effect costs about 5% of one processor core, and nothing while the dock is hidden or effects are off | 31 Dec 2026 |
 | D13 | Auto hide has no built in wait. The dock starts to hide the moment the pointer leaves it. A Wait before hiding setting (None, Short, Long) brings a pause back | 31 Dec 2026 |
 | D14 | Auto Arrange sorts by the category each app declares about itself, with a short list of well known names first. It needs no network and no permission. A folder is only suggested for two or more apps | 31 Dec 2026 |
+| D15 | Scenes are built from scenery: trees and plants stand behind the icons at the back edge of the shelf, small things stand at the front edge in the gaps between icons, and two little scenes sit at the ends. Christmas is the nativity, with no Santa. Halloween has pumpkins, bats and a moon, and nothing frightening | 31 Dec 2026 |
+| D16 | Holidays that move with the moon (Lunar New Year, Diwali) come from a short table of dates written from memory, to 2032 and 2030. They should be checked against a calendar. Hanukkah is picked by hand only, because Christmas holds 1 to 26 December | 31 Dec 2026 |
 | D8 | Icons can be restyled without drawing anything: tinted, two letters, or two letters with a small icon, in an automatic or chosen colour, for all apps or one | 31 Dec 2026 |
 
 ## Shared assets from Pixel Type
@@ -168,6 +170,14 @@ Asked for on 31 Dec 2026.
 - The Trash only looks full if Pixel Shelf has Full Disk Access. macOS hides the Trash's contents from apps otherwise.
 - Full screen is detected by a guess from the public window list: no menu bar and one window covering the display. A menu bar set to always hide will read as full screen.
 - With all 29 tiles, 48 point icons do not fit a 1512 point wide screen, so icons drop to 32 there. Grouping apps frees room.
+
+## M10: detailed scenes and more holidays (done)
+
+- Four seasons redrawn: winter (snowy pines, bare trees, drifts, snowman, heavy snow, snowball fight), spring (trees in blossom, flowers, butterflies, petals, a shower now and then), summer (sun, palms, sea, umbrella, chair, crab, gulls), autumn (coloured trees, leaf piles, acorns, falling leaves).
+- Holidays redrawn: Christmas as the nativity, New Year, Valentine's Day, St Patrick's Day, Easter, Halloween, birthday, anniversary.
+- Nine new designs: Lunar New Year, Earth Day, Mother's Day, Canada Day, Independence Day, Thanksgiving (both), Remembrance Day, Diwali, Hanukkah.
+- Code: `UI/EffectView.swift` (clock, layers, helpers), `UI/EffectScenery.swift` (trees and plants), `UI/EffectSeasons.swift`, `UI/EffectHolidays.swift`, `UI/EffectArt.swift` (pictures).
+- Done when: `scripts/check.sh` passes and every `build/check/design-*.png` shows its scene. Status: done. Measured 3 to 5% of one core with a scene showing.
 
 ## Not doing
 

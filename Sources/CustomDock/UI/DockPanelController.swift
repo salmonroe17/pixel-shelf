@@ -82,12 +82,16 @@ final class DockPanelController: NSObject {
                            y: (screen.visibleFrame.minY + CGFloat(model.settings.bottomOffset) - hideOffset).rounded(),
                            width: m.panelWidth, height: m.panelHeight)
         if panel.frame != frame { panel.setFrame(frame, display: true) }
-        state.offscreen = hideOffset > 0 && hideOffset == hideTarget
+        let away = hideOffset > 0 && hideOffset == hideTarget
+        if away != state.offscreen {
+            state.offscreen = away
+            EffectClock.shared.set(self, hidden: away)
+        }
         // Fading rides on the slide: fully see-through when fully away.
         let hiding = hideTarget > 0
         let fades = hiding ? model.settings.fadeOnHide : model.settings.fadeOnShow
-        let away = hiddenOffset > 0 ? min(1, max(0, hideOffset / hiddenOffset)) : 0
-        let alpha = fades && hideOffset > 0 ? 1 - away : 1
+        let gone = hiddenOffset > 0 ? min(1, max(0, hideOffset / hiddenOffset)) : 0
+        let alpha = fades && hideOffset > 0 ? 1 - gone : 1
         if panel.alphaValue != alpha { panel.alphaValue = alpha }
         state.changed()
     }
