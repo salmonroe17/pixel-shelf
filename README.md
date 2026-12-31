@@ -1,0 +1,130 @@
+# Pixel Shelf
+
+**Ever wondered which app is slowing your Mac down? Is your Dock one long row of icons you have stopped reading?**
+
+Pixel Shelf is a replacement for the Dock on your Mac, drawn as a small pixel art shelf that your apps stand on. You open, switch and quit apps from it as usual, and it also shows how much memory each open app is using.
+
+## <img src="docs/images/icons/memory.svg" width="32" align="absmiddle" alt=""> See what every app is using
+
+A small number sits under each open app: the memory it is using right now. You can tell at a glance which app to close when your Mac feels slow.
+
+![Close-up of the shelf. Open apps have a small number under them, most in yellow and one, at 1.3G, in red](docs/images/memory.png)
+
+- Green means kilobytes, yellow means megabytes, red means gigabytes. Red is the one to look at.
+- The numbers refresh every 5 seconds.
+- A folder shows the total for the apps inside it, and each app in the folder's drawer shows its own.
+- The number at the far right is what Pixel Shelf itself uses.
+- You can pick other colours, or turn the numbers off.
+
+## <img src="docs/images/icons/folders.svg" width="32" align="absmiddle" alt=""> Tidy a crowded Dock into folders
+
+A folder is one tile on the shelf. Click it and a drawer opens with the apps inside, showing which are open. **Auto Arrange** sorts your apps into folders for you.
+
+![The shelf after Auto Arrange: six coloured folder tiles with two letters each, such as CO for Code and CH for Chat, where fourteen app icons used to be](docs/images/folders.png)
+
+<img src="docs/images/drawer.png" width="48%" alt="The Chat folder's drawer, showing Slack, Messages, WhatsApp and Discord. Messages and WhatsApp are open and show their memory">
+
+<img src="docs/images/settings-folders.png" width="60%" alt="The Folders tab in Settings, with the Auto Arrange button and a box for each folder">
+
+- Auto Arrange makes folders such as Code, Design, Chat, Media, Web and Work, each with a name, two letters and a colour.
+- It only suggests. Nothing changes on your shelf until you press Apply, and Discard undoes it.
+- Drag apps between folders in Settings, or drop an app onto a folder on the shelf itself.
+- Rename a folder, or give it any picture as its icon.
+
+## <img src="docs/images/icons/snowflake.svg" width="32" align="absmiddle" alt=""> Change the look with the seasons
+
+The shelf comes in 48 colour schemes. Twelve of them are designs for a season or a day, each with a small moving scene: snow and a snowball fight in winter, fireworks at New Year, a cake with flickering candles on your birthday.
+
+![Four shelves stacked: winter with falling snow and a child throwing a snowball, Christmas with a tree and a string of lights, Halloween with a pumpkin and bats, and a birthday shelf with balloons and confetti](docs/images/designs.png)
+
+- Turn on **Change with the date** and the shelf picks the design itself: the season, or a holiday when one comes.
+- Add your birthday and anniversary, and those days get their own design.
+- Some of each scene is drawn behind your icons and some in front.
+- Turn the moving scenes off and keep the colours, if you prefer a still shelf.
+
+## One click away
+
+![The whole shelf with seventeen apps, a Downloads folder and the Trash. The pointer is over Visual Studio Code, which has grown and shows its name](docs/images/dock.png)
+
+Click the Pixel Shelf icon in the menu bar and choose **All Settings**. These are the settings that matter most:
+
+| Button | What it's for | How it helps |
+| :-: | --- | --- |
+| <img src="docs/images/icons/memory.svg" width="40" alt=""> | **Memory numbers** | Shows what each open app is using, so you know which one to close. |
+| <img src="docs/images/icons/magic-wand.svg" width="40" alt=""> | **Auto Arrange** | Sorts the apps on your shelf into named, coloured folders. |
+| <img src="docs/images/icons/snowflake.svg" width="40" alt=""> | **Change with the date** | Switches the shelf's design for seasons, holidays and your own days. |
+| <img src="docs/images/icons/eye.svg" width="40" alt=""> | **The preview** | A small copy of your shelf at the top of Settings shows every change before you keep it. |
+| <img src="docs/images/icons/palette.svg" width="40" alt=""> | **Icon style** | Shows icons pixelated or smooth, in black and white, tinted, or as two letters on a colour. |
+| <img src="docs/images/icons/timer.svg" width="40" alt=""> | **Hide and show speed** | Sets how fast the shelf slides away and comes back, each on its own, with an optional fade. |
+| <img src="docs/images/icons/eye-slash.svg" width="40" alt=""> | **Hide Apple's Dock** | Puts Apple's Dock out of sight, so you only see one. It saves a backup first and can bring it back. |
+| <img src="docs/images/icons/x-circle.svg" width="40" alt=""> | **Force Quit** | Right-click any open app for Quit and Force Quit, without holding a key. Force Quit asks first. |
+| <img src="docs/images/icons/power.svg" width="40" alt=""> | **Start when the Mac turns on** | Opens Pixel Shelf by itself each time you log in. |
+
+<p>
+  <img src="docs/images/settings-general.png" width="48%" alt="The General tab in Settings, with the preview at the top and the hiding speeds below">
+  <img src="docs/images/settings-appearance.png" width="48%" alt="The Appearance tab in Settings, with icon size, pixelated icons and the memory number colours">
+</p>
+
+### Also in Pixel Shelf
+
+- Everything a Dock does: running dots, drag to reorder, right-click menus, a Trash, and folders such as Downloads
+- Icons that grow under your pointer, with the app's name above
+- A slider for how high the shelf sits above the bottom of the screen, and a choice of one display or all of them
+- Small window previews and notification badges, if you allow them
+
+## Installing
+
+There is no download yet. For now you build Pixel Shelf yourself, which takes a few minutes and three commands. See the next section.
+
+Pixel Shelf needs macOS 14 or later. It has only been tried on macOS 27 on a Mac with an Apple chip.
+
+The first time it runs, Pixel Shelf copies the apps from Apple's Dock, so your shelf starts with what you already had. Apple's Dock is left alone and both show at once. When you are happy, choose **Hide Apple's Dock** in Settings.
+
+Some features ask for a permission the first time you turn them on, and say why:
+
+- **Notification badges** need Accessibility, because the only way to read another app's badge is from Apple's Dock.
+- **Window previews** need Screen Recording, to take a picture of each window.
+- **Empty Trash** asks to control Finder, which does the emptying.
+
+## Build it yourself
+
+Install Apple's command line tools, if you do not have them:
+
+```bash
+xcode-select --install
+```
+
+Get the code:
+
+```bash
+git clone https://github.com/salmonroe17/pixel-shelf.git
+```
+
+Build it and start it:
+
+```bash
+cd pixel-shelf && ./scripts/run.sh
+```
+
+The app is now at `build/Pixel Shelf.app`. Drag it to your Applications folder if you want to keep it, and open it from there. It has no window of its own: look for the shelf at the bottom of the screen and its icon in the menu bar.
+
+`./scripts/check.sh` runs the app's own checks and draws test pictures into `build/check/`.
+
+## Good to know
+
+- Pixel Shelf does not replace Apple's Dock inside macOS. It hides it. Mission Control, the app switcher and everything else keep working as before.
+- A design's moving scene uses about 5% of one processor core while it shows. It stops when the shelf is hidden, and you can turn the scenes off.
+- If you turn on Reduce Motion in System Settings, icons stop growing and the scenes stand still.
+- Settings changes nothing until you press **Apply**. **Discard** puts the window back. Hiding Apple's Dock, starting at login and permissions act at once.
+- Window previews and notification badges are the newest parts and the least tried.
+- Each time you build the app again, macOS forgets the Accessibility and Screen Recording permissions you gave it, and asks once more.
+- Auto Arrange goes by the category each app declares about itself, plus a short list of well-known names. An app it does not recognise stays on the shelf, and so does one that would be alone in its folder.
+- Easter moves each year. Pixel Shelf works out the date, and shows the Easter design from Good Friday to Easter Monday.
+- The shelf's pixel font and colour palettes come from Pixel Type, another project by the same author. The interface icons are [Phosphor](https://phosphoricons.com), under the MIT licence.
+
+## Uninstall
+
+1. If you hid Apple's Dock, bring it back first: open Settings and, under Apple's Dock, choose **Bring It Back**. If Pixel Shelf is already gone, run `./scripts/restore-apple-dock.sh` from the code folder instead.
+2. Turn off **Start when the Mac turns on** in Settings.
+3. Quit Pixel Shelf from its menu bar icon, and delete the app.
+4. Delete the folder `~/Library/Application Support/CustomDock`. It holds your settings, your icon pictures and the backup of Apple's Dock settings. The folder keeps the app's first name, Custom Dock.
