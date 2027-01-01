@@ -23,12 +23,16 @@ A folder is one tile on the shelf. Click it and a drawer opens with the apps ins
 
 A small number sits under each open app: the memory it is using right now. You can tell at a glance which app to close when your Mac feels slow.
 
-![Close-up of the shelf. Open apps have a small number under them, most in yellow and one, at 1.3G, in red](docs/images/memory.png)
+![Close-up of the shelf. Finder and Google Chrome are open and have small yellow numbers under them, 725M and 439M](docs/images/memory.png)
 
 - Green means kilobytes, yellow means megabytes, red means gigabytes. Red is the one to look at.
 - The numbers refresh every 5 seconds.
 - A folder shows the total for the apps inside it, and each app in the folder's drawer shows its own.
-- The number at the far right is what Pixel Shelf itself uses.
+- The far right of the shelf can show what Pixel Shelf itself uses, what your whole Mac is using out of what it has, or both.
+
+<img src="docs/images/memory-end.png" width="60%" alt="The right end of the shelf, reading 13.3/16G for the whole Mac and 11M for Pixel Shelf itself">
+
+- The whole Mac's number turns yellow when 60% is in use and red from 85%.
 - You can pick other colours, or turn the numbers off.
 
 ## <img src="docs/images/icons/palette.svg" width="32" align="absmiddle" alt=""> Make the icons your own
@@ -44,13 +48,21 @@ Every icon on the shelf can change its look, all at once or one app at a time.
 - Replace any app's icon with a picture of your own.
 - Give one app a different style from the rest.
 
+![Six shelves with the same folders in each look. Four apps on a coloured plate, nine smaller ones, only the first app, two letters, letters with the apps above, and the apps tinted in one colour. The Downloads folder shows the letters Do](docs/images/folder-looks.png)
+
 ## <img src="docs/images/icons/snowflake.svg" width="32" align="absmiddle" alt=""> Dress the shelf for the season
 
 The shelf comes in 65 colour schemes. Twenty-nine of them are designs for a season or a day, each a small pixel art scene that moves.
 
-![Four shelves stacked. Winter: snowy pines and bare trees behind the icons, snow drifts in front, heavy snowfall and a child throwing a snowball. Spring: trees in blossom, flowers along the front, falling petals. Summer: palm trees, a strip of sea, a beach umbrella with a chair and a crab on the sand. Autumn: orange and red trees, piles of leaves and leaves falling](docs/images/seasons.png)
+![Four shelves stacked. Winter: snowy pines and bare trees behind the icons, snow drifts in front, falling snow, a child throwing a snowball and a walking snowman. Spring: trees in blossom, flowers along the front, falling petals and a light shower. Summer: palm trees, waves washing over the sand, a beach umbrella, a crab and a leaping dolphin. Autumn: orange and red trees, piles of leaves, falling leaves and geese flying past](docs/images/seasons.png)
 
-![Four more shelves. Christmas: a stable with the manger under a bright star, a shepherd with two sheep, snowy pines. Easter: painted eggs among flowers and two white rabbits. Halloween: a full moon, bats, bare trees and carved pumpkins. Lunar New Year: a string of red lanterns and fireworks](docs/images/designs.png)
+![Four more shelves. Christmas: a stable with the manger under a bright star, a shepherd with two sheep, snowy pines. Easter: painted eggs among flowers and two white rabbits. Halloween: a full moon, bats, bare trees and carved pumpkins. Lunar New Year: a string of red lanterns, and a red and gold dragon winding between the icons](docs/images/designs.png)
+
+![Four more shelves. St Patrick's Day: falling shamrocks and a leprechaun chasing a coin. Canada Day: red trees, a Canadian flag, maple leaves and fireworks. Thanksgiving: a laid table, a turkey running from a child, pumpkins and autumn trees. Remembrance Day: poppies along the front and red petals drifting by](docs/images/days.png)
+
+![Four more shelves. Valentine's Day: a chain of hearts winding between the icons. Family Day: parents and children in the snow with a sled. Victoria Day: a crown, purple tulips, fireworks and a gold and purple ribbon. Father's Day: a dad flying a red kite over the trees](docs/images/more-days.png)
+
+![Four more shelves. New Year: candles, confetti and fireworks. Labour Day: a smoking grill and a hot air balloon. Columbus Day: a sailing ship on a blue sea with gulls. Black Friday: shopping bags, a cart and falling price tags](docs/images/even-more-days.png)
 
 - Winter has pines and deep snow, spring has blossom and a passing shower, summer is a beach, autumn is full of leaves.
 - Trees and plants stand behind your icons. Small things such as flowers, pumpkins and a wandering crab sit in front.
@@ -63,25 +75,27 @@ The shelf comes in 65 colour schemes. Twenty-nine of them are designs for a seas
 
 ## One click away
 
-![The whole shelf with seventeen apps, a Downloads folder and the Trash. The pointer is over Visual Studio Code, which has grown and shows its name](docs/images/dock.png)
+![The whole shelf with seventeen apps, a Downloads folder and the Trash. The pointer is over Slack, which has grown and shows its name](docs/images/dock.png)
 
 Click the Pixel Shelf icon in the menu bar and choose **All Settings**. These are the settings that matter most:
 
 | Button | What it's for | How it helps |
 | :-: | --- | --- |
 | <img src="docs/images/icons/magic-wand.svg" width="40" alt=""> | **Auto Arrange** | Sorts the apps on your shelf into named, coloured folders. |
-| <img src="docs/images/icons/memory.svg" width="40" alt=""> | **Memory numbers** | Shows what each open app is using, so you know which one to close. |
+| <img src="docs/images/icons/memory.svg" width="40" alt=""> | **Memory numbers** | Shows what each open app is using, and the whole Mac if you like, so you know when to close something and what. |
 | <img src="docs/images/icons/palette.svg" width="40" alt=""> | **Icon style** | Shows icons pixelated or smooth, in black and white, tinted, or as two letters on a colour, for all apps or just one. |
 | <img src="docs/images/icons/snowflake.svg" width="40" alt=""> | **Change with the date** | Switches the shelf's design for seasons, holidays and your own days. |
 | <img src="docs/images/icons/eye.svg" width="40" alt=""> | **The preview** | A small copy of your shelf at the top of Settings shows every change before you keep it. |
 | <img src="docs/images/icons/timer.svg" width="40" alt=""> | **Hide and show speed** | Sets how fast the shelf slides away and comes back, each on its own, with an optional fade. |
 | <img src="docs/images/icons/eye-slash.svg" width="40" alt=""> | **Hide Apple's Dock** | Puts Apple's Dock out of sight, so you only see one. It saves a backup first and can bring it back. |
-| <img src="docs/images/icons/x-circle.svg" width="40" alt=""> | **Force Quit** | Right-click any open app for Quit and Force Quit, without holding a key. Force Quit asks first. |
+| <img src="docs/images/icons/x-circle.svg" width="40" alt=""> | **Force Quit** | Right-click any open app for Quit and Force Quit, without holding a key. Force Quit asks first, unless you turn that off. |
 | <img src="docs/images/icons/power.svg" width="40" alt=""> | **Start when the Mac turns on** | Opens Pixel Shelf by itself each time you log in. |
 
 <p>
   <img src="docs/images/settings-general.png" width="48%" alt="The General tab in Settings, with the preview at the top and the hiding speeds below">
-  <img src="docs/images/settings-appearance.png" width="48%" alt="The Appearance tab in Settings, with icon size, pixelated icons and the memory number colours">
+  <img src="docs/images/settings-appearance.png" width="48%" alt="The Appearance tab in Settings, with icon size, pixelated icons and the memory numbers">
+  <img src="docs/images/settings-icons.png" width="48%" alt="The Icons tab in Settings, with three icons ticked so they can be styled together">
+  <img src="docs/images/settings-versions.png" width="48%" alt="The Versions tab in Settings, listing each version and what was new in it">
 </p>
 
 ### Also in Pixel Shelf

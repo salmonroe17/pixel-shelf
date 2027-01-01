@@ -43,14 +43,15 @@ struct DockRenderer {
 
         let px = Tokens.Shelf.px
         let frontY = m.shelfTopY + CGFloat(Tokens.Shelf.topRows) * px
-        if model.settings.showMemory, model.ownMemory > 0 {
-            // The dock's own memory use, on the right end of the front edge.
+        // The numbers on the right end of the front edge: the dock's own memory, the whole Mac's, or both.
+        var endX = layout.shelfMaxX - px * 3
+        for number in model.endNumbers.reversed() {
             let t = Tokens.Tiny.px
-            let text = DockModel.short(model.ownMemory)
-            let w = PixelFont.tiny.width(text, px: t)
-            let origin = CGPoint(x: ((layout.shelfMaxX - px * 3 - w) / t).rounded() * t,
+            let w = PixelFont.tiny.width(number.text, px: t)
+            let origin = CGPoint(x: ((endX - w) / t).rounded() * t,
                                  y: frontY + ((CGFloat(Tokens.Shelf.frontRows) * px - 5 * t) / 2 / t).rounded() * t)
-            ctx.fill(PixelFont.tiny.path(text, origin: origin, px: t), with: .color(model.memoryColor(text).color))
+            ctx.fill(PixelFont.tiny.path(number.text, origin: origin, px: t), with: .color(number.color.color))
+            endX = origin.x - Tokens.Memory.endGap * t
         }
         if model.dayName != nil {
             // The mark that names the day: a small "i" on the left end of the front edge.

@@ -7,6 +7,7 @@ extension DockCoordinator {
                                       publish: { [weak self] in
                                           self?.model.memory = $0
                                           self?.model.ownMemory = $0.isEmpty ? 0 : MemoryReader.ownFootprint()
+                                          self?.model.systemMemory = $0.isEmpty ? nil : MemoryReader.system()
                                       })
         memoryMonitor?.setEnabled(store.config.settings.showMemory)
         preview = PreviewController(model: model)

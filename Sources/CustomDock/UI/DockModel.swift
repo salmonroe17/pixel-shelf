@@ -21,6 +21,8 @@ final class DockModel: ObservableObject {
     @Published var memory: [pid_t: UInt64] = [:]
     /// Pixel Shelf's own footprint, refreshed with the per-app numbers.
     @Published var ownMemory: UInt64 = 0
+    /// Memory in use on the whole Mac, and how much it has.
+    @Published var systemMemory: (used: UInt64, total: UInt64)?
     @Published var badges: [String: String] = [:]
 
     /// The badge to draw on a tile, or nil. A folder adds up the apps inside it. An empty string means a badge with no count.
@@ -303,6 +305,30 @@ final class DockModel: ObservableObject {
         default: return nil
         }
         return bytes > 0 ? Self.short(bytes) : nil
+    }
+
+    /// Used out of total as one fraction, such as "18.2/32G".
+    static func fraction(used: UInt64, total: UInt64) -> String {
+        let gb = 1_073_741_824.0
+        let whole = (Double(total) / gb).rounded()
+        return String(format: "%.1f/%.0fG", min(Double(used) / gb, whole), whole)
+    }
+
+    /// The numbers at the right end of the shelf, left to right, each with its colour.
+    var endNumbers: [(text: String, color: RGB)] {
+        guard settings.showMemory else { return [] }
+        var list: [(String, RGB)] = []
+        if settings.memoryEnd != "own", let sys = systemMemory, sys.total > 0 {
+            // The fraction takes its colour from how full the Mac is, not from its unit.
+            let share = Double(sys.used) / Double(sys.total)
+            let hex = share >= Tokens.Memory.full ? settings.memoryColorG : (share >= Tokens.Memory.busy ? settings.memoryColorM : settings.memoryColorK)
+            list.append((Self.fraction(used: sys.used, total: sys.total), RGB(hex: hex)))
+        }
+        if settings.memoryEnd != "mac", ownMemory > 0 {
+            let text = Self.short(ownMemory)
+            list.append((text, memoryColor(text)))
+        }
+        return list
     }
 
     /// The colour a memory number is drawn in: one for K, one for M, one for G.

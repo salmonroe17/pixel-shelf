@@ -47,6 +47,8 @@ enum Snapshot {
         if arguments.contains("--memory") {
             model.memory = MemoryReader.totals(for: running.apps.map(\.pid))
             model.ownMemory = MemoryReader.ownFootprint()
+            model.systemMemory = MemoryReader.system()
+            if let end = value("--memory-end") { store.update { $0.settings.memoryEnd = end } }
         }
         if let moment = value("--time").flatMap({ Double($0) }) { EffectClock.shared.freeze(at: moment) }
         if let style = value("--badges") {

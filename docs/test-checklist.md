@@ -115,3 +115,4 @@ Note: every rebuild changes the app's signature, so macOS asks for the M5 permis
 82. Open a folder's drawer and right-click an open app in it: the menu has Hide, Quit and Force Quit, and the drawer stays open under the menu. Right-click the folder itself: each open app inside is listed with the same three.
 83. Force Quit an app: the warning shows that app's icon. Rename a folder: the box shows Pixel Shelf's own icon, not a blank one.
 84. Advanced: turn Ask before Force Quit off and Apply. Force Quit now closes the app with no warning.
+85. Appearance: with Memory numbers on, choose Whole Mac, then Both, under Number at the end of the shelf. The right end shows used out of total, close to Memory Used in Activity Monitor.

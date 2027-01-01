@@ -14,6 +14,23 @@ enum MemoryReader {
 
     static func ownFootprint() -> UInt64 { footprint(getpid()) }
 
+    /// Memory in use on the whole Mac and how much it has, in bytes. Used is app memory, wired and compressed,
+    /// the same sum Activity Monitor calls Memory Used. Nil if it cannot be read.
+    static func system() -> (used: UInt64, total: UInt64)? {
+        var stats = vm_statistics64()
+        var count = mach_msg_type_number_t(MemoryLayout<vm_statistics64>.size / MemoryLayout<integer_t>.size)
+        let result = withUnsafeMutablePointer(to: &stats) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { host_statistics64(mach_host_self(), HOST_VM_INFO64, $0, &count) }
+        }
+        guard result == KERN_SUCCESS else { return nil }
+        var page: vm_size_t = 0
+        host_page_size(mach_host_self(), &page)
+        let app = UInt64(stats.internal_page_count) - min(UInt64(stats.internal_page_count), UInt64(stats.purgeable_count))
+        let pages = app + UInt64(stats.wire_count) + UInt64(stats.compressor_page_count)
+        let total = ProcessInfo.processInfo.physicalMemory
+        return (min(pages * UInt64(page), total), total)
+    }
+
     /// Every process id mapped to its parent.
     static func parents() -> [pid_t: pid_t] {
         let count = proc_listallpids(nil, 0)

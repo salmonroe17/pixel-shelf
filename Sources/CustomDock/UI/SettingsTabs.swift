@@ -83,6 +83,11 @@ extension SettingsView {
                 }
             }
             if s.showMemory {
+                card("Number at the end of the shelf") {
+                    row("Show", note: "Pixel Shelf is what this app uses. Whole Mac is what is in use out of what your Mac has, such as 18.2/32G.") {
+                        choice(Tokens.Memory.ends.map { ($0.name, $0.id) }, s.memoryEnd) { v in set { $0.memoryEnd = v } }
+                    }
+                }
                 card("Memory number colours") {
                     memoryColor("Kilobytes (K)", s.memoryColorK) { v in set { $0.memoryColorK = v } }
                     line
@@ -90,6 +95,7 @@ extension SettingsView {
                     line
                     memoryColor("Gigabytes (G)", s.memoryColorG) { v in set { $0.memoryColorG = v } }
                 }
+                if s.memoryEnd != "own" { caption("The whole Mac's number uses the first colour, the second from \(Int(Tokens.Memory.busy * 100))% in use and the third from \(Int(Tokens.Memory.full * 100))%.") }
             }
             card("Hover") {
                 row("Show the name above the icon") { toggle(s.showLabels) { v in set { $0.showLabels = v } } }

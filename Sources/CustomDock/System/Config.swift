@@ -55,6 +55,8 @@ struct DockSettings: Codable, Equatable {
     var pixelGrid: Int = 32
     var shelfStyle: String = "slate"
     var showMemory: Bool = false
+    /// The number at the right end of the shelf: "own" is Pixel Shelf's memory, "mac" is used out of total for the whole Mac, "both" shows the two.
+    var memoryEnd: String = "own"
     var showTrash: Bool = true
     var displays: String = "main"
     var autoHide: Bool = false
@@ -113,6 +115,7 @@ struct DockSettings: Codable, Equatable {
         pixelGrid = try c.decodeIfPresent(Int.self, forKey: .pixelGrid) ?? d.pixelGrid
         shelfStyle = try c.decodeIfPresent(String.self, forKey: .shelfStyle) ?? d.shelfStyle
         showMemory = try c.decodeIfPresent(Bool.self, forKey: .showMemory) ?? d.showMemory
+        memoryEnd = try c.decodeIfPresent(String.self, forKey: .memoryEnd) ?? d.memoryEnd
         showTrash = try c.decodeIfPresent(Bool.self, forKey: .showTrash) ?? d.showTrash
         displays = try c.decodeIfPresent(String.self, forKey: .displays) ?? d.displays
         autoHide = try c.decodeIfPresent(Bool.self, forKey: .autoHide) ?? d.autoHide

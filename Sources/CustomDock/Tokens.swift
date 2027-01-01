@@ -179,6 +179,13 @@ enum Tokens {
 
     enum Memory {
         static let refresh: TimeInterval = 5
+        /// What the number at the right end of the shelf counts.
+        static let ends: [(name: String, id: String)] = [("Pixel Shelf", "own"), ("Whole Mac", "mac"), ("Both", "both")]
+        /// The whole Mac's fraction turns from the low colour to the middle one, then to the high one, at these shares in use.
+        static let busy = 0.6
+        static let full = 0.85
+        /// Gap between the two numbers when both show, in tiny pixels.
+        static let endGap: CGFloat = 4
     }
 
     enum AppleDock {

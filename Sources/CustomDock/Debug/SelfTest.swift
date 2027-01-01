@@ -84,6 +84,9 @@ enum SelfTest {
         check(own > 1_000_000, "own memory reads as \(DockModel.short(own))")
         let totals = MemoryReader.totals(for: [getpid(), getppid()])
         check((totals[getppid()] ?? 0) > 0, "parent process total reads as \(DockModel.short(totals[getppid()] ?? 0))")
+        let sys = MemoryReader.system()
+        check(sys != nil && sys!.used > 0 && sys!.used <= sys!.total, "whole Mac memory reads as \(sys.map { DockModel.fraction(used: $0.used, total: $0.total) } ?? "nothing")")
+        check(DockModel.fraction(used: 19_541_450_752, total: 34_359_738_368) == "18.2/32G" && PixelFont.tiny.clean("18.2/32G") == "18.2/32G", "the fraction reads 18.2/32G and the tiny font can draw it")
         check(DockModel.short(900 * 1_048_576) == "900M" && DockModel.short(1536 * 1_048_576) == "1.5G", "memory formatting")
         check(DockModel.initials("Google Chrome") == "GC" && DockModel.initials("Spotify") == "Sp"
               && DockModel.initials("zoom.us") == "ZU", "letter icons take two letters from the name")

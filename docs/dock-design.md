@@ -1,6 +1,6 @@
 # Pixel Shelf design
 
-**Status:** 31 Dec 2026. M1 to M16 are built. 0 questions open. Pointer actions, the feel of the motion and the two permission features still need a hand test, see test-checklist.md.
+**Status:** 31 Dec 2026. M1 to M17 are built. 0 questions open. Pointer actions, the feel of the motion and the two permission features still need a hand test, see test-checklist.md.
 
 ## Summary
 
@@ -224,6 +224,11 @@ Asked for on 31 Dec 2026.
 - A folder's own menu lists each open app inside it with Show or Hide, Quit and Force Quit. Status: built, not tried by hand.
 - Advanced, Quitting: Ask before Force Quit. Off skips the warning. Status: switch checked in a picture.
 - The app sets its own icon at launch (`System/AppIcon.swift`), so alerts no longer show a blank placeholder. The Force Quit warning shows the icon of the app being quit. Status: icon checked as a picture, the alert itself not seen.
+
+## M17: whole Mac memory, new README pictures (done)
+
+- Appearance, Number at the end of the shelf: Pixel Shelf, Whole Mac (used out of total, such as 13.2/16G) or Both. Used is app memory plus wired plus compressed. Its colour follows how full the Mac is: 60% and 85%. Status: done, checked in pictures, not compared with Activity Monitor.
+- Every README picture redrawn, with twelve more holiday shelves and the six folder looks. Status: done.
 
 ## Not doing
 
