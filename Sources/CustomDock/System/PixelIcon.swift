@@ -161,7 +161,8 @@ enum PixelIcon {
     }
 
     /// Four small icons on a plate: the look of a folder with no icon of its own.
-    static func groupIcon(members: [CGImage], grid: Int, plate: RGB, rim: RGB, smooth: Bool = false) -> CGImage? {
+    /// `across` is how many icons sit side by side: 2 for four apps, 3 for nine, 1 for a single large one.
+    static func groupIcon(members: [CGImage], grid: Int, plate: RGB, rim: RGB, smooth: Bool = false, across: Int = 2) -> CGImage? {
         guard let ctx = bitmap(grid, grid) else { return nil }
         ctx.interpolationQuality = smooth ? .high : .none
         let g = CGFloat(grid)
@@ -173,9 +174,10 @@ enum PixelIcon {
         ctx.fill(CGRect(x: 1, y: 2, width: g - 2, height: g - 4))
         let inset = CGFloat(max(2, grid / 10))
         let gap = CGFloat(max(1, grid / 16))
-        let cell = ((g - inset * 2 - gap) / 2).rounded(.down)
-        for (i, member) in members.prefix(4).enumerated() {
-            let col = CGFloat(i % 2), row = CGFloat(i / 2)
+        let n = CGFloat(max(1, across))
+        let cell = ((g - inset * 2 - gap * (n - 1)) / n).rounded(.down)
+        for (i, member) in members.prefix(across * across).enumerated() {
+            let col = CGFloat(i % across), row = CGFloat(i / across)
             // CoreGraphics counts rows from the bottom, so the first row goes on top.
             let y = g - inset - cell - row * (cell + gap)
             ctx.draw(member, in: CGRect(x: inset + col * (cell + gap), y: y, width: cell, height: cell))

@@ -120,9 +120,10 @@ final class DockModel: ObservableObject {
     }
 
     /// The style an app or folder is drawn in: its own where it has one, the setting for all apps otherwise.
-    func style(named name: String) -> (style: String, color: String, text: String) {
+    /// Only apps follow the setting for all apps. A folder or file keeps its own icon until it is given a style.
+    func style(named name: String, app: Bool = true) -> (style: String, color: String, text: String) {
         let own = store.config.icons[name]
-        return (own?.style ?? settings.iconStyle, own?.color ?? settings.iconColor, own?.text ?? Self.initials(name))
+        return (own?.style ?? (app ? settings.iconStyle : "original"), own?.color ?? settings.iconColor, own?.text ?? Self.initials(name))
     }
 
     /// "Google Chrome" becomes "GC", "Spotify" becomes "Sp".
@@ -134,8 +135,8 @@ final class DockModel: ObservableObject {
     }
 
     /// Applies a letter or tint style to a finished icon. `source` is the app's real icon, used for the automatic colour.
-    private func styled(_ base: CGImage, source: CGImage?, name: String) -> CGImage {
-        let st = style(named: name)
+    private func styled(_ base: CGImage, source: CGImage?, name: String, app: Bool = true) -> CGImage {
+        let st = style(named: name, app: app)
         guard st.style != "original" else { return base }
         let color = st.color == "auto" ? PixelIcon.dominantColor(source ?? base) : RGB(hex: st.color)
         switch st.style {
@@ -147,8 +148,8 @@ final class DockModel: ObservableObject {
         }
     }
 
-    private func styleKey(_ name: String) -> String {
-        let st = style(named: name)
+    private func styleKey(_ name: String, app: Bool = true) -> String {
+        let st = style(named: name, app: app)
         return "\(st.style)|\(st.color)|\(st.text)"
     }
 
@@ -168,15 +169,21 @@ final class DockModel: ObservableObject {
             return cached(key) {
                 let smooth = !self.settings.pixelated
                 let grid = smooth ? Tokens.Icon.smoothSize : self.settings.pixelGrid
-                let small = max(8, self.settings.pixelGrid / 2 - 3)
-                let members = tile.members.prefix(4).compactMap { self.fileIcon($0, grid: small) }
+                let look = self.store.config.icons[tile.name]
+                let own = look?.style
+                // How many of its apps the folder shows side by side: nine small ones, one large one, or four.
+                let across = own == "nine" ? 3 : (own == "first" ? 1 : 2)
+                let small = max(8, self.settings.pixelGrid / across - (across == 1 ? 6 : 3))
+                let members = tile.members.prefix(across * across).compactMap { self.fileIcon($0, grid: small) }
                 // A folder with a letter style of its own shows its letters. Otherwise it shows what is inside.
-                let own = self.store.config.icons[tile.name]?.style
                 if own == "letters" || own == "badge" || own == "tint" {
                     let plate = PixelIcon.groupIcon(members: members, grid: grid, plate: colors.panel, rim: colors.panelRim, smooth: smooth)
                     return plate.map { self.tint(self.styled($0, source: own == "badge" ? $0 : nil, name: tile.name)) }
                 }
-                return PixelIcon.groupIcon(members: members, grid: grid, plate: colors.panel, rim: colors.panelRim, smooth: smooth)
+                // With a colour of its own the plate takes that colour.
+                var plate = colors.panel, rim = colors.panelRim
+                if let hex = look?.color, hex != "auto" { plate = RGB(hex: hex); rim = plate.mix(RGB(0, 0, 0), 0.35) }
+                return PixelIcon.groupIcon(members: members, grid: grid, plate: plate, rim: rim, smooth: smooth, across: across)
                     .map { self.tint($0) }
             }
         case .app, .folder:
@@ -189,12 +196,12 @@ final class DockModel: ObservableObject {
     func fileIcon(_ path: String, grid: Int) -> CGImage? {
         let name = Self.displayName(path)
         let isApp = path.hasSuffix(".app")
-        return cached("\(look)|\(grid)|\(isApp ? styleKey(name) : "")|\(path)") {
+        return cached("\(look)|\(grid)|\(styleKey(name, app: isApp))|\(path)") {
             if let url = self.replacementURL(for: path), let image = PixelIcon.load(url) { return self.tint(image) }
             let source = NSWorkspace.shared.icon(forFile: path)
             let base = self.settings.pixelated ? PixelIcon.pixelate(source, grid: grid) : PixelIcon.smooth(source)
             guard let base else { return nil }
-            return self.tint(isApp ? self.styled(base, source: base, name: name) : base)
+            return self.tint(self.styled(base, source: base, name: name, app: isApp))
         }
     }
 

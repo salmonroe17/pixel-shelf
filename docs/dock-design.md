@@ -1,6 +1,6 @@
 # Pixel Shelf design
 
-**Status:** 31 Dec 2026. M1 to M14 are built. 0 questions open. Pointer actions, the feel of the motion and the two permission features still need a hand test, see test-checklist.md.
+**Status:** 31 Dec 2026. M1 to M15 are built. 0 questions open. Pointer actions, the feel of the motion and the two permission features still need a hand test, see test-checklist.md.
 
 ## Summary
 
@@ -210,6 +210,13 @@ Asked for on 31 Dec 2026.
 - A tiny "i" on the left end of the front edge names the day on hover, with a switch. Status: drawn in a test picture, hover not tried by hand.
 - New motion: a leprechaun chasing a coin, a turkey chased along the shelf with the family at the table, red petals carried through the icons on Remembrance Day. A shared `weave` helper made from the dragon drives ribbons, a chain of hearts, geese, leaping dolphins, a kite and hot air balloons. Status: checked in frozen pictures only, live motion and processor use not measured.
 - Dates for Hanukkah, like Lunar New Year and Diwali, were written from memory and should be checked against a calendar.
+
+## M15: batch icon styles, folder looks, version log (done)
+
+- Icons tab: tick several icons and give them a style and colour together. Status: done, checked in a picture, clicking not tried by hand.
+- Downloads-type folders can take the tinted and letter styles, from their Style button on the Icons tab. Status: done, checked in a picture.
+- Folders of apps have six looks in the Folders tab: 4 apps, 9 apps, First, Letters, Both, Tinted. A colour on the first three colours the plate. Status: done, checked in pictures.
+- A Versions tab lists every version with a few words each, from `System/Versions.swift`. The app's version in `Resources/Info.plist` matches the newest. Status: done, checked in a picture.
 
 ## Not doing
 

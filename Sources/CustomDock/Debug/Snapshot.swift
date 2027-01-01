@@ -33,6 +33,11 @@ enum Snapshot {
             }
         }
         if arguments.contains("--arrange") { store.arrangeIntoFolders() }
+        if let look = value("--look") {
+            // Test pictures of folder looks: every folder of apps takes the look, and Downloads-type folders take letters.
+            store.groups.forEach { g in store.editIcon(named: g.name ?? "") { $0.style = look } }
+            store.config.folders.forEach { f in store.editIcon(named: DockModel.displayName(f.expandedPath)) { $0.style = "letters"; $0.color = "#4fc3ff" } }
+        }
         if let size = value("--size").flatMap({ Double($0) }) { store.update { $0.settings.iconSize = size } }
         let running = RunningApps()
         let model = DockModel(store: store, running: running)
@@ -109,6 +114,7 @@ enum Snapshot {
             // A taller window shows the parts that are normally reached by scrolling.
             let tall = value("--settings-height").flatMap { Double($0) }.map { CGFloat($0) } ?? Tokens.Settings.height
             if let first = store.groups.first { ticker.openFolders = [first.id] }
+            ticker.picked = Set(store.config.items.compactMap(\.path).prefix(3))
             for tab in SettingsTab.allCases {
                 ticker.tab = tab
                 let view = SettingsView(store: store, model: model, actions: SettingsActions(), ticker: ticker)

@@ -83,6 +83,8 @@ extension SettingsView {
                 }
                 .contentShape(Rectangle())
                 line
+                folderLook(name)
+                line
                 HStack(spacing: 8) {
                     Button("Change Icon") { actions.chooseFolderIcon(name) }
                     if model.customIconURL(named: name) != nil {
@@ -101,6 +103,21 @@ extension SettingsView {
             return true
         } isTargeted: { ticker.dropTarget = $0 ? group.id : (ticker.dropTarget == group.id ? nil : ticker.dropTarget) }
         .overlay(dropRing(group.id))
+    }
+
+    /// How the folder's tile is drawn: what is inside it, letters, or a tint, and in which colour.
+    private func folderLook(_ name: String) -> some View {
+        let own = store.config.icons[name]
+        let look = own?.style ?? "apps"
+        let letters = look == "letters" || look == "badge"
+        return block {
+            Text("Look")
+            choice(Tokens.Icon.folderLooks.map { ($0.name, $0.id) }, look) { v in actions.editIcon(name) { $0.style = v } }
+            colorRow(selected: own?.color, noneTitle: letters || look == "tint" ? "Same as all" : "Shelf colour") { v in actions.editIcon(name) { $0.color = v } }
+            caption("4 apps, 9 apps and First show what is inside. Both is the letters with the apps above them.")
+            if letters { Button("Letters: \(model.style(named: name).text)") { actions.setLetters(name) } }
+            if model.customIconURL(named: name) != nil { caption("This folder uses a picture of your own. Reset Icon brings the look back.") }
+        }
     }
 
     private func moveButton(_ icon: Phosphor, _ label: String, enabled: Bool, _ action: @escaping () -> Void) -> some View {

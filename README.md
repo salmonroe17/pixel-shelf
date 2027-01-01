@@ -39,6 +39,8 @@ Every icon on the shelf can change its look, all at once or one app at a time.
 
 - Show icons as pixel art or smooth, in colour or in black and white.
 - Tint them all one colour, or turn each into two letters on a coloured tile.
+- Tick several icons and style them together. Downloads and other folders can take letters too.
+- A folder of apps has six looks: four of its apps, nine, only the first, letters, both, or tinted.
 - Replace any app's icon with a picture of your own.
 - Give one app a different style from the rest.
 

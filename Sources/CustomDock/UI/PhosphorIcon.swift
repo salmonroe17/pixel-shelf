@@ -28,6 +28,7 @@ enum Phosphor: String {
     case warning = "\u{e4e0}"
     case info = "\u{e2ce}"
     case signOut = "\u{e42a}"
+    case history = "\u{e1a0}"
 
     static let fontName = "Phosphor"
 

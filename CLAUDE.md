@@ -49,7 +49,7 @@ Commands:
 - Live state: `kill -USR1 $(pgrep -x CustomDock)` writes pictures and `state.txt` to `~/Library/Application Support/CustomDock/debug/`. `kill -USR2` reloads the config
 - Restore Apple's Dock: `scripts/restore-apple-dock.sh`
 
-After each change: run `scripts/check.sh`, look at the pictures, run `scripts/run.sh`, commit, and update the step's status in docs/dock-design.md.
+After each change: run `scripts/check.sh`, look at the pictures, run `scripts/run.sh`, commit, and update the step's status in docs/dock-design.md. For a change a person would notice, add a version at the top of `System/Versions.swift` (a few words per note) and put the same number in `Resources/Info.plist`.
 
 Things that bite:
 

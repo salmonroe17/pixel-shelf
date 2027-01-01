@@ -52,6 +52,10 @@ enum Tokens {
             ("Sky", "#4fc3ff"), ("Blue", "#1e7be0"), ("Purple", "#6f4bd8"), ("Lilac", "#b98cff"), ("Pink", "#ff5fa8"),
             ("Silver", "#cfd8e3"), ("Slate", "#5a6a80"), ("Black", "#1f1f24"),
         ]
+        /// Looks for a folder of apps. The first three show what is inside, on a plate.
+        static let folderLooks: [(name: String, id: String)] = [
+            ("4 apps", "apps"), ("9 apps", "nine"), ("First", "first"), ("Letters", "letters"), ("Both", "badge"), ("Tinted", "tint"),
+        ]
         static let styleNames: [(name: String, id: String)] = [
             ("Original", "original"), ("Tinted", "tint"), ("Letters", "letters"), ("Letters and icon", "badge"),
         ]
@@ -161,7 +165,7 @@ enum Tokens {
         static let cardRadius: CGFloat = 10
         static let cardSpacing: CGFloat = 16
         static let tabIcon: CGFloat = 20
-        static let tabWidth: CGFloat = 92
+        static let tabWidth: CGFloat = 88
         static let colorSwatch: CGFloat = 22
         static let controlWidth: CGFloat = 260
         static let appChipIcon: CGFloat = 22

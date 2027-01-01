@@ -32,7 +32,7 @@ struct SettingsActions {
 }
 
 enum SettingsTab: String, CaseIterable {
-    case general = "General", appearance = "Appearance", folders = "Folders", icons = "Icons", advanced = "Advanced"
+    case general = "General", appearance = "Appearance", folders = "Folders", icons = "Icons", advanced = "Advanced", versions = "Versions"
 
     var icon: Phosphor {
         switch self {
@@ -41,6 +41,7 @@ enum SettingsTab: String, CaseIterable {
         case .folders: return .folder
         case .icons: return .image
         case .advanced: return .eye
+        case .versions: return .history
         }
     }
 }
@@ -52,6 +53,8 @@ final class SettingsTicker: ObservableObject {
     @Published var tab: SettingsTab = .general
     /// The icon whose style editor is open on the Icons tab.
     @Published var editing: String?
+    /// The icons ticked on the Icons tab, to be styled together.
+    @Published var picked = Set<String>()
     /// Where an app being dragged on the Folders tab would land: a folder's id, or "dock".
     @Published var dropTarget: String?
     /// The folders whose contents are showing on the Folders tab.
@@ -171,6 +174,7 @@ struct SettingsView: View {
             case .folders: folders
             case .icons: icons
             case .advanced: advanced
+            case .versions: versions
             }
         }
         .padding(Tokens.Settings.pad)

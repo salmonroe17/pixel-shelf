@@ -108,3 +108,7 @@ Note: every rebuild changes the app's signature, so macOS asks for the M5 permis
 75. St Patrick's Day: a leprechaun runs the front of the shelf after a hopping coin. Thanksgiving: a turkey runs with a child after it. Remembrance Day: red petals drift down and a stream of them passes through the icons.
 76. Summer: dolphins leap up behind the icons and dive in front with a splash. Autumn and Canada Day: geese cross in a V. Father's Day: a kite swoops with its tail. Birthday: a ribbon threads through the icons.
 77. Look at each new design once: Family Day, Victoria Day, Father's Day, Cinco de Mayo, Labour Day, Columbus Day, Veterans Day, Black Friday.
+78. Icons tab: tick three icons, pick Letters and a colour under Several at once. All three change in the preview. Untick All, then Apply.
+79. Icons tab: press Style on Downloads and choose Letters. The Downloads tile on the dock shows two letters.
+80. Folders tab: open a folder and try each Look. The tile in the preview changes each time, and a colour on 4 apps colours its plate.
+81. Versions tab: the newest version is at the top and matches the number in the first line.

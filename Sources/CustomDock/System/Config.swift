@@ -36,7 +36,8 @@ struct DockFolder: Codable, Identifiable, Equatable {
 
 /// How one icon is drawn. Anything left out follows the setting for all apps.
 struct IconStyle: Codable, Equatable {
-    /// "original", "tint", "letters" or "badge" (letters with a small icon).
+    /// "original", "tint", "letters" or "badge" (letters with a small icon). A folder of apps can also be
+    /// "apps", "nine" or "first": four of its apps, nine of them, or only the first.
     var style: String?
     /// A colour like "#ff5fa8", or "auto" to take it from the app's own icon.
     var color: String?
