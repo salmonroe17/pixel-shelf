@@ -1,6 +1,6 @@
 # Pixel Shelf design
 
-**Status:** 31 Dec 2026. M1 to M15 are built. 0 questions open. Pointer actions, the feel of the motion and the two permission features still need a hand test, see test-checklist.md.
+**Status:** 31 Dec 2026. M1 to M16 are built. 0 questions open. Pointer actions, the feel of the motion and the two permission features still need a hand test, see test-checklist.md.
 
 ## Summary
 
@@ -217,6 +217,13 @@ Asked for on 31 Dec 2026.
 - Downloads-type folders can take the tinted and letter styles, from their Style button on the Icons tab. Status: done, checked in a picture.
 - Folders of apps have six looks in the Folders tab: 4 apps, 9 apps, First, Letters, Both, Tinted. A colour on the first three colours the plate. Status: done, checked in pictures.
 - A Versions tab lists every version with a few words each, from `System/Versions.swift`. The app's version in `Resources/Info.plist` matches the newest. Status: done, checked in a picture.
+
+## M16: full menus inside folders, Force Quit switch, alert icon (done)
+
+- An app in a folder's drawer gets the same right-click menu as an app on the dock (windows, Open, Options, Move to Folder, Icon, Hide, Quit, Force Quit), plus Remove from Folder. Keep in Dock and the divider items are left out. Status: built, menus not opened by hand.
+- A folder's own menu lists each open app inside it with Show or Hide, Quit and Force Quit. Status: built, not tried by hand.
+- Advanced, Quitting: Ask before Force Quit. Off skips the warning. Status: switch checked in a picture.
+- The app sets its own icon at launch (`System/AppIcon.swift`), so alerts no longer show a blank placeholder. The Force Quit warning shows the icon of the app being quit. Status: icon checked as a picture, the alert itself not seen.
 
 ## Not doing
 

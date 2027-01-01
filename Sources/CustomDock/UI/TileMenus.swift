@@ -21,37 +21,55 @@ extension DockCoordinator {
         return menu
     }
 
-    private func appItems(_ tile: Tile) -> [NSMenuItem] {
+    /// The menu for an app. `folder` is the id of the folder it sits in, for an app in a drawer: it gets the same
+    /// menu as an app on the dock, apart from the items that only make sense for a tile of its own.
+    private func appItems(_ tile: Tile, inFolder folder: String? = nil) -> [NSMenuItem] {
         guard let path = tile.path else { return [] }
         var items: [NSMenuItem] = windowItems(for: tile)
         if !items.isEmpty { items.append(.separator()) }
-        if !tile.running { items.append(ActionItem("Open") { AppActions.open(path: path) }) }
+        if !tile.running || folder != nil { items.append(ActionItem("Open") { AppActions.open(path: path) }) }
 
-        var options: [NSMenuItem] = [
+        var options: [NSMenuItem] = folder != nil ? [] : [
             ActionItem("Keep in Dock", checked: tile.pinned) { [weak self] in
                 if tile.pinned { self?.store.removeItem(id: tile.id) } else { self?.store.pin(path) }
             },
+        ]
+        options += [
             ActionItem("Open at Login", checked: Automation.isLoginItem(path)) {
                 Automation.toggleLoginItem(path: path, name: tile.name)
             },
             ActionItem("Show in Finder") { AppActions.reveal(path) },
         ]
-        if tile.pinned {
+        if tile.pinned, folder == nil {
             options.append(.separator())
             options.append(ActionItem("Add Divider After") { [weak self] in self?.store.addDivider(afterItem: tile.id) })
         }
         items.append(ActionItem.submenu("Options", options))
 
-        var groupItems: [NSMenuItem] = store.groups.map { group in
-            ActionItem(group.name ?? "Folder") { [weak self] in self?.store.add(path, toGroup: group.id) }
+        var groupItems: [NSMenuItem] = store.groups.filter { $0.id != folder }.map { group in
+            ActionItem(group.name ?? "Folder") { [weak self] in
+                if folder != nil { self?.popup.close() }
+                self?.store.add(path, toGroup: group.id)
+            }
         }
         if !groupItems.isEmpty { groupItems.append(.separator()) }
         groupItems.append(ActionItem("New Folder") { [weak self] in
             if let name = Prompt.text(title: "New Folder", message: "Name the folder that \(tile.name) goes into.", value: "Folder") {
+                if let folder {
+                    // It leaves its old folder first, then the new one is made round it.
+                    self?.popup.close()
+                    self?.store.remove(path, fromGroup: folder)
+                }
                 self?.store.createGroup(named: name, with: path)
             }
         })
         items.append(ActionItem.submenu("Move to Folder", groupItems))
+        if let folder {
+            items.append(ActionItem("Remove from Folder") { [weak self] in
+                self?.popup.close()
+                self?.store.remove(path, fromGroup: folder)
+            })
+        }
         items.append(contentsOf: iconItems(path: path, name: tile.name, styles: true))
 
         if !tile.running, tile.pinned {
@@ -62,14 +80,18 @@ extension DockCoordinator {
             items.append(.separator())
             items.append(ActionItem(app.isHidden ? "Show" : "Hide") { if app.isHidden { app.unhide() } else { app.hide() } })
             items.append(ActionItem("Quit") { app.terminate() })
-            items.append(ActionItem("Force Quit") {
-                // Unsaved work in the app is lost, so this one asks first.
-                if Prompt.confirm(title: "Force quit \(tile.name)?", message: "Anything unsaved in \(tile.name) will be lost.", button: "Force Quit") {
-                    app.forceTerminate()
-                }
-            })
+            items.append(ActionItem("Force Quit") { [weak self] in self?.forceQuit(app, name: tile.name, path: path) })
         }
         return items
+    }
+
+    /// Unsaved work in the app is lost, so this asks first, unless the asking is switched off in Settings.
+    private func forceQuit(_ app: NSRunningApplication, name: String, path: String) {
+        guard store.config.settings.confirmForceQuit else { app.forceTerminate(); return }
+        if Prompt.confirm(title: "Force quit \(name)?", message: "Anything unsaved in \(name) will be lost.", button: "Force Quit",
+                          icon: NSWorkspace.shared.icon(forFile: path)) {
+            app.forceTerminate()
+        }
     }
 
     private func groupItems(_ tile: Tile, _ controller: DockPanelController) -> [NSMenuItem] {
@@ -77,7 +99,7 @@ extension DockCoordinator {
             ActionItem("Open") { [weak self] in self?.activate(tile, from: controller) },
             ActionItem("Rename") { [weak self] in self?.renameFolder(tile.id) },
             ActionItem("Add App") { [weak self] in self?.showAddAppMenu(folder: tile.id) },
-        ] + iconItems(path: "", name: tile.name, styles: true) + [
+        ] + iconItems(path: "", name: tile.name, styles: true) + openAppItems(tile) + [
             .separator(),
             ActionItem("Ungroup") { [weak self] in self?.store.ungroup(id: tile.id) },
             ActionItem("Delete Folder") { [weak self] in
@@ -104,18 +126,30 @@ extension DockCoordinator {
         ]
     }
 
+    /// On a folder's own menu: each open app inside it, with Show or Hide, Quit and Force Quit.
+    private func openAppItems(_ tile: Tile) -> [NSMenuItem] {
+        let open: [NSMenuItem] = tile.members.compactMap { path in
+            guard let pid = model.running.app(atPath: path)?.pid, let app = AppActions.running(pid) else { return nil }
+            let name = DockModel.displayName(path)
+            return ActionItem.submenu(name, [
+                ActionItem(app.isHidden ? "Show" : "Hide") { if app.isHidden { app.unhide() } else { app.hide() } },
+                ActionItem("Quit") { app.terminate() },
+                ActionItem("Force Quit") { [weak self] in self?.forceQuit(app, name: name, path: path) },
+            ])
+        }
+        return open.isEmpty ? [] : [.separator()] + open
+    }
+
     func popupMenu(entry: PopupEntry, owner: Tile) -> NSMenu? {
         guard entry.action == nil else { return nil }
         let menu = NSMenu()
         menu.autoenablesItems = false
         if owner.kind == .group {
-            menu.addItem(ActionItem("Open") { AppActions.open(path: entry.path) })
-            menu.addItem(ActionItem("Show in Finder") { AppActions.reveal(entry.path) })
-            menu.addItem(.separator())
-            menu.addItem(ActionItem("Remove from Folder") { [weak self] in
-                self?.popup.close()
-                self?.store.remove(entry.path, fromGroup: owner.id)
-            })
+            // An app in a folder gets the menu it would have on the dock.
+            let app = model.running.app(atPath: entry.path)
+            let tile = Tile(id: "in:" + entry.path, kind: .app, name: DockModel.displayName(entry.path), path: entry.path,
+                            pinned: false, pid: app?.pid, running: app != nil)
+            appItems(tile, inFolder: owner.id).forEach(menu.addItem)
         } else {
             menu.addItem(ActionItem("Open") { NSWorkspace.shared.open(URL(fileURLWithPath: entry.path)) })
             menu.addItem(ActionItem("Show in Finder") { AppActions.reveal(entry.path) })

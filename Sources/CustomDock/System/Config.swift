@@ -64,6 +64,8 @@ struct DockSettings: Codable, Equatable {
     var badgeStyle: String = "number"
     /// Folders open when the pointer rests on them and close when it leaves.
     var hoverFolders: Bool = true
+    /// Force Quit asks "are you sure" first.
+    var confirmForceQuit: Bool = true
     /// Off hides the dock completely until it is switched back on from the menu bar item.
     var visible: Bool = true
     var pixelated: Bool = true
@@ -118,6 +120,7 @@ struct DockSettings: Codable, Equatable {
         badges = try c.decodeIfPresent(Bool.self, forKey: .badges) ?? d.badges
         badgeStyle = try c.decodeIfPresent(String.self, forKey: .badgeStyle) ?? d.badgeStyle
         hoverFolders = try c.decodeIfPresent(Bool.self, forKey: .hoverFolders) ?? d.hoverFolders
+        confirmForceQuit = try c.decodeIfPresent(Bool.self, forKey: .confirmForceQuit) ?? d.confirmForceQuit
         visible = try c.decodeIfPresent(Bool.self, forKey: .visible) ?? d.visible
         pixelated = try c.decodeIfPresent(Bool.self, forKey: .pixelated) ?? d.pixelated
         monochrome = try c.decodeIfPresent(Bool.self, forKey: .monochrome) ?? d.monochrome

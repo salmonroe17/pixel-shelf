@@ -112,3 +112,6 @@ Note: every rebuild changes the app's signature, so macOS asks for the M5 permis
 79. Icons tab: press Style on Downloads and choose Letters. The Downloads tile on the dock shows two letters.
 80. Folders tab: open a folder and try each Look. The tile in the preview changes each time, and a colour on 4 apps colours its plate.
 81. Versions tab: the newest version is at the top and matches the number in the first line.
+82. Open a folder's drawer and right-click an open app in it: the menu has Hide, Quit and Force Quit, and the drawer stays open under the menu. Right-click the folder itself: each open app inside is listed with the same three.
+83. Force Quit an app: the warning shows that app's icon. Rename a folder: the box shows Pixel Shelf's own icon, not a blank one.
+84. Advanced: turn Ask before Force Quit off and Apply. Force Quit now closes the app with no warning.

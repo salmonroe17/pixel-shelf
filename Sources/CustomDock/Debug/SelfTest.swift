@@ -202,6 +202,7 @@ enum SelfTest {
               && Versions.all.allSatisfy { !$0.notes.isEmpty && $0.notes.allSatisfy { $0.count <= 48 } }, "every version has a number of its own and short notes")
         check(Tokens.Icon.folderLooks.count == 6 && PixelIcon.groupIcon(members: [], grid: 32, plate: RGB(1, 1, 1), rim: RGB(0, 0, 0), across: 3) != nil,
               "folders of apps have six looks")
+        check(DockSettings().confirmForceQuit && AppIcon.image.size.width == 256, "Force Quit asks first until switched off, and the app has an icon for its alerts")
         check(PixelFont.gummy.clean("Café! 2") == "Cafe! 2", "labels drop accents")
 
         print(failures == 0 ? "All checks passed" : "\(failures) checks failed")

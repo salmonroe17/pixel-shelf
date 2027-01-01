@@ -41,7 +41,7 @@ extension DockCoordinator {
 
     /// Called on the hiding clock: shuts the drawer once the pointer has been away long enough.
     func drawerTick() {
-        guard store.config.settings.hoverFolders, popup.isOpen, let left = drawerLeftAt,
+        guard store.config.settings.hoverFolders, popup.isOpen, !popup.menuOpen, let left = drawerLeftAt,
               Date().timeIntervalSince(left) >= Tokens.Motion.drawerLeaveGrace else { return }
         drawerLeftAt = nil
         popup.close()

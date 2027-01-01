@@ -11,6 +11,9 @@ enum Versions {
     static var current: String { all[0].number }
 
     static let all: [Version] = [
+        Version(number: "1.13", date: "31 Dec 2026", notes: [
+            "Apps in a folder get the full right-click menu", "Quit apps from the folder's menu", "Switch to skip the Force Quit warning", "Warnings show a real icon",
+        ]),
         Version(number: "1.12", date: "31 Dec 2026", notes: [
             "Style several icons at once", "Letter styles for Downloads and other folders", "Six looks for app folders", "This version log",
         ]),

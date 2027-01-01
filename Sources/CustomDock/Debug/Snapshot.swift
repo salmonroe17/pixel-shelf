@@ -106,6 +106,10 @@ enum Snapshot {
                     .write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-popup.png")))
             }
         }
+        if arguments.contains("--settings"), let tiff = AppIcon.image.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff) {
+            // The app's own icon, as its alerts show it.
+            try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path.replacingOccurrences(of: ".png", with: "-appicon.png")))
+        }
         if arguments.contains("--settings") {
             _ = Phosphor.registered
             // The window uses the system's own controls, which only draw inside a real window. It is never shown.

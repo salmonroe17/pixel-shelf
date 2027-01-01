@@ -149,7 +149,10 @@ final class PopupHostView: NSView {
     override func mouseUp(with event: NSEvent) { if let i = index(event) { controller?.choose(i) } }
     override func rightMouseDown(with event: NSEvent) {
         guard let i = index(event), let menu = controller?.menu(i) else { return }
+        // The drawer stays open under its menu, even when it would shut because the pointer left it.
+        controller?.menuOpen = true
         NSMenu.popUpContextMenu(menu, with: event, for: self)
+        controller?.menuOpen = false
     }
 }
 
@@ -162,6 +165,8 @@ final class PopupController {
     private(set) var ownerID: String?
     var onChoose: ((PopupEntry) -> Void)?
     var menuFor: ((PopupEntry) -> NSMenu?)?
+    /// A right-click menu of one of the entries is showing.
+    var menuOpen = false
 
     init(model: DockModel) {
         let host = PopupHostView(content: PopupView(state: state, model: model))

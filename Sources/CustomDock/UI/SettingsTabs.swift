@@ -152,6 +152,17 @@ extension SettingsView {
     }
 
     var advanced: some View {
+        Group {
+            card("Quitting") {
+                row("Ask before Force Quit", note: "Off, Force Quit closes the app at once. Anything unsaved in it is lost.") {
+                    toggle(s.confirmForceQuit) { v in set { $0.confirmForceQuit = v } }
+                }
+            }
+            windowsCard
+        }
+    }
+
+    private var windowsCard: some View {
         card("Windows and badges") {
             row("Window previews on hover", note: !s.windowPreviews ? "Needs Screen Recording. An explanation shows first."
                 : Permissions.screenRecording ? "Screen Recording is allowed."

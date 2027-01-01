@@ -44,9 +44,11 @@ enum Prompt {
         return text.isEmpty ? nil : text
     }
 
-    static func confirm(title: String, message: String, button: String) -> Bool {
+    /// `icon` is the picture beside the question. Left out, it is Pixel Shelf's own.
+    static func confirm(title: String, message: String, button: String, icon: NSImage? = nil) -> Bool {
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
+        if let icon { alert.icon = icon }
         alert.messageText = title
         alert.informativeText = message
         alert.addButton(withTitle: button)
