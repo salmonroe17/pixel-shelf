@@ -11,6 +11,7 @@ enum Versions {
     static var current: String { all[0].number }
 
     static let all: [Version] = [
+        Version(number: "1.15", date: "1 Jan 2027", notes: ["Icons match the season's colours"]),
         Version(number: "1.14", date: "1 Jan 2027", notes: [
             "Whole Mac memory as a fraction", "Choose which number ends the shelf",
         ]),

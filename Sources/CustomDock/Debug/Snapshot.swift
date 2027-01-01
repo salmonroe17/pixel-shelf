@@ -22,6 +22,7 @@ enum Snapshot {
         }
         if let icons = value("--icons") { store.update { $0.settings.iconStyle = icons } }
         if let color = value("--color") { store.update { $0.settings.iconColor = color } }
+        if let match = value("--match") { store.update { $0.settings.iconSeason = match } }
         if arguments.contains("--mono") { store.update { $0.settings.monochrome = true } }
         if arguments.contains("--smooth") { store.update { $0.settings.pixelated = false } }
         if arguments.contains("--group"), store.groups.isEmpty {

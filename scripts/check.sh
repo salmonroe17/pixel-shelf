@@ -13,6 +13,7 @@ mkdir -p build/check
 "$BIN" --snapshot build/check/letters.png --icons badge --mouse 300 >/dev/null
 "$BIN" --snapshot build/check/tinted.png --icons tint --color "#ff5fa8" >/dev/null
 "$BIN" --snapshot build/check/plain.png --smooth --mono --mouse 700 >/dev/null
+"$BIN" --snapshot build/check/match.png --style canadaday --match mix >/dev/null
 "$BIN" --snapshot build/check/day-mark.png --day-mark >/dev/null
 for d in winter spring summer autumn newyear lunarnewyear valentines stpatricks easter earthday mothersday canadaday independence thanksgiving halloween remembrance diwali hanukkah christmas birthday anniversary familyday victoriaday fathersday cincodemayo labourday columbus veterans blackfriday; do
   "$BIN" --snapshot "build/check/design-$d.png" --style "$d" >/dev/null

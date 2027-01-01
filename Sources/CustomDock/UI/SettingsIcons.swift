@@ -4,12 +4,20 @@ import SwiftUI
 extension SettingsView {
     var icons: some View {
         Group {
+            card("Match the shelf") {
+                row("Icons take the shelf's colours", note: "Every icon changes with the season or holiday the shelf is wearing. One colour is calm, Mix alternates two or three.") {
+                    choice(SeasonColors.modes.map { ($0.name, $0.id) }, s.iconSeason) { v in set { $0.iconSeason = v } }
+                }
+            }
+            if s.iconSeason != "off" {
+                caption("While this is on, the shelf picks the colours below. Yours are kept for when it is off. To leave one app as it is, give it the Original style.")
+            }
             card("All apps") {
                 block {
                     Text("Style")
                     choice(Tokens.Icon.styleNames.map { ($0.name, $0.id) }, s.iconStyle) { v in set { $0.iconStyle = v } }
                 }
-                if s.iconStyle != "original" {
+                if s.iconStyle != "original", s.iconSeason == "off" {
                     line
                     block {
                         Text("Colour")

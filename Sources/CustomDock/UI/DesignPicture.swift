@@ -68,7 +68,7 @@ struct DesignPicture: View {
         let apps = model.tiles.filter { $0.kind == .app || $0.kind == .group }.prefix(count)
         for i in 0..<count {
             let rect = CGRect(x: iconsLeft + CGFloat(i) * (icon + gap), y: floor - icon, width: icon, height: icon)
-            if i < apps.count, let image = model.icon(for: apps[apps.startIndex + i], colors: colors) {
+            if i < apps.count, let image = model.icon(for: apps[apps.startIndex + i], colors: colors, design: style) {
                 ctx.draw(Image(decorative: image, scale: 1).interpolation(model.settings.pixelated ? .none : .high), in: rect)
             } else {
                 ctx.fill(Path(roundedRect: rect.insetBy(dx: 2, dy: 2), cornerRadius: 10), with: .color(colors.lip.color.opacity(0.5)))

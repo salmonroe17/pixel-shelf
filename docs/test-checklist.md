@@ -116,3 +116,4 @@ Note: every rebuild changes the app's signature, so macOS asks for the M5 permis
 83. Force Quit an app: the warning shows that app's icon. Rename a folder: the box shows Pixel Shelf's own icon, not a blank one.
 84. Advanced: turn Ask before Force Quit off and Apply. Force Quit now closes the app with no warning.
 85. Appearance: with Memory numbers on, choose Whole Mac, then Both, under Number at the end of the shelf. The right end shows used out of total, close to Memory Used in Activity Monitor.
+86. Icons tab: set Match the shelf to Mix. The preview's icons take the season's colours, and the gallery in Appearance shows each design with its own. Apply, then open a folder: the apps inside match too. Set it to Off: your own colours are back.

@@ -1,6 +1,6 @@
 # Pixel Shelf design
 
-**Status:** 31 Dec 2026. M1 to M17 are built. 0 questions open. Pointer actions, the feel of the motion and the two permission features still need a hand test, see test-checklist.md.
+**Status:** 31 Dec 2026. M1 to M18 are built. 0 questions open. Pointer actions, the feel of the motion and the two permission features still need a hand test, see test-checklist.md.
 
 ## Summary
 
@@ -229,6 +229,12 @@ Asked for on 31 Dec 2026.
 
 - Appearance, Number at the end of the shelf: Pixel Shelf, Whole Mac (used out of total, such as 13.2/16G) or Both. Used is app memory plus wired plus compressed. Its colour follows how full the Mac is: 60% and 85%. Status: done, checked in pictures, not compared with Activity Monitor.
 - Every README picture redrawn, with twelve more holiday shelves and the six folder looks. Status: done.
+
+## M18: icons that match the season (done)
+
+- Icons tab, Match the shelf: Off, One colour or Mix. Every app, folder and replaced picture is tinted in the colours of the design in use, listed in `System/SeasonColors.swift`. Plain colour schemes use their own two main colours. Letter styles stay letters in the new colours.
+- Saved colours are not changed, so they return when it is off. An app set to the Original style is left alone. The Trash is never tinted. Matching wins over black and white.
+- The icon caches are locked, because the gallery of designs draws off the main thread and now makes its own icons. Status: done, all designs checked in pictures, not tried by hand.
 
 ## Not doing
 

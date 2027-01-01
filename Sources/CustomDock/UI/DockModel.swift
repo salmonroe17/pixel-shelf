@@ -45,6 +45,8 @@ final class DockModel: ObservableObject {
     @Published private(set) var iconVersion = 0
     private var iconCache: [String: CGImage] = [:]
     private var scaledCache: [String: CGImage] = [:]
+    /// The gallery in Settings draws off the main thread, so both caches are only touched while holding this. Recursive: a folder's icon asks for its apps' icons.
+    private let cacheLock = NSRecursiveLock()
     private var bag = Set<AnyCancellable>()
 
     var settings: DockSettings { store.config.settings }
@@ -93,7 +95,16 @@ final class DockModel: ObservableObject {
             result.append(Tile(id: "sys:trash", kind: .trash, name: "Trash"))
         }
         if result != tiles { tiles = result }
+        // Places from the left, so a mix of colours alternates. An app in a folder counts on from the folder's place.
+        var places: [String: Int] = [:]
+        for (i, tile) in tiles.filter({ $0.kind != .divider }).enumerated() {
+            places[tile.name] = i
+            for (j, member) in tile.members.enumerated() { places[Self.displayName(member)] = i + j }
+        }
+        seats = places
     }
+
+    private var seats: [String: Int] = [:]
 
     static func displayName(_ path: String) -> String {
         let name = FileManager.default.displayName(atPath: path)
@@ -110,6 +121,7 @@ final class DockModel: ObservableObject {
     // MARK: Icons
 
     func clearIcons() {
+        cacheLock.lock(); defer { cacheLock.unlock() }
         iconCache.removeAll()
         scaledCache.removeAll()
         iconVersion += 1
@@ -118,7 +130,7 @@ final class DockModel: ObservableObject {
     /// Part of every cache key, so a change of look never shows a stale picture.
     private var look: String {
         let s = settings
-        return "\(s.pixelGrid)|\(s.pixelated ? "p" : "s")|\(s.monochrome ? "m" : "c")|\(s.iconStyle)|\(s.iconColor)"
+        return "\(s.pixelGrid)|\(s.pixelated ? "p" : "s")|\(s.monochrome ? "m" : "c")|\(s.iconStyle)|\(s.iconColor)|\(s.iconSeason)"
     }
 
     /// The style an app or folder is drawn in: its own where it has one, the setting for all apps otherwise.
@@ -137,8 +149,8 @@ final class DockModel: ObservableObject {
     }
 
     /// Applies a letter or tint style to a finished icon. `source` is the app's real icon, used for the automatic colour.
-    private func styled(_ base: CGImage, source: CGImage?, name: String, app: Bool = true) -> CGImage {
-        let st = style(named: name, app: app)
+    private func styled(_ base: CGImage, source: CGImage?, name: String, app: Bool = true, design: String? = nil) -> CGImage {
+        let st = drawnStyle(name, app: app, design: design)
         guard st.style != "original" else { return base }
         let color = st.color == "auto" ? PixelIcon.dominantColor(source ?? base) : RGB(hex: st.color)
         switch st.style {
@@ -150,12 +162,35 @@ final class DockModel: ObservableObject {
         }
     }
 
-    private func styleKey(_ name: String, app: Bool = true) -> String {
-        let st = style(named: name, app: app)
+    /// The colour an icon takes from the shelf's design, or nil when icons do not match the shelf or this one is set to stay original.
+    private func seasonColor(_ name: String, design: String?) -> RGB? {
+        guard settings.iconSeason != "off", store.config.icons[name]?.style != "original" else { return nil }
+        let id = design ?? activeStyle
+        let p = Palette.named(id)
+        return SeasonColors.color(design: id, mode: settings.iconSeason, seat: seats[name] ?? 0, plain: [p.fill2, p.fill])
+    }
+
+    /// The style an icon is drawn in once the shelf's design has had its say. The saved style is left alone, so it is back when matching is off.
+    private func drawnStyle(_ name: String, app: Bool, design: String?) -> (style: String, color: String, text: String) {
+        var st = style(named: name, app: app)
+        if let color = seasonColor(name, design: design) {
+            if st.style == "original" { st.style = "tint" }
+            st.color = (st.style == "tint" ? Self.readable(color) : color).hex
+        }
+        return st
+    }
+
+    private static func readable(_ color: RGB) -> RGB {
+        color.luma > Tokens.SeasonIcons.pale ? color.mix(RGB(0, 0, 0), Tokens.SeasonIcons.deepen) : color
+    }
+
+    private func styleKey(_ name: String, app: Bool = true, design: String? = nil) -> String {
+        let st = drawnStyle(name, app: app, design: design)
         return "\(st.style)|\(st.color)|\(st.text)"
     }
 
-    func icon(for tile: Tile, colors: ShelfColors) -> CGImage? {
+    /// `design` draws it for another design than the one in use, for the gallery in Settings.
+    func icon(for tile: Tile, colors: ShelfColors, design: String? = nil) -> CGImage? {
         switch tile.kind {
         case .divider: return nil
         case .trash:
@@ -165,9 +200,9 @@ final class DockModel: ObservableObject {
             }
         case .group:
             if let url = customIconURL(named: tile.name) {
-                return cached("\(look)|custom|\(url.path)") { PixelIcon.load(url).map { self.tint($0) } }
+                return cached("\(look)|custom|\(styleKey(tile.name, design: design))|\(url.path)") { PixelIcon.load(url).map { self.matched($0, name: tile.name, design: design) } }
             }
-            let key = "\(look)|group|\(styleKey(tile.name))|\(activeStyle)|\(colors.panel.r)|\(tile.members.joined(separator: "|"))"
+            let key = "\(look)|group|\(styleKey(tile.name, design: design))|\(design ?? activeStyle)|\(seats[tile.name] ?? 0)|\(colors.panel.r)|\(tile.members.joined(separator: "|"))"
             return cached(key) {
                 let smooth = !self.settings.pixelated
                 let grid = smooth ? Tokens.Icon.smoothSize : self.settings.pixelGrid
@@ -176,34 +211,37 @@ final class DockModel: ObservableObject {
                 // How many of its apps the folder shows side by side: nine small ones, one large one, or four.
                 let across = own == "nine" ? 3 : (own == "first" ? 1 : 2)
                 let small = max(8, self.settings.pixelGrid / across - (across == 1 ? 6 : 3))
-                let members = tile.members.prefix(across * across).compactMap { self.fileIcon($0, grid: small) }
+                let members = tile.members.prefix(across * across).compactMap { self.fileIcon($0, grid: small, design: design) }
                 // A folder with a letter style of its own shows its letters. Otherwise it shows what is inside.
                 if own == "letters" || own == "badge" || own == "tint" {
                     let plate = PixelIcon.groupIcon(members: members, grid: grid, plate: colors.panel, rim: colors.panelRim, smooth: smooth)
-                    return plate.map { self.tint(self.styled($0, source: own == "badge" ? $0 : nil, name: tile.name)) }
+                    return plate.map { self.tint(self.styled($0, source: own == "badge" ? $0 : nil, name: tile.name, design: design)) }
                 }
                 // With a colour of its own the plate takes that colour.
                 var plate = colors.panel, rim = colors.panelRim
-                if let hex = look?.color, hex != "auto" { plate = RGB(hex: hex); rim = plate.mix(RGB(0, 0, 0), 0.35) }
+                if let hex = look?.color, hex != "auto", self.settings.iconSeason == "off" { plate = RGB(hex: hex); rim = plate.mix(RGB(0, 0, 0), 0.35) }
                 return PixelIcon.groupIcon(members: members, grid: grid, plate: plate, rim: rim, smooth: smooth, across: across)
                     .map { self.tint($0) }
             }
         case .app, .folder:
             guard let path = tile.path else { return nil }
-            return fileIcon(path, grid: settings.pixelGrid)
+            return fileIcon(path, grid: settings.pixelGrid, design: design)
         }
     }
 
     /// The icon for any file, in the current look, or its replacement image if one was set.
-    func fileIcon(_ path: String, grid: Int) -> CGImage? {
+    func fileIcon(_ path: String, grid: Int, design: String? = nil) -> CGImage? {
         let name = Self.displayName(path)
         let isApp = path.hasSuffix(".app")
-        return cached("\(look)|\(grid)|\(styleKey(name, app: isApp))|\(path)") {
-            if let url = self.replacementURL(for: path), let image = PixelIcon.load(url) { return self.tint(image) }
-            let source = NSWorkspace.shared.icon(forFile: path)
-            let base = self.settings.pixelated ? PixelIcon.pixelate(source, grid: grid) : PixelIcon.smooth(source)
+        return cached("\(look)|\(grid)|\(styleKey(name, app: isApp, design: design))|\(path)") {
+            if let url = self.replacementURL(for: path), let image = PixelIcon.load(url) { return self.matched(image, name: name, design: design) }
+            // The unstyled icon is kept too, so drawing it in another colour does not start from the file again.
+            let base = self.cached("base|\(self.settings.pixelated)|\(grid)|\(path)") {
+                let source = NSWorkspace.shared.icon(forFile: path)
+                return self.settings.pixelated ? PixelIcon.pixelate(source, grid: grid) : PixelIcon.smooth(source)
+            }
             guard let base else { return nil }
-            return self.tint(self.styled(base, source: base, name: name, app: isApp))
+            return self.tint(self.styled(base, source: base, name: name, app: isApp, design: design))
         }
     }
 
@@ -211,8 +249,14 @@ final class DockModel: ObservableObject {
         (settings.pixelated ? PixelIcon.pixelate(image, grid: grid) : PixelIcon.smooth(image)).map { tint($0) }
     }
 
+    /// A picture of the user's own takes the shelf's colour when icons match it, and is otherwise left as it is.
+    private func matched(_ image: CGImage, name: String, design: String?) -> CGImage {
+        tint(seasonColor(name, design: design).flatMap { PixelIcon.tinted(image, color: Self.readable($0)) } ?? image)
+    }
+
+    /// Black and white, when that is on. Matching the shelf wins over it.
     private func tint(_ image: CGImage) -> CGImage {
-        settings.monochrome ? (PixelIcon.gray(image) ?? image) : image
+        settings.monochrome && settings.iconSeason == "off" ? (PixelIcon.gray(image) ?? image) : image
     }
 
     /// The picture to draw for an icon `side` points wide. At a size where every icon pixel covers a whole number of
@@ -232,6 +276,7 @@ final class DockModel: ObservableObject {
     /// The same picture enlarged to exactly `side` screen pixels with hard edges, so drawing it needs no scaling at all.
     func enlarged(_ image: CGImage, side: Int) -> CGImage {
         guard side > image.width, side <= 512 else { return image }
+        cacheLock.lock(); defer { cacheLock.unlock() }
         let key = "\(UInt(bitPattern: Unmanaged.passUnretained(image).toOpaque().hashValue))|\(side)"
         if let hit = scaledCache[key] { return hit }
         guard let ctx = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
@@ -254,6 +299,7 @@ final class DockModel: ObservableObject {
     }
 
     private func cached(_ key: String, _ make: () -> CGImage?) -> CGImage? {
+        cacheLock.lock(); defer { cacheLock.unlock() }
         if let hit = iconCache[key] { return hit }
         let image = make()
         if let image { iconCache[key] = image }

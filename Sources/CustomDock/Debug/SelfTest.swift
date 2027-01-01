@@ -84,6 +84,11 @@ enum SelfTest {
         check(own > 1_000_000, "own memory reads as \(DockModel.short(own))")
         let totals = MemoryReader.totals(for: [getpid(), getppid()])
         check((totals[getppid()] ?? 0) > 0, "parent process total reads as \(DockModel.short(totals[getppid()] ?? 0))")
+        check(Designs.occasions.allSatisfy { (SeasonColors.listed($0.id)?.count ?? 0) >= 2 }, "every season and holiday has icon colours")
+        let plain = [RGB(hex: "#112233")]
+        check(SeasonColors.color(design: "canadaday", mode: "mix", seat: 3, plain: plain) == RGB(hex: "#f2f2f2")
+              && SeasonColors.color(design: "canadaday", mode: "one", seat: 3, plain: plain) == RGB(hex: "#e8362a")
+              && SeasonColors.color(design: "ink", mode: "mix", seat: 3, plain: plain).hex == "#112233", "icon colours alternate in a mix and stay the same otherwise")
         let sys = MemoryReader.system()
         check(sys != nil && sys!.used > 0 && sys!.used <= sys!.total, "whole Mac memory reads as \(sys.map { DockModel.fraction(used: $0.used, total: $0.total) } ?? "nothing")")
         check(DockModel.fraction(used: 19_541_450_752, total: 34_359_738_368) == "18.2/32G" && PixelFont.tiny.clean("18.2/32G") == "18.2/32G", "the fraction reads 18.2/32G and the tiny font can draw it")

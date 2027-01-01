@@ -68,6 +68,10 @@ The shelf comes in 65 colour schemes. Twenty-nine of them are designs for a seas
 - Trees and plants stand behind your icons. Small things such as flowers, pumpkins and a wandering crab sit in front.
 - Days with their own design: New Year, Lunar New Year, Valentine's Day, Family Day, St Patrick's Day, Easter, Earth Day, Cinco de Mayo, Mother's Day, Victoria Day, Father's Day, Canada Day, Independence Day, Labour Day, Thanksgiving, Columbus Day, Halloween, Remembrance Day, Veterans Day, Diwali, Black Friday, Hanukkah and Christmas.
 - Things thread through the icons, behind some and in front of others: a dragon at Lunar New Year, dolphins in summer, geese in autumn, a kite on Father's Day.
+- Your icons can dress up too. Turn on **Match the shelf** and they take the season's colours, all in one colour or a mix of two or three.
+
+![Four shelves with the icons matching. Autumn in orange, gold and brown. Halloween in orange and purple. Valentine's Day in pinks and red. Canada Day in red and white](docs/images/matching.png)
+
 - Turn on **Change with the date** and the shelf picks the design itself, in the week before each day. Add your birthday and anniversary, and those days get their own.
 - Untick any holiday you do not keep. Canadian days come first where two share a date, so Family Day shows before Presidents' Day and Remembrance Day before Veterans Day.
 - A tiny mark at the left end of the shelf names the day when you rest the pointer on it.

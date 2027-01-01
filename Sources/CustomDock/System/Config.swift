@@ -77,6 +77,8 @@ struct DockSettings: Codable, Equatable {
     /// The icon style and colour used for every app that has no style of its own.
     var iconStyle: String = "original"
     var iconColor: String = "auto"
+    /// Icons take the colours of the shelf's design: "off", "one" colour for all, or a "mix" that alternates.
+    var iconSeason: String = "off"
     /// "slow", "normal", "fast" or "instant".
     var hideSpeed: String = "normal"
     /// How fast it comes back. Same choices as `hideSpeed`.
@@ -130,6 +132,8 @@ struct DockSettings: Codable, Equatable {
         bottomOffset = min(max(try c.decodeIfPresent(Double.self, forKey: .bottomOffset) ?? d.bottomOffset, 0), Double(Tokens.Shelf.maxBottomOffset))
         iconStyle = try c.decodeIfPresent(String.self, forKey: .iconStyle) ?? d.iconStyle
         iconColor = try c.decodeIfPresent(String.self, forKey: .iconColor) ?? d.iconColor
+        iconSeason = try c.decodeIfPresent(String.self, forKey: .iconSeason) ?? d.iconSeason
+        if !SeasonColors.modes.contains(where: { $0.id == iconSeason }) { iconSeason = d.iconSeason }
         if !IconStyle.styles.contains(iconStyle) { iconStyle = d.iconStyle }
         hideSpeed = try c.decodeIfPresent(String.self, forKey: .hideSpeed) ?? d.hideSpeed
         memoryColorK = try c.decodeIfPresent(String.self, forKey: .memoryColorK) ?? d.memoryColorK

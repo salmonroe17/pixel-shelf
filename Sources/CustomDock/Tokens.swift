@@ -177,6 +177,12 @@ enum Tokens {
         static let galleryGap: CGFloat = 12
     }
 
+    enum SeasonIcons {
+        /// A tint brighter than this would wash a pale icon out, so it is darkened by `deepen` first. Letter tiles keep the true colour.
+        static let pale = 0.85
+        static let deepen = 0.25
+    }
+
     enum Memory {
         static let refresh: TimeInterval = 5
         /// What the number at the right end of the shelf counts.
@@ -211,6 +217,13 @@ struct RGB: Equatable {
     func mix(_ other: RGB, _ t: Double) -> RGB {
         RGB(r + (other.r - r) * t, g + (other.g - g) * t, b + (other.b - b) * t)
     }
+
+    var hex: String {
+        "#" + [r, g, b].map { String(format: "%02x", Int(($0 * 255).rounded())) }.joined()
+    }
+
+    /// How bright the colour looks, from 0 to 1.
+    var luma: Double { 0.299 * r + 0.587 * g + 0.114 * b }
 
     var cgColor: CGColor { CGColor(srgbRed: r, green: g, blue: b, alpha: 1) }
 }
