@@ -256,19 +256,24 @@ final class DockModel: ObservableObject {
 
     // MARK: Design
 
-    private var designCache: (minute: Int, key: String, id: String)?
+    private var designCache: (minute: Int, key: String, day: (name: String, design: String))?
+
+    /// Today's day and its design, looked up once a minute.
+    private var today: (name: String, design: String) {
+        let s = settings
+        let minute = Int(Date().timeIntervalSinceReferenceDate / 60)
+        let key = s.birthday + "|" + s.anniversary + "|" + s.holidaysOff.joined(separator: ",")
+        if let hit = designCache, hit.minute == minute, hit.key == key { return hit.day }
+        let day = Occasions.today(on: Date(), birthday: s.birthday, anniversary: s.anniversary, off: Set(s.holidaysOff))
+        designCache = (minute, key, day)
+        return day
+    }
 
     /// The design in use right now: the chosen one, or the one for today's date.
-    var activeStyle: String {
-        let s = settings
-        guard s.designMode == "auto" else { return s.shelfStyle }
-        let minute = Int(Date().timeIntervalSinceReferenceDate / 60)
-        let key = s.birthday + "|" + s.anniversary
-        if let hit = designCache, hit.minute == minute, hit.key == key { return hit.id }
-        let id = DesignCalendar.designID(on: Date(), birthday: s.birthday, anniversary: s.anniversary)
-        designCache = (minute, key, id)
-        return id
-    }
+    var activeStyle: String { settings.designMode == "auto" ? today.design : settings.shelfStyle }
+
+    /// What the small mark on the shelf says, or nil when there is no mark.
+    var dayName: String? { settings.designMode == "auto" && settings.showDayMark ? today.name : nil }
 
     /// The animated effect to draw, or empty for none.
     var activeEffect: String {

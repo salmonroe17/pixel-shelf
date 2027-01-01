@@ -133,4 +133,104 @@ extension EffectRenderer {
             art(up ? EffectArt.batUp : EffectArt.batDown, x: x, y: y)
         }
     }
+
+    // MARK: Things that weave between the icons, as the dragon does
+
+    /// Carries a line of things along the shelf on a wave. Where the wave comes toward you they are in front of the icons,
+    /// elsewhere behind. Call it from both moving passes. `body` gets the place in the line and where to draw.
+    func weave(_ s: Stage, period: Double, count: Int, spacing: CGFloat, swing: CGFloat = 16, wave: Double = 26, speed: Double = 1.4,
+               height: CGFloat = 0.3, offset: Double = 0, leftward: Bool = false, _ body: (Int, CGFloat, CGFloat) -> Void) {
+        let travel = s.width + CGFloat(count) * spacing + 120
+        let gone = CGFloat(frac(t / period + offset)) * travel
+        let middle = s.iconTop + (s.floor - s.iconTop) * height
+        for i in (0..<count).reversed() {
+            let x = leftward ? s.right + 60 - gone + CGFloat(i) * spacing : s.left - 60 + gone - CGFloat(i) * spacing
+            guard x > s.left - 30, x < s.right + 30 else { continue }
+            let phase = Double(x) / wave - t * speed
+            guard (cos(phase) > 0) == front else { continue }
+            body(i, x, middle + CGFloat(sin(phase)) * swing)
+        }
+    }
+
+    /// A long ribbon in bands of colour that threads through the icons.
+    func ribbon(_ s: Stage, colors: [RGB], period: Double = 17, offset: Double = 0, leftward: Bool = false) {
+        weave(s, period: period, count: 70, spacing: u, swing: 14, wave: 30, speed: 1.2, offset: offset, leftward: leftward) { i, x, y in
+            let color = colors[(i / 5) % colors.count]
+            dot(x, y, color)
+            dot(x, y + u, i % 5 == 0 ? color.mix(RGB(0, 0, 0), 0.25) : color)
+            if i == 69 { dot(x - u, y - u, color); dot(x - u, y + 2 * u, color) }
+        }
+    }
+
+    /// Geese in a V, flying through.
+    func geese(_ s: Stage, period: Double = 24, leftward: Bool = true) {
+        let travel = s.width + 200
+        let gone = CGFloat(frac(t / period)) * travel
+        let middle = s.iconTop + (s.floor - s.iconTop) * 0.15
+        for i in 0..<7 {
+            let rank = CGFloat((i + 1) / 2), side: CGFloat = i % 2 == 0 ? -1 : 1
+            let x = leftward ? s.right + 60 - gone + rank * 12 : s.left - 60 + gone - rank * 12
+            let phase = Double(x) / 46 - t * 0.8
+            guard (cos(phase) > 0) == front else { continue }
+            let up = Int((t * 5 + Double(i) * 0.6).rounded(.down)) % 2 == 0
+            art(up ? EffectArt.gooseUp : EffectArt.gooseDown, x: x, y: middle + CGFloat(sin(phase)) * 12 + side * rank * 5, flip: leftward)
+        }
+    }
+
+    /// Dolphins that leap from the sea behind the icons, over them, and dive in front with a splash.
+    func dolphins(_ s: Stage, count: Int = 3) {
+        for i in 0..<count {
+            let cycle = 5.5 + Double(i) * 1.3
+            let turn = Int((t / cycle + Double(i) * 0.37).rounded(.down))
+            let p = frac(t / cycle + Double(i) * 0.37) / 0.42
+            guard p < 1.25 else { continue }
+            let right = (turn + i) % 2 == 0
+            let from = s.iconsLeft + CGFloat(rnd(turn, 40 + i)) * (s.iconsRight - s.iconsLeft - 90)
+            let reach: CGFloat = 90
+            let q = min(p, 1)
+            let x = right ? from + reach * CGFloat(q) : from + reach * CGFloat(1 - q)
+            let base = s.back + (s.lip - s.back) * CGFloat(q)
+            let y = base - CGFloat(sin(.pi * q)) * (s.back - s.iconTop + 22)
+            // Up behind the icons, down in front of them.
+            if p < 1, (q > 0.5) == front {
+                art(EffectArt.dolphin, x: x - width(EffectArt.dolphin) / 2, y: y - height(EffectArt.dolphin), flip: !right)
+            }
+            if front, p >= 1 {
+                let fade = (p - 1) / 0.25
+                for k in 0..<6 {
+                    let angle = Double(k) / 5 * .pi
+                    dot(x + CGFloat(cos(angle)) * CGFloat(fade) * 14, s.lip - u - CGFloat(sin(angle)) * CGFloat(fade) * 12, k % 2 == 0 ? RGB(1, 1, 1) : RGB(hex: "#4fc3ff"), opacity: 1 - fade)
+                }
+            }
+        }
+    }
+
+    /// A kite that swoops about the sky with a long tail, passing behind the icons and in front of them.
+    func kite(_ s: Stage) {
+        func place(_ time: Double) -> (CGFloat, CGFloat, Bool) {
+            let a = time * 0.45
+            let x = s.left + s.width * CGFloat(0.5 + 0.38 * sin(a * 0.6))
+            let y = s.iconTop - 8 + CGFloat(sin(a * 1.7)) * 24
+            return (x, y, cos(a * 1.7) > 0)
+        }
+        for k in (1..<22).reversed() {
+            let (x, y, near) = place(t - Double(k) * 0.09)
+            guard near == front else { continue }
+            let drop = CGFloat(k) * 1.0 + CGFloat(sin(t * 5 + Double(k) * 0.7)) * 1.5
+            dot(x, y + 7 * u + drop, k % 4 == 0 ? RGB(hex: "#4fa3ff") : (k % 4 == 2 ? RGB(hex: "#ffd24a") : RGB(1, 1, 1)), size: k % 4 == 0 ? 1 : 0.67)
+        }
+        let (x, y, near) = place(t)
+        if near == front { art(EffectArt.kite, x: x - width(EffectArt.kite) / 2, y: y) }
+    }
+
+    /// Hot air balloons that drift across, some behind the icons and some in front.
+    func hotAir(_ s: Stage, count: Int = 3) {
+        for i in 0..<count {
+            let p = frac(t / (46 + Double(i) * 11) + Double(i) * 0.31)
+            let x = s.left - 30 + (s.width + 60) * CGFloat(i % 2 == 0 ? p : 1 - p)
+            let phase = t * 0.35 + Double(i) * 2.1
+            guard (cos(phase) > 0) == front else { continue }
+            art(EffectArt.hotAir, x: x, y: s.iconTop - 26 + CGFloat(sin(phase)) * 16 + CGFloat(i) * 6, tint: EffectArt.party[(i * 2) % 6])
+        }
+    }
 }

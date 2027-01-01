@@ -44,7 +44,7 @@ Every icon on the shelf can change its look, all at once or one app at a time.
 
 ## <img src="docs/images/icons/snowflake.svg" width="32" align="absmiddle" alt=""> Dress the shelf for the season
 
-The shelf comes in 57 colour schemes. Twenty-one of them are designs for a season or a day, each a small pixel art scene that moves.
+The shelf comes in 65 colour schemes. Twenty-nine of them are designs for a season or a day, each a small pixel art scene that moves.
 
 ![Four shelves stacked. Winter: snowy pines and bare trees behind the icons, snow drifts in front, heavy snowfall and a child throwing a snowball. Spring: trees in blossom, flowers along the front, falling petals. Summer: palm trees, a strip of sea, a beach umbrella with a chair and a crab on the sand. Autumn: orange and red trees, piles of leaves and leaves falling](docs/images/seasons.png)
 
@@ -52,8 +52,11 @@ The shelf comes in 57 colour schemes. Twenty-one of them are designs for a seaso
 
 - Winter has pines and deep snow, spring has blossom and a passing shower, summer is a beach, autumn is full of leaves.
 - Trees and plants stand behind your icons. Small things such as flowers, pumpkins and a wandering crab sit in front.
-- Days with their own design: New Year, Lunar New Year, Valentine's Day, St Patrick's Day, Easter, Earth Day, Mother's Day, Canada Day, Independence Day, Thanksgiving, Halloween, Remembrance Day, Diwali, Hanukkah and Christmas.
-- Turn on **Change with the date** and the shelf picks the design itself. Add your birthday and anniversary, and those days get their own.
+- Days with their own design: New Year, Lunar New Year, Valentine's Day, Family Day, St Patrick's Day, Easter, Earth Day, Cinco de Mayo, Mother's Day, Victoria Day, Father's Day, Canada Day, Independence Day, Labour Day, Thanksgiving, Columbus Day, Halloween, Remembrance Day, Veterans Day, Diwali, Black Friday, Hanukkah and Christmas.
+- Things thread through the icons, behind some and in front of others: a dragon at Lunar New Year, dolphins in summer, geese in autumn, a kite on Father's Day.
+- Turn on **Change with the date** and the shelf picks the design itself, in the week before each day. Add your birthday and anniversary, and those days get their own.
+- Untick any holiday you do not keep. Canadian days come first where two share a date, so Family Day shows before Presidents' Day and Remembrance Day before Veterans Day.
+- A tiny mark at the left end of the shelf names the day when you rest the pointer on it.
 - Turn the moving scenes off and keep the colours, if you prefer a still shelf.
 
 ## One click away
@@ -132,7 +135,7 @@ The app is now at `build/Pixel Shelf.app`. Drag it to your Applications folder i
 - Settings changes nothing until you press **Apply**. **Discard** puts the window back. Hiding Apple's Dock, starting at login and permissions act at once.
 - Window previews and notification badges are the newest parts and the least tried.
 - Each time you build the app again, macOS forgets the Accessibility and Screen Recording permissions you gave it, and asks once more.
-- Lunar New Year and Diwali move with the moon, so their dates are listed by hand: up to 2032 and 2030. After that, pick those designs yourself. Hanukkah is always picked by hand.
+- Lunar New Year, Diwali and Hanukkah move with the moon, so their dates are listed by hand: up to 2032, 2030 and 2030. After that, pick those designs yourself. Hanukkah starts unticked.
 - Auto Arrange goes by the category each app declares about itself, plus a short list of well-known names. An app it does not recognise stays on the shelf, and so does one that would be alone in its folder.
 - Easter moves each year. Pixel Shelf works out the date, and shows the Easter design from Good Friday to Easter Monday.
 - The shelf's pixel font and colour palettes come from Pixel Type, another project by the same author. The interface icons are [Phosphor](https://phosphoricons.com), under the MIT licence.

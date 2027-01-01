@@ -30,6 +30,14 @@ enum Designs {
         DockDesign(id: "remembrance", name: "Remembrance Day", colors: ["#2a3a2a", "#e8362a", "#6a8a5a", "#f2f2e6", "#4a5f44", "#141c14", "#141c14"], effect: "remembrance"),
         DockDesign(id: "diwali", name: "Diwali", colors: ["#2a0f45", "#ffd24a", "#ff5fa8", "#fff0c0", "#5a2f96", "#120720", "#120720"], effect: "diwali"),
         DockDesign(id: "hanukkah", name: "Hanukkah", colors: ["#0f2a5a", "#dff3ff", "#4fa3ff", "#ffffff", "#2a5aa8", "#06142e", "#06142e"], effect: "hanukkah"),
+        DockDesign(id: "familyday", name: "Family Day", colors: ["#1c3a5a", "#ffffff", "#e8362a", "#ffffff", "#3d6f96", "#0b1c2b", "#0b1c2b"], effect: "familyday"),
+        DockDesign(id: "victoriaday", name: "Victoria Day", colors: ["#3a1f6b", "#ffd24a", "#b98cff", "#fff6c8", "#6a3fb0", "#1a0d33", "#1a0d33"], effect: "victoriaday"),
+        DockDesign(id: "fathersday", name: "Father's Day", colors: ["#1f4a6b", "#9fd8ff", "#4fa3ff", "#ffffff", "#3f7fae", "#0e2536", "#0e2536"], effect: "fathersday"),
+        DockDesign(id: "cincodemayo", name: "Cinco de Mayo", colors: ["#0e5a4a", "#ffd24a", "#e8362a", "#fff6c8", "#2f9f6e", "#062b23", "#062b23"], effect: "cincodemayo"),
+        DockDesign(id: "labourday", name: "Labour Day", colors: ["#2a5a3a", "#ffd98a", "#e8622a", "#fff0d0", "#4f8f5a", "#142c1c", "#142c1c"], effect: "labourday"),
+        DockDesign(id: "columbus", name: "Columbus Day", colors: ["#0f3f6a", "#fff2cc", "#4fc3ff", "#ffffff", "#1f6fa8", "#071f36", "#071f36"], effect: "columbus"),
+        DockDesign(id: "veterans", name: "Veterans Day", colors: ["#1c2a3a", "#ffffff", "#a8201c", "#f2f2e6", "#3a4f6a", "#0c141c", "#0c141c"], effect: "veterans"),
+        DockDesign(id: "blackfriday", name: "Black Friday", colors: ["#141414", "#ffd24a", "#e8362a", "#ffffff", "#3a3a3a", "#000000", "#000000"], effect: "blackfriday"),
         DockDesign(id: "birthday", name: "Birthday", colors: ["#3b2a7a", "#ff8fd0", "#6fe0ff", "#fff6a8", "#7a5bd6", "#1b1240", "#1b1240"], effect: "birthday"),
         DockDesign(id: "anniversary", name: "Anniversary", colors: ["#3a0f1c", "#ffd9a0", "#e8a0b0", "#fff3e0", "#8a2f45", "#1c070e", "#1c070e"], effect: "anniversary"),
     ]
@@ -55,51 +63,18 @@ enum Designs {
     static func named(_ id: String) -> DockDesign? { all.first { $0.id == id } }
 }
 
-/// Picks the design for a date: your own days first, then holidays, then the season.
+/// Date helpers shared by the holiday list and Settings.
 enum DesignCalendar {
-    /// `birthday` and `anniversary` are "MM-DD", or empty when not set.
-    static func designID(on date: Date, birthday: String, anniversary: String, calendar: Calendar = .current) -> String {
-        let c = calendar.dateComponents([.year, .month, .day], from: date)
-        guard let year = c.year, let month = c.month, let day = c.day else { return "winter" }
-        let today = String(format: "%02d-%02d", month, day)
-        if !birthday.isEmpty, today == birthday { return "birthday" }
-        if !anniversary.isEmpty, today == anniversary { return "anniversary" }
-        if (month == 12 && day >= 30) || (month == 1 && day <= 2) { return "newyear" }
-        // Days that move with the moon come from a short table. Outside its years they are skipped.
-        if let d = lunarNewYear[year], month == d.0, (d.1...(d.1 + 2)).contains(day) { return "lunarnewyear" }
-        if let d = diwali[year], month == d.0, day == d.1 { return "diwali" }
-        if month == 2 && (10...14).contains(day) { return "valentines" }
-        if month == 3 && (14...17).contains(day) { return "stpatricks" }
-        // Good Friday to Easter Monday.
-        let e = easter(year: year)
-        if let easterDay = calendar.date(from: DateComponents(year: year, month: e.month, day: e.day)),
-           let here = calendar.date(from: DateComponents(year: year, month: month, day: day)),
-           let offset = calendar.dateComponents([.day], from: easterDay, to: here).day, (-2...1).contains(offset) {
-            return "easter"
-        }
-        if month == 4 && day == 22 { return "earthday" }
-        if month == 5 && day == nth(2, weekday: 1, month: 5, year: year, calendar: calendar) { return "mothersday" }
-        if month == 7 && day == 1 { return "canadaday" }
-        if month == 7 && day == 4 { return "independence" }
-        // Thanksgiving twice: Canada's on the second Monday of October, the United States' on the fourth Thursday of November.
-        let canadian = nth(2, weekday: 2, month: 10, year: year, calendar: calendar)
-        if month == 10 && (canadian - 2...canadian).contains(day) { return "thanksgiving" }
-        let american = nth(4, weekday: 5, month: 11, year: year, calendar: calendar)
-        if month == 11 && (american...american + 1).contains(day) { return "thanksgiving" }
-        if month == 10 && day >= 24 { return "halloween" }
-        if month == 11 && day == 11 { return "remembrance" }
-        if month == 12 && day <= 26 { return "christmas" }
-        switch month {
-        case 3...5: return "spring"
-        case 6...8: return "summer"
-        case 9...11: return "autumn"
-        default: return "winter"
-        }
+    /// The design for a date. `birthday` and `anniversary` are "MM-DD", or empty when not set. `off` lists holidays that are switched off.
+    static func designID(on date: Date, birthday: String, anniversary: String, off: Set<String> = Set(Occasions.startOff), calendar: Calendar = .current) -> String {
+        Occasions.today(on: date, birthday: birthday, anniversary: anniversary, off: off, calendar: calendar).design
     }
 
-    /// The first day of Lunar New Year and the main day of Diwali, as month and day, by year.
+    /// Days that move with the moon come from short tables, as month and day by year. Outside their years they are skipped.
+    /// The first day of Lunar New Year, the main day of Diwali and the first full day of Hanukkah.
     static let lunarNewYear: [Int: (Int, Int)] = [2027: (2, 6), 2028: (1, 26), 2029: (2, 13), 2030: (2, 3), 2031: (1, 23), 2032: (2, 11)]
     static let diwali: [Int: (Int, Int)] = [2027: (10, 29), 2028: (10, 17), 2029: (11, 5), 2030: (10, 26)]
+    static let hanukkah: [Int: (Int, Int)] = [2026: (12, 5), 2027: (12, 25), 2028: (12, 13), 2029: (12, 2), 2030: (12, 21)]
 
     /// The day of the month of the nth given weekday (1 is Sunday) in a month.
     static func nth(_ n: Int, weekday: Int, month: Int, year: Int, calendar: Calendar) -> Int {

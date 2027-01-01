@@ -151,6 +151,7 @@ extension EffectRenderer {
                 dot(sunX + CGFloat(cos(angle)) * reach, sunY + CGFloat(sin(angle)) * reach, RGB(hex: "#ffd24a"))
             }
             sea(s, crests: true)
+            dolphins(s)
             for i in 0..<2 {
                 let p = frac(t / (18 + Double(i) * 7) + Double(i) * 0.5)
                 let up = Int((t * 5 + Double(i)).rounded(.down)) % 2 == 0
@@ -163,6 +164,7 @@ extension EffectRenderer {
             gaps(s, every: 5, from: 2) { x, i in mound(x, s.lip, wide: 2, high: 1, seed: i, colors: [RGB(hex: "#f2dba8"), RGB(hex: "#e8c98a")]) }
             gaps(s, every: 7, from: 4) { x, i in flower(x, s.lip, tall: 2, color: EffectArt.blooms[i % 3]) }
         case (true, true):
+            dolphins(s)
             // Water slides up the two ends of the shelf and back.
             let reach = 16 + CGFloat(sin(t * 0.9)) * 12
             for row in 0..<3 {
@@ -185,7 +187,7 @@ extension EffectRenderer {
     }
 
     /// A strip of sea along the back of the shelf, with crests that travel.
-    private func sea(_ s: Stage, crests: Bool) {
+    func sea(_ s: Stage, crests: Bool) {
         let blues = [RGB(hex: "#1f7ae0"), RGB(hex: "#2f9fe8"), RGB(hex: "#4fc3ff")]
         var x = s.left + 24
         var i = 0
@@ -215,6 +217,7 @@ extension EffectRenderer {
             bush(farRight(s), ground(s), wide: 5, high: 3, seed: 8, leaves: .autumn)
         case (false, true):
             falling(s, count: 54, art: EffectArt.leaf, colors: EffectArt.leaves, sway: 12, slow: 5, fast: 10)
+            geese(s)
         case (true, false):
             gaps(s, every: 1) { x, i in
                 if i % 3 == 1 { stand(EffectArt.acorn, at: x, base: s.lip) } else { mound(x, s.lip, wide: 3 + i % 3, high: 2 + i % 2, seed: i, colors: EffectArt.leaves) }
@@ -223,6 +226,7 @@ extension EffectRenderer {
             mound(leftSpot(s), ground(s), wide: 4, high: 3, seed: 77, colors: EffectArt.leaves)
         case (true, true):
             falling(s, count: 54, art: EffectArt.leaf, colors: EffectArt.leaves, sway: 12, slow: 5, fast: 10)
+            geese(s)
         }
     }
 }

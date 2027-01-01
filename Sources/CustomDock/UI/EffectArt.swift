@@ -107,6 +107,31 @@ enum EffectArt {
     ]
     static let dreidel = ["  s  ", " bbb ", "bbwbb", " bbb ", "  b  "]
 
+    // More days
+    static let mum = [" ddd ", " fff ", "ppppp", "fpppf", " ppp ", " ppp ", "ppppp", " k k "]
+    static let dad = [" kkk ", " fff ", "nnnnn", "fnnnf", " nnn ", " sss ", " s s ", " k k "]
+    static let dadThrow = [" kkk f", " fffn ", "nnnn  ", "fnnn  ", " nnn  ", " sss  ", " s s  ", " k k  "]
+    static let table = ["  oo  yy   ", " oooo yyy g", "wwwwwwwwwww", " t       t ", " t       t "]
+    static let sled = ["  rrr   ", "  fff   ", " bbbbb  ", "ttttttts", " s    s "]
+    static let leprechaun = ["  ggg  ", "  gyg  ", " ggggg ", "  fkf  ", "  ooo  ", " ggggg ", "f ggg f", "  g g  ", "  k k  "]
+    static let leprechaunRun = ["  ggg  ", "  gyg  ", " ggggg ", "  fkf  ", "  ooo  ", "fggggg ", "  gggf ", " g   g ", "k     k"]
+    static let poppyPetal = ["l ", "ll"]
+    static let crown = ["y  y  y", "yryyyby", "yyyyyyy", "YYYYYYY"]
+    static let pinata = ["   y   ", "  ypy  ", "bypGpyb", "  ypy  ", "   y   ", "  r b  ", "  r b  "]
+    static let sombrero = ["   rr   ", "   yy   ", "  yyyy  ", "yyrGryyy", " yyyyyy "]
+    static let maraca = [" rr ", "ryyr", " rr ", " t  ", " t  "]
+    static let grill = [" kkkkk ", "kkkkkkk", " kkkkk ", "  s s  ", "  s s  ", " s   s "]
+    static let hotAir = ["   hhhhh   ", "  hhwhwhh  ", " hhhwhwhhh ", "hhhhwhwhhhh", "hhhhwhwhhhh", " hhhwhwhhh ", "  hhwhwhh  ", "   s   s   ", "    s s    ", "    ttt    ", "    ttt    "]
+    static let anchor = ["  ss  ", "  ss  ", " ssss ", "  ss  ", "s ss s", "ssssss", " ssss "]
+    static let barrel = [" ttt ", "sssss", "ttttt", "ttttt", "sssss", " ttt "]
+    static let tag = [" hhhh", "hkhhh", " hhhh"]
+    static let bag = [" s s ", " s s ", "hhhhh", "hhhhh", "hwwwh", "hhhhh"]
+    static let cart = ["s       ", "ssssssss", " srbygs ", " ssssss ", "  ssss  ", "  k  k  "]
+    static let gooseUp = ["s   s  ", " s s   ", "  tttkw"]
+    static let gooseDown = ["  tttkw", " s s   ", "s   s  "]
+    static let dolphin = ["    mm    ", "  mmmmmm  ", "m mmmmmkmm", "mmmiiiii  ", " m        "]
+    static let kite = ["   r   ", "  rrr  ", " rryrr ", "rryyyrr", " rryrr ", "  rrr  ", "   r   "]
+
     /// Bright colours for confetti, balloons, lights and fireworks.
     static let party: [RGB] = ["#e8362a", "#ffd24a", "#6fd62a", "#4fc3ff", "#b98cff", "#ff8fd0"].map { RGB(hex: $0) }
     static let leaves: [RGB] = ["#e8622a", "#ffb347", "#c0392b", "#f2c94c", "#8a5a2b"].map { RGB(hex: $0) }

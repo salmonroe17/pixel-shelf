@@ -257,11 +257,15 @@ final class DockPanelController: NSObject {
             pointerPoint = p
             if state.mouseX == nil { state.mouseX = p.x }
             state.hoveredID = tile(at: p)?.id
+            let onMark = model.dayName != nil && DockRenderer.dayMark(layout: layout, m: m)
+                .insetBy(dx: -Tokens.DayMark.reach, dy: -Tokens.DayMark.reach).contains(p)
+            if onMark != state.dayHover { state.dayHover = onMark; state.changed() }
             hoverTarget = 1
             animate()
         } else if hoverTarget != 0 || state.hoveredID != nil {
             pointerPoint = nil
             state.hoveredID = nil
+            state.dayHover = false
             hoverTarget = 0
             animate()
         }

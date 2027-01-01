@@ -103,3 +103,8 @@ Note: every rebuild changes the app's signature, so macOS asks for the M5 permis
 70. Lunar New Year: the dragon crosses the shelf about every 20 seconds, passing behind some icons and in front of others.
 71. Summer: a wave comes up the sand about every 6 seconds and spray leaps up over the icons.
 72. Winter: the snowman waddles along the front and turns round at each end. Halloween: bats cross in front of the icons. Night scenes: a shooting star now and then.
+73. Appearance, Holidays: untick a day and Apply. With Change with the date on, that day no longer changes the shelf. Check a few of the dates shown beside the names against a calendar, above all Lunar New Year, Diwali and Hanukkah.
+74. With Change with the date on, rest the pointer on the tiny "i" at the left end of the shelf's front edge: the day's name shows. Turn Name the day on the shelf off: the mark goes.
+75. St Patrick's Day: a leprechaun runs the front of the shelf after a hopping coin. Thanksgiving: a turkey runs with a child after it. Remembrance Day: red petals drift down and a stream of them passes through the icons.
+76. Summer: dolphins leap up behind the icons and dive in front with a splash. Autumn and Canada Day: geese cross in a V. Father's Day: a kite swoops with its tail. Birthday: a ribbon threads through the icons.
+77. Look at each new design once: Family Day, Victoria Day, Father's Day, Cinco de Mayo, Labour Day, Columbus Day, Veterans Day, Black Friday.

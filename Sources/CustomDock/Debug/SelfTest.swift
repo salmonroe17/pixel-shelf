@@ -176,10 +176,23 @@ enum SelfTest {
               "own days and holidays pick their designs")
         check(DesignCalendar.easter(year: 2027) == (3, 28) && DesignCalendar.easter(year: 2026) == (4, 5) && pick(3, 28) == "easter"
               && pick(3, 26) == "easter" && pick(3, 30) == "spring", "Easter is worked out for the year")
-        check(pick(1, 20) == "winter" && pick(4, 20) == "spring" && pick(7, 20) == "summer" && pick(10, 2) == "autumn", "other days follow the season")
+        check(pick(1, 20) == "winter" && pick(4, 10) == "spring" && pick(7, 20) == "summer" && pick(10, 2) == "autumn", "other days follow the season")
         check(pick(2, 6) == "lunarnewyear" && pick(10, 29) == "diwali" && pick(4, 22) == "earthday" && pick(5, 9) == "mothersday"
               && pick(7, 1) == "canadaday" && pick(7, 4) == "independence" && pick(10, 11) == "thanksgiving" && pick(11, 25) == "thanksgiving"
               && pick(11, 11) == "remembrance" && pick(5, 10) == "spring", "more holidays, including ones that move, pick their designs")
+        func day(_ m: Int, _ d: Int, off: Set<String> = ["hanukkah"], _ y: Int = 2027) -> String {
+            Occasions.today(on: Calendar.current.date(from: DateComponents(year: y, month: m, day: d))!, birthday: "", anniversary: "", off: off).name
+        }
+        check(day(2, 15) == "Family Day" && day(2, 15, off: ["familyday"]) == "Presidents' Day" && day(2, 14) == "Valentine's Day"
+              && day(5, 24) == "Victoria Day" && day(5, 5) == "Cinco de Mayo" && day(6, 20) == "Father's Day" && day(9, 6) == "Labour Day"
+              && day(11, 26) == "Black Friday" && day(12, 26) == "Boxing Day" && day(11, 11) == "Remembrance Day"
+              && day(11, 11, off: ["remembrance"]) == "Veterans Day" && day(10, 11, off: ["thanksgiving"]) == "Columbus Day", "Canadian days come first, and the others show when those are off")
+        check(day(6, 28) == "Canada Day" && day(7, 2) == "Independence Day" && day(7, 2, off: ["independence"]) == "Summer"
+              && day(12, 25) == "Christmas" && day(12, 25, off: ["christmas", "hanukkah"]) == "Winter" && day(12, 28) == "New Year"
+              && day(12, 13, off: [], 2028) == "Hanukkah" && day(12, 13, off: ["hanukkah"], 2028) == "Christmas", "a holiday shows in the week before it, the nearest one wins, and one switched off is skipped")
+        var ticked = DockSettings()
+        check(ticked.holidaysOff == ["hanukkah"] && ticked.showDayMark, "Hanukkah starts switched off and the day mark starts on")
+        ticked.holidaysOff = []
         check(DesignCalendar.parse("Jun 15") == "06-15" && DesignCalendar.parse("2/20") == "02-20" && DesignCalendar.parse("cake") == nil
               && DesignCalendar.pretty("06-15") == "Jun 15", "dates are read and shown")
         check(Designs.all.allSatisfy { $0.colors.count == 7 } && Set(Designs.all.map(\.id)).count == Designs.all.count

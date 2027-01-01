@@ -18,6 +18,8 @@ final class PanelState: ObservableObject {
     /// The label fades in and out. `labelID` keeps the last hovered tile while it fades.
     var labelID: String?
     var labelAlpha: CGFloat = 0
+    /// The pointer is resting on the small mark that names the day.
+    var dayHover = false
     /// The tile under a held mouse button, and how far it is pressed in (0 to 1).
     var pressedID: String?
     var press: CGFloat = 0

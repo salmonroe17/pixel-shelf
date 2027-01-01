@@ -64,6 +64,11 @@ enum Snapshot {
             panel.labelID = panel.hoveredID
             panel.labelAlpha = 1
         }
+        if arguments.contains("--day-mark") {
+            // Follows today's date and pretends the pointer is on the mark that names the day.
+            store.update { $0.settings.designMode = "auto" }
+            panel.dayHover = true
+        }
         let dark = !arguments.contains("--light")
         let backdrop = dark ? Color(red: 0.16, green: 0.2, blue: 0.3) : Color(red: 0.62, green: 0.74, blue: 0.86)
         let view = DockView(model: model, panel: panel)

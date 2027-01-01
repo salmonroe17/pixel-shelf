@@ -94,6 +94,10 @@ struct DockSettings: Codable, Equatable {
     /// "MM-DD", or empty when not set.
     var birthday: String = ""
     var anniversary: String = ""
+    /// Holidays that do not change the shelf, by id.
+    var holidaysOff: [String] = Occasions.startOff
+    /// A tiny mark on the shelf that names the day when the pointer rests on it.
+    var showDayMark: Bool = true
 
     init() {}
 
@@ -133,6 +137,8 @@ struct DockSettings: Codable, Equatable {
         fadeOnShow = try c.decodeIfPresent(Bool.self, forKey: .fadeOnShow) ?? d.fadeOnShow
         birthday = try c.decodeIfPresent(String.self, forKey: .birthday) ?? d.birthday
         anniversary = try c.decodeIfPresent(String.self, forKey: .anniversary) ?? d.anniversary
+        holidaysOff = try c.decodeIfPresent([String].self, forKey: .holidaysOff) ?? d.holidaysOff
+        showDayMark = try c.decodeIfPresent(Bool.self, forKey: .showDayMark) ?? d.showDayMark
         if !Tokens.Motion.hideSpeeds.contains(where: { $0.id == hideSpeed }) { hideSpeed = d.hideSpeed }
         // Files from before the two speeds were split use the one speed for both.
         showSpeed = try c.decodeIfPresent(String.self, forKey: .showSpeed) ?? hideSpeed

@@ -101,6 +101,13 @@ enum Tokens {
         static let gapAbove: CGFloat = 6
     }
 
+    enum DayMark {
+        /// How strongly the mark shows until the pointer is on it.
+        static let restOpacity = 0.55
+        /// How far round the mark the pointer still counts as on it.
+        static let reach: CGFloat = 5
+    }
+
     enum Badge {
         static let color = "#e8362a"
         /// The red circle, in tiny pixels across.

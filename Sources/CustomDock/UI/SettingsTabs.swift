@@ -116,6 +116,18 @@ extension SettingsView {
                 line
                 row("Anniversary") { Button(DesignCalendar.pretty(s.anniversary)) { actions.setDay("anniversary") } }
             }
+            card("Holidays") {
+                block {
+                    caption("Ticked days dress the shelf in the week before them, while Change with the date is on. Untick any you do not keep.")
+                    LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)], alignment: .leading, spacing: 7) {
+                        ForEach(Occasions.all, id: \.id) { o in holidayTick(o) }
+                    }
+                }
+                line
+                row("Name the day on the shelf", note: "A tiny mark at the left end of the shelf. Rest the pointer on it to read what day it is.") {
+                    toggle(s.showDayMark) { v in set { $0.showDayMark = v } }
+                }
+            }
             card("Designs with effects") {
                 row("Animated effects", note: "Each design below has a small scene that moves, such as falling snow. Off keeps the scenery and stops the motion.") {
                     toggle(s.effects) { v in set { $0.effects = v } }
@@ -172,8 +184,23 @@ extension SettingsView {
     }
 
     private var todaysDesign: String {
-        let id = DesignCalendar.designID(on: Date(), birthday: s.birthday, anniversary: s.anniversary)
-        return Designs.named(id)?.name ?? id
+        Occasions.today(on: Date(), birthday: s.birthday, anniversary: s.anniversary, off: Set(s.holidaysOff)).name
+    }
+
+    /// One holiday with its tick, its country where it has one, and when it next comes.
+    private func holidayTick(_ o: Occasion) -> some View {
+        let on = !s.holidaysOff.contains(o.id)
+        let when = [o.country, Occasions.next(o)].filter { !$0.isEmpty }.joined(separator: ", ")
+        return Toggle(isOn: Binding(get: { on }, set: { v in
+            set { $0.holidaysOff = v ? $0.holidaysOff.filter { $0 != o.id } : $0.holidaysOff + [o.id] }
+        })) {
+            HStack(spacing: 5) {
+                Text(o.name)
+                Text(when).font(.system(size: 11)).foregroundStyle(.secondary)
+            }
+            .lineLimit(1)
+        }
+        .toggleStyle(.checkbox)
     }
 
     /// One design in the gallery: a small moving picture of the dock wearing it.

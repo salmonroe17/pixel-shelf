@@ -52,6 +52,16 @@ struct DockRenderer {
                                  y: frontY + ((CGFloat(Tokens.Shelf.frontRows) * px - 5 * t) / 2 / t).rounded() * t)
             ctx.fill(PixelFont.tiny.path(text, origin: origin, px: t), with: .color(model.memoryColor(text).color))
         }
+        if model.dayName != nil {
+            // The mark that names the day: a small "i" on the left end of the front edge.
+            let r = Self.dayMark(layout: layout, m: m)
+            let t = Tokens.Tiny.px
+            var mark = Path()
+            mark.addRect(CGRect(x: r.midX - t / 2, y: r.minY, width: t, height: t))
+            mark.addRect(CGRect(x: r.midX - t / 2, y: r.minY + t * 2, width: t, height: t * 3))
+            mark.addRect(CGRect(x: r.midX - t * 1.5, y: r.maxY - t, width: t * 3, height: t))
+            ctx.fill(mark, with: .color(colors.dot.color.opacity(panel.dayHover ? 1 : Tokens.DayMark.restOpacity)))
+        }
         var dragged: (Tile, DockSlot)?
         let now = CACurrentMediaTime()
         for slot in layout.slots {
@@ -101,10 +111,13 @@ struct DockRenderer {
             ctx.opacity = drag.toIndex == nil || drag.intoID != nil ? 0.5 : 1
             drawIcon(&ctx, tile: tile, rect: rect, maxSide: m.maxIcon, colors: colors)
             ctx.opacity = 1
+        } else if panel.dayHover, let name = model.dayName {
+            let r = Self.dayMark(layout: layout, m: m)
+            drawLabel(&ctx, text: name, midX: r.midX, above: m.shelfTopY, m: m, colors: colors)
         } else if let id = panel.labelID, panel.labelAlpha > 0,
                   let slot = layout.slots.first(where: { tiles[$0.index].id == id }) {
             ctx.opacity = Double(panel.labelAlpha)
-            drawLabel(&ctx, text: tiles[slot.index].name, slot: slot, m: m, colors: colors)
+            drawLabel(&ctx, text: tiles[slot.index].name, midX: slot.midX, above: m.footY - slot.size - slot.lift, m: m, colors: colors)
             ctx.opacity = 1
         }
     }
@@ -144,16 +157,24 @@ struct DockRenderer {
         }
     }
 
-    private func drawLabel(_ ctx: inout GraphicsContext, text: String, slot: DockSlot, m: DockMetrics, colors: ShelfColors) {
+    /// Where the day mark sits, in the window's own coordinates. The pointer counts as on it a little way round.
+    static func dayMark(layout: DockLayout, m: DockMetrics) -> CGRect {
+        let px = Tokens.Shelf.px, t = Tokens.Tiny.px
+        let frontY = m.shelfTopY + CGFloat(Tokens.Shelf.topRows) * px
+        return CGRect(x: ((layout.shelfMinX + px * 3) / t).rounded() * t,
+                      y: frontY + ((CGFloat(Tokens.Shelf.frontRows) * px - 6 * t) / 2 / t).rounded() * t, width: t * 3, height: t * 6)
+    }
+
+    private func drawLabel(_ ctx: inout GraphicsContext, text: String, midX: CGFloat, above: CGFloat, m: DockMetrics, colors: ShelfColors) {
         let font = PixelFont.gummy
         let clean = font.clean(text)
         guard !clean.isEmpty else { return }
         let px = Tokens.Label.px
         let w = font.width(clean, px: px) + Tokens.Label.padX * 2
         let h = CGFloat(GummyData.body) * px + Tokens.Label.padY * 2
-        var x = ((slot.midX - w / 2) / px).rounded() * px
+        var x = ((midX - w / 2) / px).rounded() * px
         x = min(max(2, x), m.panelWidth - w - 2)
-        let y = max(0, m.footY - slot.size - slot.lift - Tokens.Label.gapAbove - h)
+        let y = max(0, above - Tokens.Label.gapAbove - h)
         var plate = Path()
         plate.addRect(CGRect(x: x + px, y: y, width: w - px * 2, height: h))
         plate.addRect(CGRect(x: x, y: y + px, width: w, height: h - px * 2))

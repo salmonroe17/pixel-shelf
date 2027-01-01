@@ -1,6 +1,6 @@
 # Pixel Shelf design
 
-**Status:** 31 Dec 2026. M1 to M13 are built. 0 questions open. Pointer actions, the feel of the motion and the two permission features still need a hand test, see test-checklist.md.
+**Status:** 31 Dec 2026. M1 to M14 are built. 0 questions open. Pointer actions, the feel of the motion and the two permission features still need a hand test, see test-checklist.md.
 
 ## Summary
 
@@ -42,6 +42,7 @@ None.
 | D14 | Auto Arrange sorts by the category each app declares about itself, with a short list of well known names first. It needs no network and no permission. A folder is only suggested for two or more apps | 31 Dec 2026 |
 | D15 | Scenes are built from scenery: trees and plants stand behind the icons at the back edge of the shelf, small things stand at the front edge in the gaps between icons, and two little scenes sit at the ends. Christmas is the nativity, with no Santa. Halloween has pumpkins, bats and a moon, and nothing frightening | 31 Dec 2026 |
 | D16 | Holidays that move with the moon (Lunar New Year, Diwali) come from a short table of dates written from memory, to 2032 and 2030. They should be checked against a calendar. Hanukkah is picked by hand only, because Christmas holds 1 to 26 December | 31 Dec 2026 |
+| D17 | Holidays are a list (`System/Occasions.swift`), each with a tick in Settings. A day shows for the week before it. Where two are in reach the day itself wins, then the nearest. Canadian days are listed before the American ones that share their date. Hanukkah has a date table now and starts unticked. This replaces the Hanukkah part of D16 | 31 Dec 2026 |
 | D8 | Icons can be restyled without drawing anything: tinted, two letters, or two letters with a small icon, in an automatic or chosen colour, for all apps or one | 31 Dec 2026 |
 
 ## Shared assets from Pixel Type
@@ -201,6 +202,14 @@ Asked for on 31 Dec 2026.
 - Summer: a wave runs up the sand, breaks at the front edge and throws spray up over the icons.
 - Code: `UI/EffectFlair.swift`. Test pictures can freeze a scene at any moment with `--time`.
 - Done when: `scripts/check.sh` passes and pictures at several moments show each new part. Status: done. Measured 4 to 8% of one core with a scene showing, up from 3 to 5%.
+
+## M14: holiday list, more days, things that weave (done)
+
+- Done when: each holiday can be ticked off in Appearance, Holidays, and a ticked one dresses the shelf in the week before it. Status: done, checked by self-checks for dates and by pictures of Settings.
+- New days: Family Day, Presidents' Day, Cinco de Mayo, Victoria Day, Father's Day, Labour Day, Columbus Day, Veterans Day, Black Friday, Boxing Day. Eight new designs. Status: done, checked in frozen pictures only.
+- A tiny "i" on the left end of the front edge names the day on hover, with a switch. Status: drawn in a test picture, hover not tried by hand.
+- New motion: a leprechaun chasing a coin, a turkey chased along the shelf with the family at the table, red petals carried through the icons on Remembrance Day. A shared `weave` helper made from the dragon drives ribbons, a chain of hearts, geese, leaping dolphins, a kite and hot air balloons. Status: checked in frozen pictures only, live motion and processor use not measured.
+- Dates for Hanukkah, like Lunar New Year and Diwali, were written from memory and should be checked against a calendar.
 
 ## Not doing
 
